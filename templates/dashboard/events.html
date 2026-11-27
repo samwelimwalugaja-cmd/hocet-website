@@ -1,0 +1,127 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Events & Gallery{% endblock %}
+{% block page_class %}page-content-editor{% endblock %}
+
+{% block dash_content %}
+<div class="ce-page ev-page">
+  <header class="ce-hero ev-hero">
+    <div class="ce-hero-main">
+      <span class="ce-eyebrow">Content &middot; Events</span>
+      <h1>Events & Gallery</h1>
+      <p>Organise event categories, each year's event and its photos. Every change is published to the website as soon as you save.</p>
+    </div>
+    <div class="ce-hero-side">
+      <div class="ev-hero-actions">
+        <a href="{% url 'dashboard:event_create' %}" class="btn btn-light ce-hero-btn"><i class="ph ph-plus me-1"></i> Add Event</a>
+        <a href="{% url 'dashboard:event_type_create' %}" class="btn btn-outline-light ce-hero-btn"><i class="ph ph-folder-plus me-1"></i> New Category</a>
+      </div>
+      <a href="{% url 'core:gallery_events' %}" target="_blank" rel="noopener" class="ev-hero-link"><i class="ph ph-globe-hemisphere-west"></i> View on website</a>
+    </div>
+  </header>
+
+  <div class="ev-stats">
+    <div class="ev-stat">
+      <span class="ev-stat-icon"><i class="ph ph-folders"></i></span>
+      <span class="ev-stat-body"><span class="ev-stat-value">{{ categories|length }}</span><span class="ev-stat-label">Event categories</span></span>
+    </div>
+    <div class="ev-stat">
+      <span class="ev-stat-icon"><i class="ph ph-calendar-blank"></i></span>
+      <span class="ev-stat-body"><span class="ev-stat-value">{{ total_events }}</span><span class="ev-stat-label">Published events</span></span>
+    </div>
+    <div class="ev-stat">
+      <span class="ev-stat-icon"><i class="ph ph-images"></i></span>
+      <span class="ev-stat-body"><span class="ev-stat-value">{{ total_photos }}</span><span class="ev-stat-label">Uploaded photos</span></span>
+    </div>
+  </div>
+
+  <div class="ev-workspace">
+    <aside class="ev-categories">
+      <div class="ev-panel">
+        <div class="ev-panel-head">
+          <h2>Event Categories</h2>
+          <a href="{% url 'dashboard:event_type_create' %}" title="New category"><i class="ph ph-plus-circle"></i></a>
+        </div>
+        <nav class="ev-cat-list">
+          {% for category in categories %}
+          <a href="{% url 'dashboard:event_list' %}?category={{ category.slug }}" class="ev-cat {% if selected_category.pk == category.pk %}active{% endif %}">
+            <i class="ph ph-calendar-blank"></i>
+            <span class="ev-cat-name">{{ category.name_en|default:category.name }}</span>
+            <span class="ev-cat-count">{{ category.albums.count }}</span>
+          </a>
+          {% empty %}
+          <p class="text-muted px-3 py-3 mb-0" style="font-size:.78rem">No categories yet.</p>
+          {% endfor %}
+        </nav>
+        <div class="ev-panel-foot">Select a category to see its events and photos.</div>
+      </div>
+    </aside>
+
+    <section class="ev-detail">
+      {% if selected_category %}
+      <div class="ev-panel">
+        <div class="ev-panel-head ev-panel-head-main">
+          <div>
+            <h2>{{ selected_category.name_en|default:selected_category.name }}</h2>
+            <p>{{ selected_category.description_en|default:selected_category.description|default:"No description for this category." }}</p>
+          </div>
+          <div class="ev-detail-actions">
+            <a href="{% url 'dashboard:event_create_for_type' pk=selected_category.pk %}" class="btn btn-primary btn-sm"><i class="ph ph-plus me-1"></i> Add Event</a>
+            <a href="{% url 'dashboard:event_type_edit' pk=selected_category.pk %}" class="btn btn-outline-secondary btn-sm" title="Edit category"><i class="ph ph-pencil-simple"></i></a>
+            <a href="{% url 'dashboard:event_type_delete' pk=selected_category.pk %}" class="btn btn-outline-danger btn-sm" title="Delete category"><i class="ph ph-trash"></i></a>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table ev-table align-middle">
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th>Photos</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for album in albums %}
+              <tr>
+                <td>
+                  <span class="ev-year">{{ album.year }}</span>
+                  {% if album.title %}<span class="ev-sub">{{ album.title }}</span>{% endif %}
+                </td>
+                <td><span class="badge badge-soft-primary">{{ album.photos.count }} photos</span></td>
+                <td><span class="badge badge-soft-success">Published</span></td>
+                <td>
+                  <div class="d-flex justify-content-end gap-2">
+                    <a href="{% url 'dashboard:event_photos' pk=album.pk %}" class="btn btn-sm btn-outline-primary" title="Photos"><i class="ph ph-images me-1"></i> Photos</a>
+                    <a href="{% url 'core:gallery_event_detail' selected_category.slug album.year %}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary" title="View"><i class="ph ph-eye"></i></a>
+                    <a href="{% url 'dashboard:event_edit' pk=album.pk %}" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="ph ph-pencil-simple"></i></a>
+                    <a href="{% url 'dashboard:event_delete' pk=album.pk %}" class="btn btn-sm btn-outline-danger" title="Delete"><i class="ph ph-trash"></i></a>
+                  </div>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="4" class="text-center text-muted py-5">No events in this category yet. Click <strong>Add Event</strong> to get started.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% else %}
+      <div class="ev-panel ev-empty">
+        <i class="ph ph-folder-open"></i>
+        <h2>No categories yet</h2>
+        <p>Create your first category, then add events and photos to it.</p>
+        <a href="{% url 'dashboard:event_type_create' %}" class="btn btn-primary">New Category</a>
+      </div>
+      {% endif %}
+
+      <div class="ev-help">
+        <i class="ph ph-info"></i>
+        <div><strong>How it works:</strong> Category &rarr; Event (year) &rarr; Photos. Deleting moves an item to the Trash, where you can restore it or delete it permanently.</div>
+      </div>
+      <a href="{% url 'dashboard:trash' %}" class="ev-trash-link"><i class="ph ph-arrow-counter-clockwise"></i> Go to Trash</a>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% load i18n content_tags %}
+
+{% block title %}{{ page.title }} | HOCET — {% translate "Hananasif Orphanage Centre" %}{% endblock %}
+{% block meta_description %}{{ page.subtitle }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+<section class="relative isolate overflow-hidden bg-white py-16 sm:py-20">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+            <div class="relative">
+                <figure class="overflow-hidden rounded-[2rem] border border-white bg-white shadow-[0_30px_80px_rgba(5,128,199,0.15)]">
+                    <img src="{{ page.intro.image|page_image }}" alt="{{ page.intro.image_alt }}" width="1920" height="1280" loading="lazy" decoding="async" class="h-[300px] w-full object-cover sm:h-[420px]">
+                    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-hocet/25 via-transparent to-transparent" aria-hidden="true"></div>
+                </figure>
+                <div class="absolute -bottom-6 left-5 max-w-[240px] rounded-2xl border border-slate-100 bg-white p-4 shadow-xl shadow-hocet/15 sm:left-8">
+                    <span class="grid h-8 w-8 place-items-center rounded-full bg-hocet-soft text-hocet">
+                        {% include "partials/icon.html" with name="heart" icon_class="h-4 w-4" %}
+                    </span>
+                    <p class="mt-2.5 text-xs font-semibold leading-relaxed text-ink/70">{{ page.intro.caption }}</p>
+                </div>
+            </div>
+            <div>
+                <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                    <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                    {{ page.intro.eyebrow }}
+                </p>
+                <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ page.intro.heading }}</h2>
+                <div class="mt-5 space-y-4">
+                    {% for paragraph in page.intro.paragraphs %}
+                    <p class="text-pretty text-[15px] leading-relaxed text-ink/70 sm:text-base">{{ paragraph }}</p>
+                    {% endfor %}
+                </div>
+                <ul class="mt-7 grid gap-3 sm:grid-cols-2">
+                    {% for highlight in page.intro.highlights %}
+                    <li class="flex items-center gap-3 rounded-xl border border-slate-100 bg-white/80 px-3.5 py-3 text-sm font-medium text-ink/75 backdrop-blur">
+                        <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">
+                            {% include "partials/icon.html" with name="check" icon_class="h-3.5 w-3.5" %}
+                        </span>
+                        {{ highlight }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% include "partials/payment_methods.html" %}
+
+<section class="relative isolate overflow-hidden bg-hocet-soft/40 py-16 sm:py-20">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-50" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {{ donation_details.why_heading }}
+            </p>
+            <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ home_text.donate_heading|default:'Make a Difference Today.' }}</h2>
+            <div class="mt-5 space-y-4">
+                {% for paragraph in donation_details.why_paragraphs %}
+                <p class="text-[15px] leading-relaxed text-ink/70">{{ paragraph }}</p>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {% for item in donation_details.supports %}
+            <article class="rounded-2xl border border-white bg-white p-5 shadow-sm">
+                <span class="grid h-9 w-9 place-items-center rounded-xl bg-hocet text-white">
+                    {% include "partials/icon.html" with name="check" icon_class="h-4 w-4" %}
+                </span>
+                <p class="mt-4 text-sm font-medium leading-relaxed text-ink/75">{{ item }}</p>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="relative overflow-hidden bg-white py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
+            <div>
+                <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                    <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                    Accountability
+                </p>
+                <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ donation_details.accounting_heading }}</h2>
+                <div class="mt-5 space-y-4">
+                    {% for paragraph in donation_details.accounting_paragraphs %}
+                    <p class="text-[15px] leading-relaxed text-ink/70">{{ paragraph }}</p>
+                    {% endfor %}
+                </div>
+                <a href="{% url 'core:transparency' %}" class="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-hocet hover:text-hocet-dark">
+                    {{ home_text.donate_reports_label|default:'View Annual & Financial Reports' }}
+                    {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4" %}
+                </a>
+            </div>
+            <div class="rounded-[2rem] border border-slate-100 bg-hocet-soft/40 p-6 sm:p-8">
+                <h3 class="font-display text-xl font-bold text-ink">{{ donation_details.methods_heading }}</h3>
+                <ul class="mt-6 space-y-3">
+                    {% for method in donation_details.methods %}
+                    <li class="flex items-start gap-3 rounded-xl border border-white bg-white px-4 py-3 text-sm leading-relaxed text-ink/75 shadow-sm">
+                        <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">
+                            {% include "partials/icon.html" with name="check" icon_class="h-3.5 w-3.5" %}
+                        </span>
+                        {{ method }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="relative overflow-hidden bg-white py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {{ page.steps.eyebrow }}
+            </p>
+            <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ page.steps.heading }}</h2>
+        </div>
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {% for step in page.steps.items %}
+            <article class="relative overflow-hidden rounded-3xl border border-slate-100 bg-white p-6 shadow-[0_15px_40px_rgba(5,128,199,0.06)]">
+                <span class="font-display text-4xl font-extrabold tracking-tight text-hocet/15" aria-hidden="true">{{ step.number }}</span>
+                <h3 class="mt-3 font-display text-lg font-bold text-ink">{{ step.title }}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-ink/65">{{ step.body }}</p>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-white pb-20 pt-4 sm:pb-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="relative isolate overflow-hidden rounded-[2.5rem] bg-hocet px-6 py-12 shadow-[0_30px_80px_rgba(5,128,199,0.25)] sm:px-10 sm:py-14 lg:px-16 lg:py-16">
+            <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-50" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -bottom-28 -left-16 h-80 w-80 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+            <div class="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+                <div class="max-w-2xl">
+                    <h2 class="text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">{{ page.cta.title }}</h2>
+                    <p class="mt-4 max-w-xl text-[15px] leading-relaxed text-white/75">{{ page.cta.body }}</p>
+                </div>
+                <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
+                    <a href="{% url page.cta.primary_url %}" class="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-white px-7 font-display text-sm font-semibold text-hocet shadow-xl shadow-hocet-dark/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-hocet">
+                        {{ page.cta.primary_label }}
+                        {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+                    </a>
+                    <a href="{% url page.cta.secondary_url %}" class="inline-flex h-12 items-center justify-center rounded-full border-2 border-white/50 px-7 font-display text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-hocet">
+                        {{ page.cta.secondary_label }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

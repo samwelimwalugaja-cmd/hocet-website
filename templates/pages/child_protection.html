@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load static i18n content_tags %}
+
+{% block title %}{{ page.title }} | HOCET — {% translate "Hananasif Orphanage Centre" %}{% endblock %}
+{% block meta_description %}{{ page.subtitle }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+<section class="relative isolate overflow-hidden bg-white py-16 sm:py-20" aria-labelledby="commitment-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-hocet-soft blur-3xl" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Our Commitment" %}
+            </p>
+            <h2 id="commitment-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                {% translate "A safe place for every child" %}
+            </h2>
+            <p class="mt-5 text-pretty text-[15px] leading-relaxed text-ink/70 sm:text-lg">
+                At HOCET, the safety, dignity and well-being of every child are important. We recognise the responsibility to promote an environment where children are treated with respect, protected from harm and given opportunities to develop.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-hocet-soft/40 py-16 sm:py-20" aria-labelledby="principles-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Child Protection Principles" %}
+            </p>
+            <h2 id="principles-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                {% translate "What guides our safeguarding work" %}
+            </h2>
+        </div>
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <article class="rounded-3xl border border-white bg-white p-6 shadow-sm"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="shield" icon_class="h-6 w-6" %}</span><h3 class="mt-5 font-display text-lg font-bold text-ink">{% translate "Safety First" %}</h3><p class="mt-2 text-sm leading-relaxed text-ink/65">{% translate "Protecting children from harm in all that we do." %}</p></article>
+            <article class="rounded-3xl border border-white bg-white p-6 shadow-sm"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="heart" icon_class="h-6 w-6" %}</span><h3 class="mt-5 font-display text-lg font-bold text-ink">{% translate "Dignity & Respect" %}</h3><p class="mt-2 text-sm leading-relaxed text-ink/65">{% translate "Treating every child with dignity and value." %}</p></article>
+            <article class="rounded-3xl border border-white bg-white p-6 shadow-sm"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="users" icon_class="h-6 w-6" %}</span><h3 class="mt-5 font-display text-lg font-bold text-ink">{% translate "Children's Rights" %}</h3><p class="mt-2 text-sm leading-relaxed text-ink/65">{% translate "Respecting and promoting the rights of every child." %}</p></article>
+            <article class="rounded-3xl border border-white bg-white p-6 shadow-sm"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="check" icon_class="h-6 w-6" %}</span><h3 class="mt-5 font-display text-lg font-bold text-ink">{% translate "Accountability" %}</h3><p class="mt-2 text-sm leading-relaxed text-ink/65">{% translate "Taking concerns seriously and acting responsibly." %}</p></article>
+        </div>
+    </div>
+</section>
+
+<section class="relative overflow-hidden bg-white py-16 sm:py-20" aria-labelledby="areas-title">
+    <div class="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Areas of Protection" %}
+            </p>
+            <h2 id="areas-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                {% translate "What we protect" %}
+            </h2>
+            <p class="mt-4 text-[15px] leading-relaxed text-ink/65">{% translate "Our safeguarding work covers every part of a child's life at HOCET." %}</p>
+        </div>
+        <ul class="space-y-3">
+            <li class="flex items-start gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="check" icon_class="h-3.5 w-3.5" %}</span><span class="text-sm leading-relaxed text-ink/75">{% translate "Protection from abuse, neglect and exploitation." %}</span></li>
+            <li class="flex items-start gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="check" icon_class="h-3.5 w-3.5" %}</span><span class="text-sm leading-relaxed text-ink/75">{% translate "Prevention of bullying, harassment and discrimination." %}</span></li>
+            <li class="flex items-start gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="check" icon_class="h-3.5 w-3.5" %}</span><span class="text-sm leading-relaxed text-ink/75">{% translate "Safe and respectful interactions between adults and children." %}</span></li>
+            <li class="flex items-start gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="check" icon_class="h-3.5 w-3.5" %}</span><span class="text-sm leading-relaxed text-ink/75">{% translate "Protection of children's personal information and images." %}</span></li>
+            <li class="flex items-start gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="check" icon_class="h-3.5 w-3.5" %}</span><span class="text-sm leading-relaxed text-ink/75">{% translate "Promoting safe learning and living environments." %}</span></li>
+        </ul>
+    </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-hocet py-16 sm:py-20" aria-labelledby="policy-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-50" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+    <div class="relative mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/70"><span class="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true"></span>{% translate "Safeguarding Policy" %}</p>
+            <h2 id="policy-title" class="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">{{ policy.title }}</h2>
+            <p class="mt-4 text-[15px] leading-relaxed text-white/75">{% translate "Read the official policy to understand HOCET's safeguarding standards, responsibilities and reporting procedures." %}</p>
+            <p class="mt-3 text-xs text-white/60">{% translate "Last updated" %}: {{ policy.last_updated|date:"F j, Y" }}</p>
+        </div>
+        {% if policy.pdf_url %}
+        <a href="{{ policy.pdf_url }}" target="_blank" rel="noopener" class="group inline-flex h-12 shrink-0 items-center justify-center gap-2.5 rounded-full bg-white px-7 font-display text-sm font-semibold text-hocet shadow-xl shadow-hocet-dark/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-soft">
+            {% translate "View Policy Document" %}
+            {% include "partials/icon.html" with name="download" icon_class="h-4 w-4" %}
+        </a>
+        {% else %}
+        <span class="inline-flex h-12 shrink-0 items-center justify-center rounded-full border-2 border-white/50 px-7 font-display text-sm font-semibold text-white/75">{% translate "Policy document coming soon" %}</span>
+        {% endif %}
+    </div>
+</section>
+
+<section class="relative overflow-hidden bg-hocet-soft/40 py-16 sm:py-20" aria-labelledby="reporting-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="relative mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <article class="rounded-3xl border border-white bg-white p-6 shadow-sm sm:p-8">
+            <span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="mail" icon_class="h-6 w-6" %}</span>
+            <h2 id="reporting-title" class="mt-5 font-display text-xl font-bold text-ink">{% translate "Reporting Concerns" %}</h2>
+            <p class="mt-3 text-sm leading-relaxed text-ink/70">{% st "child_protection.concern" "If you are concerned about a child's safety or well-being, it is important to report the concern through the institution's approved safeguarding channels." %}</p>
+        </article>
+        <div class="flex items-center">
+            <a href="{% url 'core:contact' %}" class="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-hocet px-7 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark">
+                {% translate "Contact HOCET" %}
+                {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-white pb-20 pt-4 sm:pb-24" aria-labelledby="safeguarding-cta-title">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="relative isolate overflow-hidden rounded-[2.5rem] bg-hocet px-6 py-12 shadow-[0_30px_80px_rgba(5,128,199,0.25)] sm:px-10 sm:py-14 lg:px-16 lg:py-16">
+            <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-50" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+            <h2 id="safeguarding-cta-title" class="relative text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">{% translate "Every Child Deserves to Feel Safe." %}</h2>
+        </div>
+    </div>
+</section>
+{% endblock %}

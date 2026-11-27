@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load i18n content_tags %}
+
+{% block title %}{{ page.title }} | HOCET — {% translate "Hananasif Orphanage Centre" %}{% endblock %}
+{% block meta_description %}{{ page.subtitle }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+{% for section in page.sections %}
+<section data-pb-section="{% if section.id %}{{ section.id }}{% else %}section-{{ forloop.counter }}{% endif %}" {% if section.id %}id="{{ section.id }}"{% endif %} class="relative isolate overflow-hidden {% if forloop.counter|divisibleby:2 %}bg-hocet-soft/40{% else %}bg-white{% endif %} py-16 sm:py-20">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {{ page.eyebrow }}
+            </p>
+            <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ section.heading }}</h2>
+            <div class="mt-6 space-y-4">
+                {% for paragraph in section.paragraphs %}
+                <p class="text-pretty text-[15px] leading-relaxed text-ink/70 sm:text-base">{{ paragraph }}</p>
+                {% endfor %}
+            </div>
+            {% if section.bullets %}
+            <ul class="mt-8 grid gap-3 sm:grid-cols-2">
+                {% for bullet in section.bullets %}
+                <li class="flex items-start gap-3 rounded-xl border border-slate-100 bg-white px-4 py-3 text-sm leading-relaxed text-ink/75 shadow-sm">
+                    <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">
+                        {% include "partials/icon.html" with name="check" icon_class="h-3.5 w-3.5" %}
+                    </span>
+                    {{ bullet }}
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% if section.links %}
+            <div class="mt-8 flex flex-wrap gap-3">
+                {% for link in section.links %}
+                <a href="{% url link.url %}" class="group inline-flex h-11 items-center gap-2 rounded-full bg-hocet px-6 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                    {{ link.label }}
+                    {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% if section.image %}
+        <figure class="mt-10 max-w-3xl">
+            <img src="{{ section.image|page_image }}" alt="{{ section.image_alt|default:section.heading }}" class="w-full rounded-[1.5rem] object-cover shadow-sm" loading="lazy">
+        </figure>
+        {% endif %}
+    </div>
+</section>
+{% endfor %}
+
+<section class="relative isolate overflow-hidden bg-white pb-20 pt-4 sm:pb-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="relative isolate overflow-hidden rounded-[2.5rem] bg-hocet px-6 py-12 shadow-[0_30px_80px_rgba(5,128,199,0.25)] sm:px-10 sm:py-14 lg:px-16">
+            <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-50" aria-hidden="true"></div>
+            <div class="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                <div class="max-w-2xl">
+                    <h2 class="text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">{{ home_text.cta_title|default:"Be Part of a Child's Brighter Future." }}</h2>
+                    <p class="mt-4 text-[15px] leading-relaxed text-white/75">{{ home_text.cta_body|default:'Your support, partnership, and commitment can help create opportunities for children who need them most.' }}</p>
+                </div>
+                <div class="flex flex-col gap-3 sm:flex-row">
+                    <a href="{% url 'core:donate' %}" class="inline-flex h-12 items-center justify-center rounded-full bg-white px-7 font-display text-sm font-semibold text-hocet shadow-xl transition-colors hover:bg-hocet-soft">{{ home_text.cta_donate_label|default:'Donate Now' }}</a>
+                    <a href="{% url 'core:contact' %}" class="inline-flex h-12 items-center justify-center rounded-full border-2 border-white/50 px-7 font-display text-sm font-semibold text-white transition-colors hover:bg-white/10">{{ home_text.cta_contact_label|default:'Contact Us' }}</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% load i18n %}
+<div class="ce-field ce-icon-picker" data-icon-picker data-label-suffix="{{ label_suffix }}" data-context-suffix="{{ context_suffix }}">
+  <label class="form-label" for="{{ icon_field.id_for_label }}">{% translate 'Button icon' %}</label>
+  <div class="ce-icon-picker-row">
+    <span class="ce-icon-preview" data-icon-preview aria-hidden="true"></span>
+    {{ icon_field }}
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-icon-suggest title="{% translate 'Suggest an icon from the button name and text' %}"><i class="ph ph-sparkle me-1"></i>{% translate 'AI icon' %}</button>
+  </div>
+  <p class="ce-icon-hint small text-muted mt-1" data-icon-hint hidden></p>
+</div>

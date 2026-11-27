@@ -1,0 +1,79 @@
+{% extends "dashboard/base.html" %}
+{% load static i18n %}
+
+{% block title %}Photos: {{ album }}{% endblock %}
+{% block page_class %}page-content-editor{% endblock %}
+
+{% block dash_content %}
+<div class="ce-page">
+  <header class="ce-hero">
+    <div class="ce-hero-main">
+      <a href="{% url 'dashboard:event_list' %}?category={{ album.event_type.slug }}" class="ce-back"><i class="ph ph-arrow-left me-1"></i> Events & Gallery</a>
+      <span class="ce-eyebrow">{{ album.event_type.name_en|default:album.event_type.name }} &middot; {{ album.year }}</span>
+      <h1>Event Photos</h1>
+      <p>Upload new photos below. Click the pencil to change a caption or the bin to move a photo to the Trash.</p>
+    </div>
+    <div class="ce-hero-side">
+      <span class="ce-live"><i class="ph ph-circle-fill"></i> {{ photos|length }} photos</span>
+      <a href="{% url 'dashboard:event_edit' pk=album.pk %}" class="btn btn-light ce-hero-btn"><i class="ph ph-pencil-simple me-1"></i> Edit Event</a>
+    </div>
+  </header>
+
+  <div class="ce-card">
+    <div class="ce-card-head"><h2 class="ce-card-title"><i class="ph ph-upload-simple me-1"></i> Upload Photos</h2></div>
+    <div class="ce-card-body">
+      <form method="post" enctype="multipart/form-data" action="{% url 'dashboard:event_photo_upload' pk=album.pk %}">
+        {% csrf_token %}
+        <div class="ce-field ce-field-full">
+          <label class="form-label" for="images">Choose photos</label>
+          <input type="file" name="images" id="images" class="form-control" multiple accept="image/*" required>
+          <div class="media-tools mt-2 flex flex-wrap items-center gap-2" data-image-tools data-field-label="{% translate 'Photos' %}" data-field-id="images">
+            <label for="images" class="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-hocet px-3 py-2 text-xs font-semibold text-white transition-colors duration-200 hover:bg-[#04609a]"><i class="ph ph-upload-simple"></i> {% translate 'Choose Photos' %}</label>
+            <button type="button" class="inline-flex items-center gap-1.5 rounded-md bg-hocet px-3 py-2 text-xs font-semibold text-white transition-colors duration-200 hover:bg-[#04609a]" data-compress-button><i class="ph ph-arrows-in"></i> {% translate 'Compress First Photo' %}</button>
+            <button type="button" class="inline-flex items-center gap-1.5 rounded-md bg-hocet px-3 py-2 text-xs font-semibold text-white transition-colors duration-200 hover:bg-[#04609a]" data-crop-button><i class="ph ph-crop"></i> {% translate 'Crop First Photo' %}</button>
+            <span class="w-full text-[11px] text-ink/50" data-file-name>{% translate 'No photos selected' %}</span>
+            <span class="w-full text-[11px] text-ink/50" data-media-hint>{% translate 'Crop or compress the first selected photo; the other photos stay unchanged.' %}</span>
+            <span class="hidden w-full rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-700" data-size-warning>{% translate 'The first photo is larger than 2MB. Compress or crop it before saving.' %}</span>
+            <img alt="{% translate 'Image preview' %}" class="hidden mt-2 h-28 w-28 rounded-lg border border-gray-100 object-cover" data-media-preview>
+          </div>
+          <div class="form-text">You can select several photos at once. They are published straight away.</div>
+        </div>
+        <div class="ce-actions mt-3"><button type="submit" class="btn btn-primary ce-btn"><i class="ph ph-upload-simple me-1"></i> Upload Photos</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="ce-card">
+    <div class="ce-card-head"><h2 class="ce-card-title"><i class="ph ph-file-zip me-1"></i> Upload a Folder as ZIP</h2></div>
+    <div class="ce-card-body">
+      <form method="post" enctype="multipart/form-data" action="{% url 'dashboard:event_photo_zip_upload' pk=album.pk %}">
+        {% csrf_token %}
+        <div class="ce-field ce-field-full">
+          <label class="form-label" for="zip_file">ZIP file containing photos</label>
+          <input type="file" name="zip_file" id="zip_file" class="form-control" accept=".zip,application/zip" required>
+          <div class="form-text">Compress a folder of photos into a .zip file and upload it here. The system extracts the images and adds them to this event automatically.</div>
+        </div>
+        <div class="ce-actions mt-3"><button type="submit" class="btn btn-primary ce-btn"><i class="ph ph-file-zip me-1"></i> Import ZIP</button></div>
+      </form>
+    </div>
+  </div>
+
+  <section class="ce-group">
+    <div class="ce-group-head"><h2>Photos in this event</h2><span>{{ photos|length }} photos</span></div>
+    <div class="ce-page-grid">
+      {% for photo in photos %}
+      <div class="ce-page-card">
+        <span class="ce-page-card-icon"><a href="{{ photo.image_url }}" target="_blank" rel="noopener"><img src="{{ photo.image_url }}" alt="" class="ce-thumb"></a></span>
+        <span class="ce-page-card-body"><strong>{{ photo.title|default:"Untitled photo" }}</strong><small>{{ photo.caption|truncatechars:60|default:"—" }}</small></span>
+        <span class="ce-actions">
+          <a href="{% url 'dashboard:event_photo_edit' pk=photo.pk %}" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="ph ph-pencil-simple"></i></a>
+          <a href="{% url 'dashboard:event_photo_delete' pk=photo.pk %}" class="btn btn-sm btn-outline-danger" title="Delete"><i class="ph ph-trash"></i></a>
+        </span>
+      </div>
+      {% empty %}
+      <p class="text-muted">No photos yet. Upload some above.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

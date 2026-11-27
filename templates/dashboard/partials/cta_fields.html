@@ -1,0 +1,47 @@
+{% load i18n dashboard_tags %}
+<div class="ce-section-head">
+  <strong>{% translate 'Box' %}</strong>
+  <div class="ce-actions">
+    <label class="ce-remove-label mb-0">{{ cta_form.DELETE.label_tag }} {{ cta_form.DELETE }}</label>
+  </div>
+</div>
+{{ cta_form.id }}
+<div class="ce-cta-preview" data-cta-preview></div>
+<div class="ce-grid mt-3">
+  {% form_field cta_form.title label='Box title' css='ce-field-full' %}
+  {% form_field cta_form.title_color label='Box title colour' %}
+  {% form_field cta_form.text_color label='Paragraph colour' %}
+  {% form_field cta_form.body label='Box paragraph' css='ce-field-full' %}
+  {% form_field cta_form.background_color label='Box colour' %}
+  <div class="ce-field">
+    <label class="ce-switcher mb-0">{{ cta_form.gradient_enabled }} {% translate 'Use gradient colours' %}</label>
+    {% for error in cta_form.gradient_enabled.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+  </div>
+  {% form_field cta_form.gradient_color_2 label='Second gradient colour' %}
+  {% form_field cta_form.gradient_direction label='Gradient direction' %}
+</div>
+<div class="ce-gradient-presets" data-gradient-presets>
+  <button type="button" data-gradient-preset data-color1="#0580c7" data-color2="#046ea9" data-direction="right">{% translate 'Blue' %}</button>
+  <button type="button" data-gradient-preset data-color1="#0f766e" data-color2="#115e59" data-direction="right">{% translate 'Teal' %}</button>
+  <button type="button" data-gradient-preset data-color1="#7c3aed" data-color2="#4c1d95" data-direction="diagonal">{% translate 'Purple' %}</button>
+  <button type="button" data-gradient-preset data-color1="#b45309" data-color2="#78350f" data-direction="down">{% translate 'Amber' %}</button>
+</div>
+<div class="ce-cta-buttons-head">
+  <label class="form-label mb-0" for="{{ cta_form.button_count.id_for_label }}">{% translate 'Number of buttons' %}</label>
+  <div class="ce-actions">
+    {{ cta_form.button_count }}
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-cta-add-button><i class="ph ph-plus"></i> {% translate 'Add button' %}</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-cta-remove-button><i class="ph ph-minus"></i> {% translate 'Remove last' %}</button>
+  </div>
+  {% for error in cta_form.button_count.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+</div>
+<div class="ce-cta-buttons">
+  {% include "dashboard/partials/cta_button.html" with index=1 label_field=cta_form.button1_label url_field=cta_form.button1_url icon_field=cta_form.button1_icon label_suffix="button1_label" color_field=cta_form.button1_color text_field=cta_form.button1_text_color %}
+  {% include "dashboard/partials/cta_button.html" with index=2 label_field=cta_form.button2_label url_field=cta_form.button2_url icon_field=cta_form.button2_icon label_suffix="button2_label" color_field=cta_form.button2_color text_field=cta_form.button2_text_color %}
+  {% include "dashboard/partials/cta_button.html" with index=3 label_field=cta_form.button3_label url_field=cta_form.button3_url icon_field=cta_form.button3_icon label_suffix="button3_label" color_field=cta_form.button3_color text_field=cta_form.button3_text_color %}
+  {% include "dashboard/partials/cta_button.html" with index=4 label_field=cta_form.button4_label url_field=cta_form.button4_url icon_field=cta_form.button4_icon label_suffix="button4_label" color_field=cta_form.button4_color text_field=cta_form.button4_text_color %}
+</div>
+<div class="ce-grid mt-2">
+  {% form_field cta_form.order label='Order' %}
+  {% form_field cta_form.is_active label='Is active' %}
+</div>

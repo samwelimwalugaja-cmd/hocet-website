@@ -1,0 +1,11 @@
+{% load i18n dashboard_tags %}
+<div class="ce-cta-button-slot" data-button-slot data-index="{{ index }}">
+  <p class="ce-rail-title">{% translate 'Button' %} {{ index }}</p>
+  <div class="ce-grid">
+    {% form_field label_field label='Button name' %}
+    {% form_field url_field label='Button link' %}
+    {% form_field color_field label='Button colour' %}
+    {% form_field text_field label='Button text colour' %}
+  </div>
+  {% include "dashboard/partials/icon_picker.html" with icon_field=icon_field label_suffix=label_suffix context_suffix="body" %}
+</div>

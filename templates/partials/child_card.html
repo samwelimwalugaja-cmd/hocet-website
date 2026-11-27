@@ -1,0 +1,50 @@
+{% load i18n %}
+<article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white bg-white shadow-[0_12px_32px_rgba(5,128,199,0.08)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_48px_rgba(5,128,199,0.16)]">
+    <a href="{% url 'core:sponsor_child_detail' child.slug %}" class="relative block h-44 overflow-hidden bg-hocet-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hocet sm:h-48" aria-label="{{ child.name }}">
+        <img src="{{ child.image }}" alt="{{ child.image_alt }}" width="1200" height="1600" loading="lazy" decoding="async" class="h-full w-full object-cover object-center opacity-95 transition-transform duration-700 group-hover:scale-105">
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#02263c]/95 via-[#02263c]/25 to-transparent" aria-hidden="true"></div>
+        <span class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-hocet shadow-sm backdrop-blur">
+            <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+            {{ story.listing.waiting_label }}
+        </span>
+        <span class="absolute bottom-3 left-3 right-3 text-[11px] font-semibold text-white/85">{{ child.class_level }}</span>
+    </a>
+
+    <div class="flex flex-1 flex-col p-4 sm:p-5">
+        <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+                <p class="text-[9px] font-bold uppercase tracking-[0.16em] text-hocet">{{ child.age_label }}</p>
+                <h3 class="mt-1 break-words font-display text-base font-bold leading-snug text-ink sm:text-lg">
+                    <a href="{% url 'core:sponsor_child_detail' child.slug %}" class="transition-colors hover:text-hocet focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">{{ child.name }}</a>
+                </h3>
+            </div>
+            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-hocet-soft font-display text-xs font-bold text-hocet">{{ child.initial }}</span>
+        </div>
+
+        <p class="mt-2 line-clamp-1 text-xs font-semibold text-ink/75">
+            <span class="text-hocet">{{ story.listing.dream_label }}:</span> {{ child.dream }}
+        </p>
+        <p class="mt-1.5 line-clamp-2 min-h-[2.5rem] text-xs leading-relaxed text-ink/60">{{ child.card_summary }}</p>
+
+        <div class="mt-3 flex items-end justify-between rounded-xl bg-hocet-soft/60 px-3 py-2.5">
+            <div>
+                <p class="text-[9px] font-bold uppercase tracking-[0.14em] text-hocet/70">{{ story.listing.monthly_suffix }}</p>
+                <p class="font-display text-base font-extrabold text-hocet"><span class="text-[10px] font-bold">TZS</span> {{ child.monthly_amount_display }}</p>
+            </div>
+            {% include "partials/icon.html" with name="heart" icon_class="h-5 w-5 text-hocet/40" %}
+        </div>
+
+        <div class="mt-auto grid gap-2 pt-4">
+            <a href="{% url 'core:sponsor_child_detail' child.slug %}" class="inline-flex h-10 items-center justify-center gap-2 rounded-full border-2 border-hocet/20 bg-white px-4 font-display text-xs font-bold text-hocet transition-all duration-300 hover:border-hocet hover:bg-hocet-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">
+                {% include "partials/icon.html" with name="book" icon_class="h-4 w-4" %}
+                {{ story.listing.details_cta }}
+                {% include "partials/icon.html" with name="arrow-right" icon_class="h-3.5 w-3.5" %}
+            </a>
+            <a href="{% url 'core:donation_form' %}?amount={{ child.monthly_amount }}&amp;child={{ child.slug }}" class="group/btn inline-flex h-10 items-center justify-center gap-2 rounded-full bg-hocet px-4 font-display text-xs font-bold text-white shadow-md shadow-hocet/20 transition-all duration-300 hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                {% include "partials/icon.html" with name="heart" icon_class="h-4 w-4" %}
+                {{ story.listing.sponsor_cta }}
+                {% include "partials/icon.html" with name="arrow-right" icon_class="h-3.5 w-3.5 transition-transform duration-300 group-hover/btn:translate-x-0.5" %}
+            </a>
+        </div>
+    </div>
+</article>

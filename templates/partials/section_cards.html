@@ -1,0 +1,19 @@
+{% include "partials/section_heading.html" with section=section %}
+<div class="mt-8 grid gap-5 {% if section.card_count == 1 %}grid-cols-1{% elif section.card_count == 2 %}sm:grid-cols-2{% elif section.card_count == 4 %}sm:grid-cols-2 lg:grid-cols-4{% elif section.card_count >= 5 %}sm:grid-cols-2 lg:grid-cols-3{% else %}sm:grid-cols-2 lg:grid-cols-3{% endif %}">
+    {% for card in section.card_items %}
+    <article class="overflow-hidden bg-white {% if section.card_design == 'bordered' %}rounded-2xl border-2 border-hocet/20{% elif section.card_design == 'shadow' %}rounded-2xl shadow-xl shadow-slate-900/10{% elif section.card_design == 'image-top' %}rounded-2xl border border-slate-100 shadow-sm{% else %}rounded-2xl border border-slate-100{% endif %} {% if section.card_size == 'compact' %}p-4{% elif section.card_size == 'tall' %}p-8{% else %}p-6{% endif %}">
+        {% if card.image_url %}
+        <img src="{{ card.image_url }}" alt="{{ card.title }}" class="mb-4 h-40 w-full rounded-xl object-cover">
+        {% endif %}
+        {% if card.title %}
+        <h3 class="font-display text-lg font-bold leading-snug text-heading">{{ card.title }}</h3>
+        {% endif %}
+        {% if card.body %}
+        <p class="mt-2 text-sm leading-relaxed text-ink/70">{{ card.body }}</p>
+        {% endif %}
+        {% if section.card_button_enabled and card.button_label %}
+        <a href="{{ card.button_url }}" class="mt-4 inline-flex items-center gap-2 rounded-full bg-hocet px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-hocet-dark">{% if card.button_icon %}{% include "partials/icon.html" with name=card.button_icon icon_class="h-4 w-4 shrink-0" %}{% endif %}{{ card.button_label }}</a>
+        {% endif %}
+    </article>
+    {% endfor %}
+</div>

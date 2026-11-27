@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static i18n content_tags %}
+
+{% block title %}{{ custom_page.title }} | HOCET — {% translate "Hananasif Orphanage Centre" %}{% endblock %}
+{% block meta_description %}{{ custom_page.subtitle }}{% endblock %}
+
+{% block content %}
+{% if custom_page.hero_style == 'custom' %}
+<section data-pb-section="hero" class="relative isolate overflow-hidden py-20 sm:py-24" style="background-color:{{ custom_page.hero_background_color }};color:#ffffff">
+    <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-40" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {% if custom_page.eyebrow %}<p class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em]">{{ custom_page.eyebrow }}</p>{% endif %}
+        <h1 class="max-w-4xl font-display text-4xl font-extrabold leading-tight sm:text-5xl" style="color:#ffffff">{{ custom_page.title }}</h1>
+        {% if custom_page.subtitle %}<p class="mt-5 max-w-2xl text-base leading-relaxed opacity-85 sm:text-lg">{{ custom_page.subtitle }}</p>{% endif %}
+    </div>
+</section>
+{% else %}
+{% include "partials/page_hero.html" %}
+{% endif %}
+
+{% for section in custom_page.sections.all %}
+{% if section.is_active and not section.is_empty %}
+<section data-pb-section="section-{{ section.pk }}" class="relative isolate overflow-hidden {% cycle 'bg-white' 'bg-hocet-soft/40' %}" style="{{ section.spacing_style }}">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {% if section.display_mode == 'cards' %}
+        {% include "partials/section_cards.html" with section=section %}
+        {% elif section.layout != 'text' and section.image_style == 'collage' %}
+        {% if section.layout == 'image-top' %}
+        <div class="mt-10 space-y-10">
+            {% include "partials/section_visual.html" with section=section %}
+            {% include "partials/section_copy.html" with section=section %}
+        </div>
+        {% else %}
+        <div class="mt-10 grid items-center gap-10 lg:grid-cols-2">
+            {% if section.layout == 'image-right' %}
+            {% include "partials/section_copy.html" with section=section %}
+            {% include "partials/section_visual.html" with section=section %}
+            {% else %}
+            {% include "partials/section_visual.html" with section=section %}
+            {% include "partials/section_copy.html" with section=section %}
+            {% endif %}
+        </div>
+        {% endif %}
+        {% elif section.layout != 'text' and section.image %}
+        {% if section.layout == 'image-top' %}
+        <div class="mt-10 space-y-10">
+            {% include "partials/section_visual.html" with section=section %}
+            {% include "partials/section_copy.html" with section=section %}
+        </div>
+        {% else %}
+        <div class="mt-10 grid items-center gap-10 lg:grid-cols-2">
+            {% if section.layout == 'image-right' %}
+            {% include "partials/section_copy.html" with section=section %}
+            {% include "partials/section_visual.html" with section=section %}
+            {% else %}
+            {% include "partials/section_visual.html" with section=section %}
+            {% include "partials/section_copy.html" with section=section %}
+            {% endif %}
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="mt-8 max-w-4xl">
+            {% include "partials/section_copy.html" with section=section %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+{% empty %}
+<section class="relative isolate overflow-hidden bg-white py-16 sm:py-20">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="space-y-6 text-[15px] leading-[1.85] text-ink/75 sm:text-base">
+            {% for paragraph in custom_page.paragraphs %}
+            <p>{{ paragraph }}</p>
+            {% empty %}
+            <p class="text-ink/50">{% translate "Content coming soon." %}</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endfor %}
+{% include "partials/custom_page_cta.html" %}
+{% endblock %}

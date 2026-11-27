@@ -1,0 +1,68 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ contact.subject }}{% endblock %}
+
+{% block dash_content %}
+<div class="msg-detail-page">
+  <div class="msg-detail-top">
+    <a href="{% url 'dashboard:contact_list' %}" class="btn btn-sm btn-outline-secondary"><i class="ph ph-arrow-left me-1"></i> {% translate 'Back to Messages' %}</a>
+    <div class="d-flex flex-wrap gap-2">
+      {% if not contact.is_read %}
+      <form method="post" action="{% url 'dashboard:contact_toggle' pk=contact.pk %}">{% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-primary"><i class="ph ph-check me-1"></i> {% translate 'Mark as Read' %}</button>
+      </form>
+      {% endif %}
+      <form method="post" action="{% url 'dashboard:contact_star' pk=contact.pk %}">{% csrf_token %}
+        <button type="submit" class="btn btn-sm {% if contact.is_starred %}btn-warning{% else %}btn-outline-warning{% endif %}"><i class="ph ph-star{% if contact.is_starred %} ph-fill{% endif %} me-1"></i> {% if contact.is_starred %}{% translate 'Remove star' %}{% else %}{% translate 'Star message' %}{% endif %}</button>
+      </form>
+      <a href="mailto:{{ contact.email }}" class="btn btn-sm btn-outline-primary"><i class="ph ph-envelope me-1"></i> {% translate 'Reply by Email' %}</a>
+      <form method="post" action="{% url 'dashboard:contact_delete' pk=contact.pk %}">{% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('{% translate "Move this message to trash?" %}');"><i class="ph ph-trash me-1"></i> {% translate 'Delete' %}</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="msg-detail-grid">
+    <section class="msg-detail-card">
+      <div class="msg-detail-card-head">
+        <span class="msg-detail-avatar">{{ contact.name|first|upper }}</span>
+        <div class="msg-detail-heading">
+          <span class="msg-detail-eyebrow">{% translate 'Message from website' %}</span>
+          <h2>{{ contact.subject }}</h2>
+          <p>{{ contact.name }} &middot; {{ contact.created_at|date:"F j, Y, H:i" }}</p>
+        </div>
+        <div class="msg-detail-status">
+          {% if contact.is_read %}<span class="badge badge-soft-secondary">{% translate 'Read' %}</span>{% else %}<span class="badge badge-soft-warning">{% translate 'New' %}</span>{% endif %}
+          {% if contact.is_starred %}<span class="badge badge-soft-warning"><i class="ph ph-star ph-fill me-1"></i>{% translate 'Starred' %}</span>{% endif %}
+        </div>
+      </div>
+      <div class="msg-detail-body">{{ contact.message|linebreaks }}</div>
+      {% if extra_items %}
+      <div class="msg-detail-extra">
+        <h6>{% translate 'Additional details' %}</h6>
+        <div class="row">
+          {% for label, value in extra_items %}
+          <div class="col-md-6"><span class="msg-detail-label">{{ label }}</span><span class="msg-detail-value">{{ value }}</span></div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </section>
+
+    <aside class="msg-detail-side">
+      <div class="msg-detail-side-card">
+        <h6>{% translate 'Sender' %}</h6>
+        <div class="msg-detail-field"><span>{% translate 'Full name' %}</span><strong>{{ contact.name }}</strong></div>
+        <div class="msg-detail-field"><span>{% translate 'Email' %}</span><strong><a href="mailto:{{ contact.email }}">{{ contact.email }}</a></strong></div>
+        <div class="msg-detail-field"><span>{% translate 'Phone' %}</span><strong>{{ contact.phone|default:'—' }}</strong></div>
+        <div class="msg-detail-field"><span>{% translate 'Received' %}</span><strong>{{ contact.created_at|date:"d M Y, H:i" }}</strong></div>
+      </div>
+      <div class="msg-detail-side-card msg-detail-tip">
+        <i class="ph ph-lightbulb"></i>
+        <p>{% translate 'Reply directly by email, then mark this message as read to keep the inbox tidy.' %}</p>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

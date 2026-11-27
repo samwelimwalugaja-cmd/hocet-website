@@ -1,0 +1,170 @@
+{% load i18n content_tags %}
+{% if sponsor_child %}
+<input type="hidden" name="child_slug" value="{{ sponsor_child.slug }}">
+{% endif %}
+
+{% if form.errors %}
+<div class="rounded-2xl border border-red-200 bg-red-50 p-4">
+    <p class="text-sm font-bold text-red-700">{{ ui.form_error_title }}</p>
+    <ul class="mt-2 space-y-1 text-xs font-medium text-red-700">
+        {% for field in form %}
+        {% for error in field.errors %}
+        <li><a href="#{{ field.id_for_label }}" class="underline decoration-red-300 underline-offset-2 hover:decoration-red-700">{{ field.label }}: {{ error }}</a></li>
+        {% endfor %}
+        {% endfor %}
+        {% for error in form.non_field_errors %}
+        <li>{{ error }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<div>
+    <p class="text-sm font-bold text-ink">{{ ui.choose_amount }}</p>
+    <div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <button type="button" x-on:click="setAmount(20000)" x-bind:aria-pressed="amount === '20000'" x-bind:class="amount === '20000' ? 'border-hocet bg-hocet text-white shadow-md shadow-hocet/20' : 'border-slate-200 bg-white text-ink hover:border-hocet/40 hover:bg-hocet-soft/40'" class="flex h-16 flex-col items-center justify-center rounded-xl border-2 text-base font-bold tabular-nums transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">
+            {% st "donation.amount_1" "20,000" %}<span class="text-[9px] font-semibold uppercase opacity-60">TZS</span>
+        </button>
+        <button type="button" x-on:click="setAmount(50000)" x-bind:aria-pressed="amount === '50000'" x-bind:class="amount === '50000' ? 'border-hocet bg-hocet text-white shadow-md shadow-hocet/20' : 'border-slate-200 bg-white text-ink hover:border-hocet/40 hover:bg-hocet-soft/40'" class="flex h-16 flex-col items-center justify-center rounded-xl border-2 text-base font-bold tabular-nums transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">
+            {% st "donation.amount_2" "50,000" %}<span class="text-[9px] font-semibold uppercase opacity-60">TZS</span>
+        </button>
+        <button type="button" x-on:click="setAmount(100000)" x-bind:aria-pressed="amount === '100000'" x-bind:class="amount === '100000' ? 'border-hocet bg-hocet text-white shadow-md shadow-hocet/20' : 'border-slate-200 bg-white text-ink hover:border-hocet/40 hover:bg-hocet-soft/40'" class="flex h-16 flex-col items-center justify-center rounded-xl border-2 text-base font-bold tabular-nums transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">
+            {% st "donation.amount_3" "100,000" %}<span class="text-[9px] font-semibold uppercase opacity-60">TZS</span>
+        </button>
+        <button type="button" x-on:click="setAmount(250000)" x-bind:aria-pressed="amount === '250000'" x-bind:class="amount === '250000' ? 'border-hocet bg-hocet text-white shadow-md shadow-hocet/20' : 'border-slate-200 bg-white text-ink hover:border-hocet/40 hover:bg-hocet-soft/40'" class="flex h-16 flex-col items-center justify-center rounded-xl border-2 text-base font-bold tabular-nums transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">
+            {% st "donation.amount_4" "250,000" %}<span class="text-[9px] font-semibold uppercase opacity-60">TZS</span>
+        </button>
+    </div>
+
+    <div class="mt-5">
+        <label for="{{ form.amount.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-ink">{{ ui.custom_amount }}</label>
+        <div class="relative">
+            <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-xs font-bold text-slate-400">TZS</span>
+            {{ form.amount }}
+        </div>
+        {% for error in form.amount.errors %}<p class="mt-1.5 text-xs font-medium text-red-600">{{ error }}</p>{% endfor %}
+    </div>
+</div>
+
+<div class="border-t border-slate-100 pt-6">
+    <p class="text-sm font-bold text-ink">{% translate "Taarifa zako" %}</p>
+    <div class="mt-4 grid gap-x-4 gap-y-4 sm:grid-cols-2">
+        <div>
+            <label for="{{ form.name.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-ink">{{ form.name.label }}</label>
+            {{ form.name }}
+            {% for error in form.name.errors %}<p class="mt-1.5 text-xs font-medium text-red-600">{{ error }}</p>{% endfor %}
+        </div>
+        <div>
+            <label for="{{ form.email.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-ink">{{ form.email.label }}</label>
+            {{ form.email }}
+            {% for error in form.email.errors %}<p class="mt-1.5 text-xs font-medium text-red-600">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="sm:col-span-2">
+            <label for="{{ form.phone.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-ink">{{ form.phone.label }}</label>
+            {{ form.phone }}
+            {% for error in form.phone.errors %}<p class="mt-1.5 text-xs font-medium text-red-600">{{ error }}</p>{% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="border-t border-slate-100 pt-6">
+    <p class="text-sm font-bold text-ink">{{ ui.payment_method }}</p>
+    <p class="mt-1 text-xs text-slate-500">{{ ui.choose_payment_method }}</p>
+
+    <fieldset class="mt-4 grid gap-2.5 sm:grid-cols-2">
+        <legend class="sr-only">{{ ui.payment_method }}</legend>
+        {% for value, label in form.payment_method.field.choices %}
+        <label class="relative flex cursor-pointer items-start gap-2.5 rounded-xl border-2 p-3 transition-all duration-200 focus-within:ring-2 focus-within:ring-hocet/30" x-bind:class="paymentMethod === '{{ value }}' ? 'border-hocet bg-hocet-soft/60 shadow-sm' : 'border-slate-200 bg-white hover:border-hocet/40 hover:bg-hocet-soft/30'">
+            <input type="radio" name="{{ form.payment_method.html_name }}" id="id_payment_method_{{ value }}" value="{{ value }}" x-model="paymentMethod" class="sr-only" required>
+            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white text-hocet shadow-sm">
+                {% if value == "mobile_money" %}
+                {% include "partials/icon.html" with name="phone" icon_class="h-4 w-4" %}
+                {% elif value == "bank_transfer" %}
+                {% include "partials/icon.html" with name="home" icon_class="h-4 w-4" %}
+                {% elif value == "card" %}
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path stroke-linecap="round" d="M2.5 10h19"/><path stroke-linecap="round" d="M6 15h3"/></svg>
+                {% else %}
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.7 6.5h5.1c2.4 0 3.9 1.2 3.5 3.3-.4 2.4-2.2 3.6-4.7 3.6h-1.9l-.8 4.1H6l1.7-11Z"/></svg>
+                {% endif %}
+            </span>
+            <span class="min-w-0 flex-1">
+                <span class="block text-xs font-bold text-ink">{{ label }}</span>
+                <span class="mt-0.5 block text-[10px] leading-relaxed text-slate-500">
+                    {% if value == "mobile_money" %}{% translate "M-Pesa, Tigo, Airtel au Halopesa" %}{% elif value == "bank_transfer" %}{% translate "CRDB, NMB au NBC" %}{% elif value == "card" %}{% translate "Visa, MasterCard au AMEX" %}{% else %}{% translate "Kwa wafadhili wa kimataifa" %}{% endif %}
+                </span>
+            </span>
+            <span class="absolute right-2 top-2 grid h-4 w-4 place-items-center rounded-full border-2 border-slate-200 bg-white text-white" x-bind:class="paymentMethod === '{{ value }}' ? 'border-hocet bg-hocet' : ''" aria-hidden="true">
+                {% include "partials/icon.html" with name="check" icon_class="h-2.5 w-2.5" %}
+            </span>
+        </label>
+        {% endfor %}
+    </fieldset>
+    {% for error in form.payment_method.errors %}<p class="mt-1.5 text-xs font-medium text-red-600">{{ error }}</p>{% endfor %}
+
+    <div x-show="paymentMethod === 'mobile_money'" x-cloak class="mt-4">
+        <label for="{{ form.mobile_network.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-ink">{{ form.mobile_network.label }}</label>
+        <div class="relative">
+            {{ form.mobile_network }}
+            <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-400">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+            </span>
+        </div>
+        <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <button type="button" x-on:click="mobileNetwork = 'mpesa'" x-bind:class="mobileNetwork === 'mpesa' ? 'border-hocet bg-hocet-soft text-hocet' : 'border-slate-200 bg-white text-slate-500'" class="rounded-lg border-2 px-2 py-1.5 text-[10px] font-bold transition-colors hover:border-hocet/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">{{ home_text.payment_mpesa_label|default:'M-Pesa' }}</button>
+            <button type="button" x-on:click="mobileNetwork = 'tigo'" x-bind:class="mobileNetwork === 'tigo' ? 'border-hocet bg-hocet-soft text-hocet' : 'border-slate-200 bg-white text-slate-500'" class="rounded-lg border-2 px-2 py-1.5 text-[10px] font-bold transition-colors hover:border-hocet/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">{{ home_text.payment_tigo_label|default:'Tigo Pesa' }}</button>
+            <button type="button" x-on:click="mobileNetwork = 'airtel'" x-bind:class="mobileNetwork === 'airtel' ? 'border-hocet bg-hocet-soft text-hocet' : 'border-slate-200 bg-white text-slate-500'" class="rounded-lg border-2 px-2 py-1.5 text-[10px] font-bold transition-colors hover:border-hocet/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">{{ home_text.payment_airtel_label|default:'Airtel Money' }}</button>
+            <button type="button" x-on:click="mobileNetwork = 'halopesa'" x-bind:class="mobileNetwork === 'halopesa' ? 'border-hocet bg-hocet-soft text-hocet' : 'border-slate-200 bg-white text-slate-500'" class="rounded-lg border-2 px-2 py-1.5 text-[10px] font-bold transition-colors hover:border-hocet/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">{{ home_text.payment_halopesa_label|default:'Halopesa' }}</button>
+        </div>
+        {% for error in form.mobile_network.errors %}<p class="mt-1.5 text-xs font-medium text-red-600">{{ error }}</p>{% endfor %}
+    </div>
+
+    <div x-show="paymentMethod === 'mobile_money'" x-cloak class="mt-3 rounded-lg bg-hocet-soft px-3 py-2 text-[11px] leading-relaxed text-hocet">{{ ui.payment_mobile_money_form_note }}</div>
+    <div x-show="paymentMethod === 'bank_transfer'" x-cloak class="mt-3 rounded-lg bg-hocet-soft px-3 py-2 text-[11px] leading-relaxed text-hocet">{{ ui.payment_bank_form_note }}</div>
+    <div x-show="paymentMethod === 'card'" x-cloak class="mt-3 rounded-lg bg-hocet-soft px-3 py-2 text-[11px] leading-relaxed text-hocet">{{ ui.payment_card_form_note }}</div>
+    <div x-show="paymentMethod === 'paypal'" x-cloak class="mt-3 rounded-lg bg-hocet-soft px-3 py-2 text-[11px] leading-relaxed text-hocet">{{ ui.payment_paypal_form_note }}</div>
+
+    <div x-show="paymentMethod === 'mobile_money' || paymentMethod === 'bank_transfer'" x-cloak class="mt-4">
+        <label for="{{ form.payment_reference.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-ink">{{ form.payment_reference.label }}</label>
+        {{ form.payment_reference }}
+        <p class="mt-1 text-[11px] leading-relaxed text-slate-500">{{ ui.payment_reference_help }}</p>
+        {% for error in form.payment_reference.errors %}<p class="mt-1.5 text-xs font-medium text-red-600">{{ error }}</p>{% endfor %}
+    </div>
+</div>
+
+<div class="border-t border-slate-100 pt-6">
+    <label class="relative flex cursor-pointer items-start gap-3 rounded-xl border-2 border-slate-200 bg-white p-3.5 transition-colors hover:border-hocet/40">
+        {{ form.is_recurring }}
+        <span class="relative mt-0.5 inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-slate-200 transition-colors duration-200" x-bind:class="isRecurring ? 'bg-hocet' : 'bg-slate-200'" aria-hidden="true">
+            <span class="inline-block h-4 w-4 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform duration-200" x-bind:class="isRecurring ? 'translate-x-[1.125rem]' : 'translate-x-0.5'"></span>
+        </span>
+        <span class="min-w-0">
+            <span class="block text-xs font-bold text-ink">{{ form.is_recurring.label }}</span>
+            <span class="mt-0.5 block text-[11px] leading-relaxed text-slate-500">{{ ui.recurring_toggle_note }}</span>
+        </span>
+    </label>
+    {% for error in form.is_recurring.errors %}<p class="mt-1.5 text-xs font-medium text-red-600">{{ error }}</p>{% endfor %}
+
+    <div x-show="isRecurring" x-cloak class="mt-3">
+        <label for="{{ form.recurring_interval.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-ink">{{ form.recurring_interval.label }}</label>
+        <div class="relative">
+            {{ form.recurring_interval }}
+            <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-400">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+            </span>
+        </div>
+        {% for error in form.recurring_interval.errors %}<p class="mt-1.5 text-xs font-medium text-red-600">{{ error }}</p>{% endfor %}
+    </div>
+</div>
+
+<div class="border-t border-slate-100 pt-6">
+    <button type="submit" class="group inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-hocet px-8 font-display text-base font-bold text-white shadow-xl shadow-hocet/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+        {% include "partials/icon.html" with name="lock" icon_class="h-4 w-4" %}
+        <span>{{ ui.pay_now }} · TZS <span x-text="amount" class="tabular-nums">{{ form.amount.value|default:20000 }}</span></span>
+        {% include "partials/icon.html" with name="arrow-right" icon_class="h-5 w-5 transition-transform duration-300 group-hover:translate-x-0.5" %}
+    </button>
+    <p class="mt-3 text-center text-[11px] leading-relaxed text-slate-500">{{ ui.pledge_note }}</p>
+    <p class="mt-1 flex items-center justify-center gap-1.5 text-center text-[10px] text-slate-400">
+        {% include "partials/icon.html" with name="lock" icon_class="h-3 w-3" %}
+        {{ ui.secure_giving }}
+    </p>
+</div>

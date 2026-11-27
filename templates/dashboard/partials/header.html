@@ -1,0 +1,187 @@
+{% load i18n static %}
+<header class="header">
+  <div class="header-inner">
+    <div class="header-left">
+      <button class="sidebar-toggle" title="{% translate 'Toggle Sidebar' %}">
+        <i class="ph ph-list"></i>
+      </button>
+      <a href="{% url 'dashboard:home' %}" class="header-logo">
+        <img src="{% static 'images/logos/hocet_blue_logo.png' %}" alt="HOCET" class="header-logo-img">
+      </a>
+
+      <div class="header-action dropdown apps-dropdown">
+        <button class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="{% translate 'Quick Access' %}">
+          <i class="ph ph-dots-nine"></i>
+        </button>
+        <div class="dropdown-menu">
+          <div class="apps-menu-header">
+            <h6>{% translate 'Quick Access' %}</h6>
+            <span>{% translate 'Jump straight into a section' %}</span>
+          </div>
+          <div class="apps-grid">
+            <a href="{% url 'dashboard:homepage' %}" class="apps-grid-item"><span class="apps-grid-icon"><i class="ph ph-layout"></i></span><span>{% translate 'Homepage' %}</span></a>
+            <a href="{% url 'dashboard:page_list' %}" class="apps-grid-item"><span class="apps-grid-icon"><i class="ph ph-files"></i></span><span>{% translate 'Page Editors' %}</span></a>
+            <a href="{% url 'dashboard:hero_list' %}" class="apps-grid-item"><span class="apps-grid-icon"><i class="ph ph-images"></i></span><span>{% translate 'Hero' %}</span></a>
+            <a href="{% url 'dashboard:news_list' %}" class="apps-grid-item"><span class="apps-grid-icon"><i class="ph ph-newspaper"></i></span><span>{% translate 'News' %}</span></a>
+            <a href="{% url 'dashboard:project_list' %}" class="apps-grid-item"><span class="apps-grid-icon"><i class="ph ph-flag"></i></span><span>{% translate 'Projects' %}</span></a>
+            <a href="{% url 'dashboard:product_list' %}" class="apps-grid-item"><span class="apps-grid-icon"><i class="ph ph-shopping-bag"></i></span><span>{% translate 'Shop' %}</span></a>
+            <a href="{% url 'dashboard:child_list' %}" class="apps-grid-item"><span class="apps-grid-icon"><i class="ph ph-baby"></i></span><span>{% translate 'Children' %}</span></a>
+            <a href="{% url 'dashboard:team_list' %}" class="apps-grid-item"><span class="apps-grid-icon"><i class="ph ph-users"></i></span><span>{% translate 'Team' %}</span></a>
+            <a href="{% url 'dashboard:order_list' %}" class="apps-grid-item"><span class="apps-grid-icon"><i class="ph ph-truck"></i></span><span>{% translate 'Orders' %}</span></a>
+            <a href="{% url 'dashboard:contact_list' %}" class="apps-grid-item"><span class="apps-grid-icon"><i class="ph ph-chats"></i></span><span>{% translate 'Messages' %}</span></a>
+            <a href="{% url 'core:home' %}" class="apps-grid-item"><span class="apps-grid-icon"><i class="ph ph-globe-hemisphere-west"></i></span><span>{% translate 'Website' %}</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-search">
+      <form class="search-form" method="get" action="{{ request.path }}">
+        <button type="submit"><i class="ph ph-magnifying-glass"></i></button>
+        <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="{% translate 'Search anything...' %}" autocomplete="off">
+        <span class="search-hint">⌘K</span>
+      </form>
+    </div>
+
+    <div class="header-right">
+      <div class="header-actions-desktop">
+        <div class="dropdown create-dropdown">
+          <button class="create-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="ph ph-plus"></i>
+            <span>{% translate 'Create' %}</span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end create-menu">
+            <a class="dropdown-item" href="{% url 'dashboard:hero_create' %}"><span class="create-item-icon"><i class="ph ph-images"></i></span><span class="create-item-text"><span class="create-item-title">{% translate 'New Hero Slide' %}</span><span class="create-item-sub">{% translate 'Upload a homepage image' %}</span></span></a>
+            <a class="dropdown-item" href="{% url 'dashboard:news_create' %}"><span class="create-item-icon"><i class="ph ph-newspaper"></i></span><span class="create-item-text"><span class="create-item-title">{% translate 'New News' %}</span><span class="create-item-sub">{% translate 'Publish an update' %}</span></span></a>
+            <a class="dropdown-item" href="{% url 'dashboard:project_create' %}"><span class="create-item-icon"><i class="ph ph-flag"></i></span><span class="create-item-text"><span class="create-item-title">{% translate 'New Project' %}</span><span class="create-item-sub">{% translate 'Add a project' %}</span></span></a>
+            <a class="dropdown-item" href="{% url 'dashboard:product_create' %}"><span class="create-item-icon"><i class="ph ph-shopping-bag"></i></span><span class="create-item-text"><span class="create-item-title">{% translate 'New Product' %}</span><span class="create-item-sub">{% translate 'Add to the shop' %}</span></span></a>
+            <a class="dropdown-item" href="{% url 'dashboard:child_create' %}"><span class="create-item-icon"><i class="ph ph-baby"></i></span><span class="create-item-text"><span class="create-item-title">{% translate 'New Child' %}</span><span class="create-item-sub">{% translate 'Add a sponsorship profile' %}</span></span></a>
+            <a class="dropdown-item" href="{% url 'dashboard:team_create' %}"><span class="create-item-icon"><i class="ph ph-user-plus"></i></span><span class="create-item-text"><span class="create-item-title">{% translate 'New Team Member' %}</span><span class="create-item-sub">{% translate 'Add to our team' %}</span></span></a>
+          </div>
+        </div>
+
+        <div class="header-divider"></div>
+
+        <button class="header-action fullscreen-toggle" title="{% translate 'Fullscreen' %}">
+          <i class="ph ph-arrows-out icon-enter"></i>
+          <i class="ph ph-arrows-in icon-exit"></i>
+        </button>
+
+        <div class="header-action dropdown messages-dropdown">
+          <button class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="{% translate 'Messages' %}">
+            <i class="ph ph-chat-teardrop-text"></i>
+            <span class="badge">{{ dash_counts.unread_messages|default:0 }}</span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end">
+            <div class="messages-header">
+              <h6>{% translate 'Contact Messages' %}</h6>
+              <a href="{% url 'dashboard:contact_list' %}">{% translate 'View all' %}</a>
+            </div>
+            <div class="messages-list">
+              {% for msg in recent_messages %}
+              <a href="{% url 'dashboard:contact_detail' pk=msg.pk %}" class="message-item unread">
+                <span class="message-avatar"><i class="ph ph-envelope"></i></span>
+                <span class="message-content">
+                  <span class="message-name">{{ msg.name }} {% if msg.is_starred %}<i class="ph ph-star ph-fill text-warning"></i>{% endif %}</span>
+                  <span class="message-text">{{ msg.subject }} &middot; {{ msg.created_at|date:"d M, H:i" }}</span>
+                </span>
+              </a>
+              {% empty %}
+              <div class="message-item"><span class="message-text">{% translate 'No new messages.' %}</span></div>
+              {% endfor %}
+              <a href="{% url 'dashboard:contact_list' %}?read=0" class="message-item">
+                <span class="message-avatar"><i class="ph ph-arrows-clockwise"></i></span>
+                <span class="message-content">
+                  <span class="message-text">{% blocktranslate count count=dash_counts.unread_messages|default:0 %}{{ count }} new message in total{% plural %}{{ count }} new messages in total{% endblocktranslate %}</span>
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-action dropdown notification-dropdown">
+          <button class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="{% translate 'Notifications' %}">
+            <i class="ph ph-bell"></i>
+            <span class="badge">{{ dash_counts.pending_orders|default:0 }}</span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end">
+            <div class="notification-header"><h6>{% blocktranslate count count=dash_counts.pending_orders|default:0 %}{{ count }} pending order{% plural %}{{ count }} pending orders{% endblocktranslate %}</h6></div>
+            <div class="notification-list">
+              {% for order in recent_orders %}
+              <a href="{% url 'dashboard:order_detail' pk=order.pk %}" class="notification-item unread">
+                <span class="notification-icon warning"><i class="ph ph-truck"></i></span>
+                <span class="notification-content">
+                  <span class="notification-title">#{{ order.pk }} &middot; {{ order.full_name }}</span>
+                  <span class="notification-text">{{ order.created_at|date:"d M, H:i" }} &middot; {{ order.product.name|default:'Order' }}</span>
+                </span>
+              </a>
+              {% empty %}
+              <div class="notification-item"><span class="notification-text">{% translate 'No pending orders.' %}</span></div>
+              {% endfor %}
+              <div class="notification-item">
+                <span class="notification-content">
+                  <span class="notification-text">{% blocktranslate count count=dash_counts.pending_orders|default:0 %}{{ count }} pending order in total{% plural %}{{ count }} pending orders in total{% endblocktranslate %}</span>
+                </span>
+              </div>
+            </div>
+            <div class="notification-footer"><a href="{% url 'dashboard:order_list' %}">{% translate 'View all' %}</a></div>
+          </div>
+        </div>
+
+        <div class="header-divider"></div>
+
+        <div class="header-action dropdown user-dropdown">
+          <button class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Account menu' %}">
+            <span class="avatar">{% if user.avatar_url %}<img src="{{ user.avatar_url }}" alt="">{% else %}{{ user.username|slice:":1"|upper }}{% endif %}</span>
+            <span class="user-name">{% firstof user.get_full_name user.username %}</span>
+            <i class="ph ph-caret-down user-caret"></i>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end user-profile-menu overflow-hidden rounded-xl border border-gray-100 bg-white p-2 shadow-xl">
+            <div class="user-menu-card flex items-center gap-3 rounded-lg bg-hocet-soft/60 p-3">
+              <span class="user-menu-avatar grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-hocet font-display text-sm font-bold text-white">{% if user.avatar_url %}<img src="{{ user.avatar_url }}" alt="" class="h-full w-full object-cover">{% else %}{{ user.username|slice:":1"|upper }}{% endif %}</span>
+              <span class="min-w-0 flex-1">
+                <span class="user-menu-name block truncate font-display text-sm font-bold text-ink">{% firstof user.get_full_name user.username %}</span>
+                <span class="user-menu-mail block truncate text-xs text-ink/55">{{ user.email|default:"No email on file" }}</span>
+                <span class="role-badge mt-1.5 inline-flex rounded-full bg-hocet px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">{% if user.is_hocet_admin %}Administrator{% else %}Staff{% endif %}</span>
+              </span>
+            </div>
+            <div class="user-menu-links mt-1">
+              <a class="dropdown-item flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-hocet" href="{% url 'dashboard:profile' %}"><i class="ph ph-user-circle"></i> {% translate 'My Profile' %}</a>
+              <a class="dropdown-item flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-hocet" href="{% url 'dashboard:settings' %}"><i class="ph ph-gear"></i> {% translate 'Settings' %}</a>
+            </div>
+            <div class="user-menu-footer mt-1 border-t border-gray-100 pt-1">
+              <form method="post" action="{% url 'dashboard:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="user-menu-signout flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-hocet"><i class="ph ph-sign-out"></i> {% translate 'Sign Out' %}</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions-mobile">
+        <button class="header-action search-toggle" title="{% translate 'Search' %}"><i class="ph ph-magnifying-glass"></i></button>
+        <button class="header-action mobile-menu-toggle" title="{% translate 'More' %}"><i class="ph ph-dots-three-vertical"></i></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-search">
+  <form class="search-form" method="get" action="{{ request.path }}">
+    <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="{% translate 'Search anything...' %}" autocomplete="off">
+    <button type="submit"><i class="ph ph-magnifying-glass"></i></button>
+  </form>
+</div>
+
+<div class="mobile-header-menu">
+  <div class="mobile-header-menu-content">
+    <button class="mobile-menu-item fullscreen-toggle" title="{% translate 'Fullscreen' %}"><i class="ph ph-arrows-out"></i><span class="mobile-menu-label">{% translate 'Fullscreen' %}</span></button>
+    <a href="{% url 'dashboard:contact_list' %}" class="mobile-menu-item"><i class="ph ph-chats"></i><span class="mobile-menu-label">{% translate 'Messages' %}</span></a>
+    <a href="{% url 'dashboard:order_list' %}" class="mobile-menu-item"><i class="ph ph-bell"></i><span class="mobile-menu-label">{% translate 'Orders' %}</span></a>
+    <a href="{% url 'core:home' %}" class="mobile-menu-item"><i class="ph ph-globe-hemisphere-west"></i><span class="mobile-menu-label">{% translate 'Website' %}</span></a>
+    <form method="post" action="{% url 'dashboard:logout' %}">{% csrf_token %}
+      <button type="submit" class="mobile-menu-item mobile-menu-item-danger"><i class="ph ph-sign-out"></i><span class="mobile-menu-label">{% translate 'Sign Out' %}</span></button>
+    </form>
+  </div>
+</div>

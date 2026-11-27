@@ -1,0 +1,158 @@
+{% extends "dashboard/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate 'Settings' %}{% endblock %}
+{% block page_class %}page-settings{% endblock %}
+
+{% block dash_content %}
+<div class="relative mb-4 overflow-hidden rounded-xl bg-hocet px-6 py-7 shadow-md shadow-hocet/20 sm:px-8">
+  <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-30" aria-hidden="true"></div>
+  <div class="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+  <div class="relative">
+    <span class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/85 backdrop-blur">{% translate 'Account' %}</span>
+    <h1 class="mt-3 font-display text-3xl font-extrabold tracking-tight text-white">{% translate 'Settings' %}</h1>
+    <p class="mt-2 max-w-xl text-sm leading-relaxed text-white/75">{% translate 'Update your account details, password and website content.' %}</p>
+  </div>
+</div>
+
+<div class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
+  <div class="card-body p-0">
+    <ul class="nav nav-tabs profile-tabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link {% if active_tab == 'account' %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#settings-account" type="button" role="tab">{% translate 'Account' %}</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link {% if active_tab == 'password' %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#settings-password" type="button" role="tab">{% translate 'Password' %}</button>
+      </li>
+      {% if user.is_hocet_admin %}
+      <li class="nav-item" role="presentation">
+        <button class="nav-link {% if active_tab == 'website' %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#settings-website" type="button" role="tab">{% translate 'Website' %}</button>
+      </li>
+      {% endif %}
+    </ul>
+
+    <div class="tab-content p-4">
+      <div class="tab-pane fade {% if active_tab == 'account' %}show active{% endif %}" id="settings-account" role="tabpanel">
+        <form method="post" enctype="multipart/form-data" data-live-form>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="account">
+          <div class="profile-photo-upload mb-4">
+            <div class="profile-avatar-preview">
+              {% if user.avatar_url %}<img src="{{ user.avatar_url }}" alt="">{% else %}{{ user.username|slice:":1"|upper }}{% endif %}
+            </div>
+            <div>{% include "dashboard/partials/field.html" with field=profile_form.avatar %}</div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">{% include "dashboard/partials/field.html" with field=profile_form.first_name %}</div>
+            <div class="col-md-6">{% include "dashboard/partials/field.html" with field=profile_form.last_name %}</div>
+            <div class="col-md-6">
+              <label class="form-label" for="settings-profile-email">{% translate 'Email' %}</label>
+              <input id="settings-profile-email" class="form-control" type="text" value="{{ user.email|default:'' }}" disabled>
+              <div class="form-text text-muted small mt-1">{% translate 'Email is registered by the administrator and cannot be changed here.' %}</div>
+            </div>
+            <div class="col-md-6">{% include "dashboard/partials/field.html" with field=profile_form.phone %}</div>
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="ph ph-floppy-disk me-1"></i> {% translate 'Save Changes' %}</button>
+        </form>
+      </div>
+
+      <div class="tab-pane fade {% if active_tab == 'password' %}show active{% endif %}" id="settings-password" role="tabpanel">
+        <form method="post" data-live-form>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="password">
+          {% include "dashboard/partials/field.html" with field=password_form.old_password %}
+          {% include "dashboard/partials/field.html" with field=password_form.new_password1 %}
+          {% include "dashboard/partials/field.html" with field=password_form.new_password2 %}
+          {% if password_form.non_field_errors %}
+          <div class="alert alert-danger">{% for error in password_form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+          {% endif %}
+          <button type="submit" class="btn btn-primary"><i class="ph ph-key me-1"></i> {% translate 'Change Password' %}</button>
+        </form>
+      </div>
+
+      {% if user.is_hocet_admin %}
+      <div class="tab-pane fade {% if active_tab == 'website' %}show active{% endif %}" id="settings-website" role="tabpanel">
+        <form method="post" enctype="multipart/form-data" data-live-form>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="site">
+          {% if site_form.non_field_errors %}
+          <div class="alert alert-danger">{% for error in site_form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+          {% endif %}
+
+          <h6 class="mt-3 mb-3 fw-bold text-hocet">{% translate 'Branding' %}</h6>
+          <div class="row">
+            <div class="col-md-6">{% include "dashboard/partials/field.html" with field=site_form.logo %}</div>
+            <div class="col-md-6">{% include "dashboard/partials/field.html" with field=site_form.favicon %}</div>
+          </div>
+
+          <h6 class="mt-4 mb-3 fw-bold text-hocet">{% translate 'Colour Palette' %}</h6>
+          <p class="text-muted small">{% translate 'Pick a colour or type a hex code. Changes apply to the whole website.' %}</p>
+          <div class="row">
+            {% for field in site_form %}
+            {% if field.name in site_form.COLOR_FIELDS %}<div class="col-md-6 mb-3">{% include "dashboard/partials/field.html" with field=field %}</div>{% endif %}
+            {% endfor %}
+          </div>
+
+          <h6 class="mt-4 mb-3 fw-bold text-hocet">{% translate 'Contact Details' %}</h6>
+          <div class="row">
+            <div class="col-md-6">{% include "dashboard/partials/field.html" with field=site_form.phone %}</div>
+            <div class="col-md-6">{% include "dashboard/partials/field.html" with field=site_form.email %}</div>
+            <div class="col-12">{% include "dashboard/partials/field.html" with field=site_form.address %}</div>
+          </div>
+
+          <h6 class="mt-4 mb-3 fw-bold text-hocet">{% translate 'Social Media' %}</h6>
+          <div class="row">
+            <div class="col-md-6">{% include "dashboard/partials/field.html" with field=site_form.facebook_url %}</div>
+            <div class="col-md-6">{% include "dashboard/partials/field.html" with field=site_form.instagram_url %}</div>
+            <div class="col-md-6">{% include "dashboard/partials/field.html" with field=site_form.youtube_url %}</div>
+          </div>
+
+          <h6 class="mt-4 mb-3 fw-bold text-hocet">{% translate 'Dashboard Footer' %}</h6>
+          <p class="text-muted small">{% translate 'Edit the copyright text and the designer credit shown at the bottom of the staff portal. Paste the designer website URL to make the name clickable.' %}</p>
+          <div class="row">
+            <div class="col-12">{% include "dashboard/partials/field.html" with field=site_form.dashboard_footer_copyright %}</div>
+            <div class="col-md-6">{% include "dashboard/partials/field.html" with field=site_form.dashboard_footer_designed_by %}</div>
+            <div class="col-md-6">{% include "dashboard/partials/field.html" with field=site_form.dashboard_footer_designed_by_url %}</div>
+          </div>
+
+          <h6 class="mt-4 mb-3 fw-bold text-hocet">{% translate 'Founder & Legal Details' %}</h6>
+          <div class="profile-photo-upload mb-4">
+            <div class="profile-avatar-preview" data-preview-for="{{ site_form.founder_photo.id_for_label }}">
+              {% if site_form.instance.founder_photo_url %}<img src="{{ site_form.instance.founder_photo_url }}" alt="">{% else %}<i class="ph ph-user"></i>{% endif %}
+            </div>
+            <div>{% include "dashboard/partials/field.html" with field=site_form.founder_photo %}</div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">{% include "dashboard/partials/field.html" with field=site_form.founder_name %}</div>
+            <div class="col-md-6">{% include "dashboard/partials/field.html" with field=site_form.founder_role %}</div>
+            <div class="col-md-6">{% include "dashboard/partials/field.html" with field=site_form.institution_name %}</div>
+            <div class="col-md-6">{% include "dashboard/partials/field.html" with field=site_form.trusteeship_ref %}</div>
+            <div class="col-md-6">{% include "dashboard/partials/field.html" with field=site_form.tin %}</div>
+            <div class="col-md-6">{% include "dashboard/partials/field.html" with field=site_form.school_name %}</div>
+            <div class="col-md-6">{% include "dashboard/partials/field.html" with field=site_form.school_reg_number %}</div>
+            <div class="col-md-6">{% include "dashboard/partials/field.html" with field=site_form.necta_centre_number %}</div>
+          </div>
+          <button type="submit" class="btn btn-primary mt-3"><i class="ph ph-floppy-disk me-1"></i> {% translate 'Save Website Settings' %}</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/trendyadmin/js/form-validation.js' %}"></script>
+<script>
+(function () {
+  document.querySelectorAll("[data-color-picker]").forEach(function (picker) {
+    var hex = picker.parentElement.querySelector('input[type="text"]');
+    if (!hex) return;
+    picker.addEventListener("input", function () { hex.value = picker.value; });
+    hex.addEventListener("input", function () {
+      if (/^#[0-9a-f]{6}$/i.test(hex.value)) picker.value = hex.value;
+    });
+  });
+})();
+</script>
+{% endblock %}

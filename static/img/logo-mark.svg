@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="HOCET">
+  <rect width="64" height="64" rx="16" fill="#0580c7"/>
+  <path d="M32 13 9.5 24 32 35l22.5-11L32 13Z" fill="#ffffff"/>
+  <path d="M15.5 30.5v10.2c0 5.7 7.4 10.3 16.5 10.3s16.5-4.6 16.5-10.3V30.5L32 38.3 15.5 30.5Z" fill="#ffffff" fill-opacity=".92"/>
+  <path d="M53 24.5v13" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="53" cy="41.5" r="3" fill="#ffffff"/>
+</svg>

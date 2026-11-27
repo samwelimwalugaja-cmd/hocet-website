@@ -1,0 +1,147 @@
+{% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% translate "Home" %} | HOCET — {% translate "Hananasif Orphanage Centre" %}{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}HOCET — {% translate "Hananasif Orphanage Centre" %}. {% translate "We care for, educate and empower orphaned children so they can build hopeful futures." %}{% endblock %}">
+    <meta name="theme-color" content="{{ site_settings.primary_color|default:'#0580c7' }}">
+
+    <link rel="icon" type="image/png" href="{% if site_settings.favicon_url %}{{ site_settings.favicon_url }}{% else %}{{ home_image.logo_blue|default:'' }}{% endif %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/aos.css' %}">
+    <style nonce="{{ csp_nonce }}">
+      :root {
+        --color-hocet: {{ site_settings.primary_color|default:'#0580c7' }};
+        --color-hocet-dark: {{ site_settings.secondary_color|default:'#046ea9' }};
+        --color-ink: {{ site_settings.text_color|default:'#333333' }};
+        --color-heading: {{ site_settings.heading_color|default:'#333333' }};
+        --site-header-bg: {{ site_settings.header_bg_color|default:'#0580c7' }};
+        --site-footer-bg: {{ site_settings.footer_bg_color|default:'#0580c7' }};
+        --site-bg: {{ site_settings.background_color|default:'#ffffff' }};
+      }
+      body { background-color: var(--site-bg); color: var(--color-ink); }
+      .site-header { background-color: var(--site-header-bg); }
+      .site-footer { background-color: var(--site-footer-bg); }
+      h1:not(.text-white), h2:not(.text-white), h3:not(.text-white),
+      h4:not(.text-white), h5:not(.text-white), h6:not(.text-white) { color: var(--color-heading); }
+    </style>
+    {% if builder_css %}<style nonce="{{ csp_nonce }}">{{ builder_css|safe }}</style>{% endif %}
+    {% if pb_edit_mode %}
+    <style nonce="{{ csp_nonce }}">
+      #hocet-chat, [x-data="backToTop"], .back-to-top { display: none !important; }
+      .pb-hovered { outline: 2px solid #0580c7 !important; outline-offset: 2px; background-color: rgba(5,128,199,.055); }
+      .pb-editing { outline: 2px solid #0a2334 !important; outline-offset: 3px !important; background-color: transparent !important; color: inherit !important; }
+      .pb-section-edit {
+        position: absolute; z-index: 2147482000; right: 12px; top: 12px;
+        display: none; align-items: center; gap: 6px;
+        padding: 7px 12px; border: 0; border-radius: 999px;
+        background: #0580c7 !important; color: #ffffff !important;
+        font: 700 11px/1 Inter, sans-serif; letter-spacing: .04em;
+        box-shadow: 0 8px 20px -8px rgba(5,128,199,.85); cursor: pointer;
+      }
+      .pb-section:hover > .pb-section-edit, .pb-section-edit:hover { display: inline-flex !important; }
+      .pb-selected { outline: 2px dashed #046ea9 !important; outline-offset: 3px; }
+      #pb-float-toolbar {
+        position: fixed; z-index: 2147483000; display: none; align-items: center; gap: 4px;
+        padding: 4px 6px; border-radius: 9px; background: #0580c7; color: #fff;
+        box-shadow: 0 10px 24px -8px rgba(5,128,199,.85);
+      }
+      #pb-float-toolbar button {
+        width: 28px; height: 28px; display: grid; place-items: center;
+        border: 0; border-radius: 6px; background: rgba(255,255,255,.14); color: #fff; font-size: 15px;
+      }
+      #pb-float-toolbar button:hover { background: rgba(255,255,255,.3); }
+      #pb-float-toolbar .pb-toolbar-label {
+        padding: 0 7px; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+      }
+      [contenteditable="true"] { cursor: text; }
+      .pb-points-preview { margin: 1rem 0 0 1.1rem; padding-left: 1rem; list-style: disc; }
+      .pb-points-preview li { margin: .35rem 0; }
+    </style>
+    {% endif %}
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-white font-sans text-ink antialiased" {% if builder_page_key %}data-pb-page="{{ builder_page_key }}"{% endif %}>
+    <a href="#main-content" class="sr-only z-[100] rounded-full bg-hocet px-5 py-3 font-display text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+        {% translate "Skip to content" %}
+    </a>
+
+    {% include "partials/header.html" %}
+
+    {% if messages %}
+    <div class="fixed inset-x-4 top-24 z-[70] mx-auto max-w-xl space-y-2 sm:top-28" role="status" aria-live="polite">
+        {% for message in messages %}
+        <div
+            x-data="dismissible"
+            x-show="visible"
+            x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="-translate-y-2 opacity-0"
+            x-transition:enter-end="translate-y-0 opacity-100"
+            x-transition:leave="transition ease-in duration-200"
+            x-transition:leave-start="translate-y-0 opacity-100"
+            x-transition:leave-end="-translate-y-2 opacity-0"
+            class="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-white px-4 py-3.5 shadow-xl shadow-slate-900/10"
+        >
+            <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-700">
+                {% include "partials/icon.html" with name="check" icon_class="h-4 w-4" %}
+            </span>
+            <p class="flex-1 text-sm font-medium leading-relaxed text-ink">{{ message }}</p>
+            <button type="button" x-on:click="dismiss" class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700" aria-label="{{ ui.close }}">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="m6 6 12 12M18 6 6 18"/>
+                </svg>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main id="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block footer %}
+        {% include "partials/footer.html" %}
+    {% endblock %}
+    {% block after_footer %}{% endblock %}
+
+    <div
+        x-data="backToTop"
+        x-on:scroll.window.passive="onScroll"
+        x-show="visible"
+        x-cloak
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="translate-y-3 opacity-0"
+        x-transition:enter-end="translate-y-0 opacity-100"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="translate-y-0 opacity-100"
+        x-transition:leave-end="translate-y-3 opacity-0"
+        class="fixed bottom-5 right-5 z-[60] sm:bottom-6 sm:right-6"
+    >
+        <button
+            type="button"
+            x-on:click="toTop"
+            class="grid h-10 w-10 place-items-center rounded-full border-[3px] border-white bg-[#0580c7] text-white shadow-lg shadow-[#0580c7]/35 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0580c7] focus-visible:ring-offset-2"
+            aria-label="{{ ui.back_to_top }}"
+            title="{{ ui.back_to_top }}"
+        >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19.5v-15m0 0-6 6m6-6 6 6"/>
+            </svg>
+        </button>
+    </div>
+
+    <script src="{% static 'vendor/aos.js' %}" defer></script>
+    <script src="{% static 'js/main.js' %}" defer></script>
+    <script src="{% static 'vendor/alpine-csp.min.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+    {% include "chatwidget/widget.html" %}
+</body>
+</html>

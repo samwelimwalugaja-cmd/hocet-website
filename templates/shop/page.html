@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% load i18n content_tags %}
+
+{% block title %}{{ page.title }} | HOCET — {% translate "Hananasif Orphanage Centre" %}{% endblock %}
+{% block meta_description %}{{ page.subtitle }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+{% if page.intro %}
+<section class="relative isolate overflow-hidden bg-white py-16 sm:py-20">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+        <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+            <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+            {{ page.intro.eyebrow }}
+        </p>
+        <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ page.intro.heading }}</h2>
+        <div class="mx-auto mt-5 max-w-2xl space-y-4">
+            {% for paragraph in page.intro.paragraphs %}
+            <p class="text-[15px] leading-relaxed text-ink/70 sm:text-base">{{ paragraph }}</p>
+            {% endfor %}
+        </div>
+        {% if page.intro.donate %}
+        <div class="mt-8">
+            <a href="{% url 'core:donate' %}" class="group inline-flex h-11 items-center gap-2.5 rounded-full bg-hocet px-6 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark hover:shadow-xl hover:shadow-hocet/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                {% include "partials/icon.html" with name="heart" icon_class="h-4 w-4" %}
+                {{ ui.support_hocet }}
+                {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+{% if page.products %}
+<section class="relative isolate overflow-hidden bg-hocet-soft/40 py-16 sm:py-20">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="max-w-2xl">
+                {% if page.products.eyebrow %}
+                <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                    <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                    {{ page.products.eyebrow }}
+                </p>
+                {% endif %}
+                <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ page.products.heading }}</h2>
+            </div>
+            <a href="{% url 'core:donate' %}" class="inline-flex h-10 items-center gap-2 rounded-full border-2 border-hocet/20 bg-white px-5 font-display text-xs font-bold text-hocet transition-colors hover:border-hocet hover:bg-hocet hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">
+                {% include "partials/icon.html" with name="heart" icon_class="h-3.5 w-3.5" %}
+                {{ ui.support_hocet }}
+            </a>
+        </div>
+
+        <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {% if products %}
+            {% for product in products %}
+            <article class="group flex h-full flex-col overflow-hidden rounded-3xl border border-white bg-white shadow-[0_15px_40px_rgba(5,128,199,0.06)] transition-all duration-300 hover:-translate-y-1.5 hover:border-hocet/20 hover:shadow-[0_25px_60px_rgba(5,128,199,0.14)]">
+                <div class="relative aspect-[16/10] overflow-hidden bg-hocet-soft">
+                    <img src="{{ product.image_url }}" alt="{{ product.display_title }}" width="800" height="500" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    <span class="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-hocet backdrop-blur">{{ product.get_category_display }}</span>
+                </div>
+                <div class="flex flex-1 flex-col p-6">
+                    <h3 class="font-display text-lg font-bold text-ink">{{ product.display_title }}</h3>
+                    <p class="mt-2 flex-1 text-sm leading-relaxed text-ink/65">{{ product.display_summary }}</p>
+                    <div class="mt-5">
+                        <a href="{% url 'shop:product_detail' pk=product.pk %}" class="group/link inline-flex h-10 items-center gap-2 rounded-full bg-hocet px-5 font-display text-xs font-bold text-white shadow-md shadow-hocet/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark hover:shadow-lg hover:shadow-hocet/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                            {{ ui.view_product }}
+                            {% include "partials/icon.html" with name="arrow-right" icon_class="h-3.5 w-3.5 transition-transform duration-300 group-hover/link:translate-x-0.5" %}
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+            {% else %}
+            {% for item in page.products.items %}
+            <article class="group flex h-full flex-col overflow-hidden rounded-3xl border border-white bg-white shadow-[0_15px_40px_rgba(5,128,199,0.06)] transition-all duration-300 hover:-translate-y-1.5 hover:border-hocet/20 hover:shadow-[0_25px_60px_rgba(5,128,199,0.14)]">
+                <div class="relative aspect-[16/10] overflow-hidden bg-hocet-soft">
+                    <img src="{{ item.image|page_image }}" alt="{{ item.title }}" width="800" height="500" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    {% if item.tag %}
+                    <span class="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-hocet backdrop-blur">{{ item.tag }}</span>
+                    {% endif %}
+                </div>
+                <div class="flex flex-1 flex-col p-6">
+                    <h3 class="font-display text-lg font-bold text-ink">{{ item.title }}</h3>
+                    <p class="mt-2 flex-1 text-sm leading-relaxed text-ink/65">{{ item.body }}</p>
+                    <div class="mt-5">
+                        {% if item.url %}
+                        <a href="{% url item.url %}" class="group/link inline-flex h-10 items-center gap-2 rounded-full bg-hocet px-5 font-display text-xs font-bold text-white shadow-md shadow-hocet/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark hover:shadow-lg hover:shadow-hocet/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                            {{ ui.shop }}
+                            {% include "partials/icon.html" with name="arrow-right" icon_class="h-3.5 w-3.5 transition-transform duration-300 group-hover/link:translate-x-0.5" %}
+                        </a>
+                        {% else %}
+                        <a href="{% url 'core:contact' %}" class="group/link inline-flex h-10 items-center gap-2 rounded-full bg-hocet px-5 font-display text-xs font-bold text-white shadow-md shadow-hocet/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark hover:shadow-lg hover:shadow-hocet/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                            {{ ui.ask_about_product }}
+                            {% include "partials/icon.html" with name="arrow-right" icon_class="h-3.5 w-3.5 transition-transform duration-300 group-hover/link:translate-x-0.5" %}
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+            {% endif %}
+        </div>
+        {% include "partials/pagination.html" %}
+        <p class="mt-8 text-center text-sm text-ink/60">{{ ui.shop_lead }}</p>
+    </div>
+</section>
+{% endif %}
+
+{% if page.cta %}
+<section class="relative isolate overflow-hidden bg-white pb-20 pt-4 sm:pb-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="relative isolate overflow-hidden rounded-[2.5rem] bg-hocet px-6 py-12 shadow-[0_30px_80px_rgba(5,128,199,0.25)] sm:px-10 sm:py-14 lg:px-16 lg:py-16">
+            <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-50" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -bottom-28 -left-16 h-80 w-80 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+            <div class="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+                <div class="max-w-2xl">
+                    <h2 class="text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">{{ page.cta.title }}</h2>
+                    <p class="mt-4 max-w-xl text-[15px] leading-relaxed text-white/75">{{ page.cta.body }}</p>
+                </div>
+                <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
+                    <a href="{% url page.cta.primary_url %}" class="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-white px-7 font-display text-sm font-semibold text-hocet shadow-xl shadow-hocet-dark/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-hocet">
+                        {{ page.cta.primary_label }}
+                        {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+                    </a>
+                    {% if page.cta.secondary_url %}
+                    <a href="{% url page.cta.secondary_url %}" class="inline-flex h-12 items-center justify-center rounded-full border-2 border-white/50 px-7 font-display text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-hocet">
+                        {{ page.cta.secondary_label }}
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

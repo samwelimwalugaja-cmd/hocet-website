@@ -1,0 +1,67 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block dash_content %}
+<div class="card">
+  <div class="dash-card-header">
+    <div>
+      <h5 class="dash-card-title">{{ page.title }}</h5>
+      <span class="dash-card-subtitle">{{ page.subtitle }}</span>
+    </div>
+  </div>
+  <div class="card-body border-bottom">
+    <form class="search-form" method="get" action="">
+      <button type="submit"><i class="ph ph-magnifying-glass"></i></button>
+      <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="{% translate 'Search orders...' %}">
+    </form>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>{{ ui.order_customer }}</th>
+            <th>{{ ui.order_product_col }}</th>
+            <th>{{ ui.order_delivery }}</th>
+            <th>{{ ui.order_payment }}</th>
+            <th>{% translate 'Status' %}</th>
+            <th class="text-end">{{ ui.news_actions }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+          <tr>
+            <td><div class="table-user-name">{{ order.full_name }}</div><div class="table-user-email">{{ order.phone }}</div></td>
+            <td><div class="table-user-name">{{ order.product.title }}</div><div class="table-user-email">{{ order.quantity }} × {{ order.get_unit_display }} — {{ order.total_price }} TZS</div></td>
+            <td><div class="table-user-name">{{ order.preferred_date|date:"d M Y" }}</div><div class="table-user-email">{{ order.address|truncatechars:40 }}</div></td>
+            <td>{{ order.get_payment_method_display }}</td>
+            <td>
+              {% if order.is_fulfilled %}<span class="badge badge-soft-success">{% translate 'Fulfilled' %}</span>{% else %}<span class="badge badge-soft-warning">{% translate 'Pending' %}</span>{% endif %}
+              {% if order.notified_at %}<span class="badge badge-soft-info d-block mt-1" title="{{ order.notified_at|date:'d M Y, H:i' }}"><i class="ph ph-chat-teardrop-text me-1"></i>{% translate 'SMS sent' %}</span>{% endif %}
+            </td>
+            <td class="text-end">
+              <div class="d-flex justify-content-end gap-2">
+                <a href="{% url 'dashboard:order_detail' pk=order.pk %}" class="btn btn-sm btn-outline-primary"><i class="ph ph-eye me-1"></i> {% translate 'View Details' %}</a>
+                {% if not order.is_fulfilled %}
+                <form method="post" action="{% url 'dashboard:order_confirm' pk=order.pk %}">{% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-primary"><i class="ph ph-check-circle me-1"></i> {% translate 'Confirm' %}</button>
+                </form>
+                {% else %}
+                <form method="post" action="{% url 'dashboard:order_toggle' pk=order.pk %}">{% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">{% translate 'Reopen' %}</button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-5">{{ ui.news_manage_empty }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

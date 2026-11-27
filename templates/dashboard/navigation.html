@@ -1,0 +1,59 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate 'Navigation Manager' %}{% endblock %}
+{% block page_class %}page-content-editor{% endblock %}
+
+{% block dash_content %}
+<div class="ce-page">
+  <header class="ce-hero">
+    <div class="ce-hero-main">
+      <span class="ce-eyebrow">{% translate 'Content management' %}</span>
+      <h1>{% translate 'Navigation Manager' %}</h1>
+      <p>{% translate 'Add, edit or remove links in the website dropdown menus. New links appear on the public website immediately.' %}</p>
+    </div>
+    <div class="ce-hero-side">
+      <span class="ce-live"><i class="ph ph-circle-fill"></i> {{ total_items }} {% translate 'links' %}</span>
+      <a href="{% url 'dashboard:nav_create' %}" class="btn btn-light ce-hero-btn"><i class="ph ph-plus me-1"></i> {% translate 'Add Link' %}</a>
+    </div>
+  </header>
+
+  <div class="ce-toolbar">
+    <div class="ce-quicklinks">
+      <a href="{% url 'dashboard:page_list' %}" class="ce-quick">
+        <span class="ce-quick-icon"><i class="ph ph-files"></i></span>
+        <span class="ce-quick-text"><strong>{% translate 'All Page Editors' %}</strong><small>{% translate 'Edit the words and images of every page' %}</small></span>
+        <i class="ph ph-caret-right"></i>
+      </a>
+      <a href="{% url 'dashboard:custom_page_create' %}" class="ce-quick">
+        <span class="ce-quick-icon"><i class="ph ph-file-plus"></i></span>
+        <span class="ce-quick-text"><strong>{% translate 'Create a New Page' %}</strong><small>{% translate 'Add a page and place it in a menu' %}</small></span>
+        <i class="ph ph-caret-right"></i>
+      </a>
+    </div>
+  </div>
+
+  {% for group in menu_groups %}
+  <section class="ce-group">
+    <div class="ce-group-head"><h2>{{ group.label }}</h2><span>{{ group.items|length }} {% translate 'links' %}</span></div>
+    <div class="ce-page-grid">
+      {% for item in group.items %}
+      <div class="ce-page-card">
+        <span class="ce-page-card-icon"><i class="ph ph-{% if item.is_page %}file-text{% else %}link{% endif %}"></i></span>
+        <span class="ce-page-card-body"><strong>{{ item.label }}{% if item.is_page %} <span class="badge bg-info">{% translate 'Page' %}</span>{% endif %}</strong><small>{{ item.link }}</small></span>
+        <span class="ce-actions">
+          {% if not item.is_active %}<span class="badge bg-secondary">{% translate 'Hidden' %}</span>{% endif %}
+          <a href="{{ item.edit_url }}" class="btn btn-sm btn-outline-secondary" title="{% translate 'Edit' %}"><i class="ph ph-pencil-simple"></i></a>
+          {% if item.delete_url %}<a href="{{ item.delete_url }}" class="btn btn-sm btn-outline-danger" title="{% translate 'Delete' %}"><i class="ph ph-trash"></i></a>{% endif %}
+        </span>
+      </div>
+      {% empty %}
+      <p class="text-muted">{% translate 'No links in this menu yet.' %}</p>
+      {% endfor %}
+    </div>
+  </section>
+  {% empty %}
+  <div class="alert alert-info">{% translate 'No navigation links yet. Add one to get started.' %}</div>
+  {% endfor %}
+</div>
+{% endblock %}

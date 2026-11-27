@@ -1,0 +1,518 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: HOCET\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-18 12:00+0300\n"
+"PO-Revision-Date: 2026-11-18 12:00+0300\n"
+"Last-Translator: HOCET\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "About Us"
+msgstr "About Us"
+
+msgid "Afya"
+msgstr "Health"
+
+msgid "Afya na Lishe"
+msgstr "Health and Nutrition"
+
+msgid "Afya na lishe bora"
+msgstr "Health and good nutrition"
+
+msgid "Badilisha lugha kati ya English na Kiswahili"
+msgstr "Change language between English and Kiswahili"
+
+msgid "Chagua lugha"
+msgstr "Choose language"
+
+msgid "Chakula na afya"
+msgstr "Food and health"
+
+msgid "Contact"
+msgstr "Contact"
+
+msgid "Dar es Salaam, Tanzania"
+msgstr "Dar es Salaam, Tanzania"
+
+msgid "Dawati, sare, vitabu na walimu bora kwa wanafunzi wa sekondari bila ada yoyote."
+msgstr "Desks, uniforms, books and quality teachers for secondary school students without any fees."
+
+msgid "Dhamira Yetu"
+msgstr "Our Mission"
+
+msgid "Dhamira kwa Kila Mtoto"
+msgstr "Dedication to Every Child"
+
+msgid "Dhamira na Maono"
+msgstr "Mission and Vision"
+
+msgid "Donate"
+msgstr "Donate"
+
+msgid "Donate Now"
+msgstr "Donate Now"
+
+msgid "Donate Sasa"
+msgstr "Donate Now"
+
+msgid "Elimu"
+msgstr "Education"
+
+msgid "Elimu Bure"
+msgstr "Free Education"
+
+msgid "Elimu Bure Form 1–4"
+msgstr "Free Education Form 1–4"
+
+msgid "Elimu bure"
+msgstr "Free education"
+
+msgid "Elimu bure Form 1–4"
+msgstr "Free education Form 1–4"
+
+msgid "Facebook ya HOCET"
+msgstr "HOCET Facebook"
+
+msgid "Form 1 hadi Form 4"
+msgstr "Form 1 to Form 4"
+
+msgid "Fungua menyu"
+msgstr "Open menu"
+
+msgid "Furaha ya Kila Siku"
+msgstr "Everyday Joy"
+
+msgid "Gallery"
+msgstr "Gallery"
+
+msgid "Get Involved"
+msgstr "Get Involved"
+
+msgid "HOCET — Hananasif Orphanage Centre — ilianzishwa mwaka 2002 kwa nia ya kuwalea watoto yatima na waliopo hatarini katika mazingira salama, yenye upendo na heshima. Tulianza kama kituo kidogo cha malezi, na kwa miaka tulikua hadi kuanzisha shule inayotoa elimu bure kwa wanafunzi wa Form 1 hadi Form 4."
+msgstr "HOCET — Hananasif Orphanage Centre — was founded in 2002 with the aim of caring for orphaned and vulnerable children in a safe, loving and respectful environment. We started as a small care centre, and over the years grew to establish a school offering free education to Form 1 to Form 4 students."
+
+msgid "HOCET — Nyumbani"
+msgstr "HOCET — Home"
+
+msgid "Haki zote zimehifadhiwa."
+msgstr "All rights reserved."
+
+msgid "Hananasif Orphanage Centre"
+msgstr "Hananasif Orphanage Centre"
+
+msgid "Hananasif, Kinondoni"
+msgstr "Hananasif, Kinondoni"
+
+msgid "Historia Yetu"
+msgstr "Our History"
+
+msgid "Home"
+msgstr "Home"
+
+msgid "Instagram ya HOCET"
+msgstr "HOCET Instagram"
+
+msgid "Jamii ambayo kila mtoto anapata upendo, elimu na fursa sawa za kufikia uwezo wake kamili na kuwa mtu anayechangia maendeleo ya jamii."
+msgstr "A society where every child receives love, education and equal opportunities to reach their full potential and become a person who contributes to community development."
+
+msgid "Jifunze Zaidi"
+msgstr "Learn More"
+
+msgid "Jumatatu – Ijumaa"
+msgstr "Monday – Friday"
+
+msgid "Karibu HOCET"
+msgstr "Welcome to HOCET"
+
+msgid "Karibu ujionee maisha ya HOCET."
+msgstr "Come and see life at HOCET for yourself."
+
+msgid "Kila mchango unaleta chakula, elimu, dawa na matumaini. Ungana nasi kuwapa watoto wa HOCET mustakabali wenye fursa."
+msgstr "Every contribution brings food, education, medicine and hope. Join us in giving HOCET children a future full of opportunity."
+
+msgid "Kila mtoto anapata fursa ya kukua kikamilifu"
+msgstr "Every child gets the chance to grow fully"
+
+msgid "Kila namba hapa ni hadithi ya mtoto aliyepata malezi, elimu na nafasi mpya ya kuandika mustakabali wake."
+msgstr "Every number here is the story of a child who found care, education and a new chance to write their future."
+
+msgid "Kuhusu HOCET"
+msgstr "About HOCET"
+
+msgid "Kuhusu Sisi"
+msgstr "About Us"
+
+msgid "Kujifunza"
+msgstr "Learning"
+
+msgid "Kuwalea, kuelimisha na kuwawezesha watoto yatima na waliopo hatarini kwa kuwapa malezi yenye upendo, elimu bora na fursa za kujenga maisha yenye matumaini."
+msgstr "To care for, educate and empower orphaned and vulnerable children by providing loving care, quality education and opportunities to build hopeful lives."
+
+msgid "Kuwapa"
+msgstr "Giving"
+
+msgid "Leo, HOCET inaunganisha malezi, elimu, afya na ujuzi wa maisha ili kila mtoto awe na msingi imara wa kujenga maisha bora na kuchangia jamii yake."
+msgstr "Today, HOCET brings together care, education, health and life skills so that every child has a strong foundation to build a better life and contribute to their community."
+
+msgid "Madarasa ya Elimu Bure"
+msgstr "Free Education Classes"
+
+msgid "Mafunzo ya ujuzi wa maisha, uongozi na mwongozo wa kazi kwa vijana wa HOCET."
+msgstr "Life skills training, leadership and career guidance for HOCET youth."
+
+msgid "Maisha ya Wanafunzi"
+msgstr "Student Life"
+
+msgid "Malazi na usalama"
+msgstr "Shelter and safety"
+
+msgid "Malazi, elimu na malezi"
+msgstr "Shelter, education and care"
+
+msgid "Malezi"
+msgstr "Care"
+
+msgid "Malezi na Hifadhi"
+msgstr "Care and Shelter"
+
+msgid "Malezi na usalama"
+msgstr "Care and safety"
+
+msgid "Maono Yetu"
+msgstr "Our Vision"
+
+msgid "Masharti ya Matumizi"
+msgstr "Terms of Use"
+
+msgid "Matokeo yanayoonekana katika maisha ya watoto"
+msgstr "Results you can see in children's lives"
+
+msgid "Matukio"
+msgstr "Events"
+
+msgid "Mawasiliano"
+msgstr "Contact"
+
+msgid "Mchango wako unabadilisha maisha ya mtoto leo"
+msgstr "Your contribution changes a child's life today"
+
+msgid "Miaka ya Huduma"
+msgstr "Years of Service"
+
+msgid "Mwaka HOCET ilipoanzishwa kuwapa watoto matumaini."
+msgstr "The year HOCET was founded to give children hope."
+
+msgid "Nyakati za furaha kutoka HOCET"
+msgstr "Happy moments from HOCET"
+
+msgid "Nyumba salama, chakula cha lishe na malezi yenye upendo kwa kila mtoto chipukizi."
+msgstr "A safe home, nutritious food and loving care for every growing child."
+
+msgid "Nyumbani"
+msgstr "Home"
+
+msgid "Onyesha picha ya 1"
+msgstr "Show image 1"
+
+msgid "Onyesha picha ya 2"
+msgstr "Show image 2"
+
+msgid "Onyesha picha ya 3"
+msgstr "Show image 3"
+
+msgid "Onyesha picha ya 4"
+msgstr "Show image 4"
+
+msgid "Our School"
+msgstr "Our School"
+
+msgid "Panga Ziara"
+msgstr "Plan a Visit"
+
+msgid "Picha za HOCET"
+msgstr "HOCET Photos"
+
+msgid "Picha za Shule"
+msgstr "School Photos"
+
+msgid "Picha za wanafunzi, walimu na walezi wakijifunza, wakicheka na kukua pamoja katika mazingira ya HOCET."
+msgstr "Photos of students, teachers and caregivers learning, laughing and growing together in the HOCET environment."
+
+msgid "Programs & Projects"
+msgstr "Programs & Projects"
+
+msgid "Programu"
+msgstr "Programs"
+
+msgid "Programu Zetu"
+msgstr "Our Programs"
+
+msgid "Programu na Miradi"
+msgstr "Programs and Projects"
+
+msgid "Programu zetu"
+msgstr "Our programs"
+
+msgid "Programu zetu zinaunganisha elimu, malezi, afya na ujuzi ili kumjenga mtoto mzima — si darasani pekee, bali katika maisha yote."
+msgstr "Our programs combine education, care, health and skills to build the whole child — not only in the classroom, but in all of life."
+
+msgid "Ruka hadi maudhui"
+msgstr "Skip to content"
+
+msgid "Saidia Programu"
+msgstr "Support a Program"
+
+msgid "Saidia afya"
+msgstr "Support health"
+
+msgid "Saidia elimu"
+msgstr "Support education"
+
+msgid "Saidia malezi"
+msgstr "Support care"
+
+msgid "Saidia ujuzi"
+msgstr "Support skills"
+
+msgid "Sera ya Faragha"
+msgstr "Privacy Policy"
+
+msgid "Sponsor a Child"
+msgstr "Sponsor a Child"
+
+msgid "Tabasamu"
+msgstr "Smiles"
+
+msgid "Tabasamu zinazotokana na malezi na upendo."
+msgstr "Smiles born from care and love."
+
+msgid "Takwimu Zetu"
+msgstr "Our Statistics"
+
+msgid "Tangu 2002"
+msgstr "Since 2002"
+
+msgid "Tangu 2002 tunalea, tunaelimisha na kuwapa fursa watoto yatima kupitia elimu bure ya Form 1–4, malezi, afya na ujuzi wa maisha."
+msgstr "Since 2002, we have cared for, educated and given opportunities to orphaned children through free Form 1–4 education, care, health and life skills."
+
+msgid "Tangu 2002 tunalea, tunaelimisha na kuwapa fursa watoto yatima na waliopo hatarini ili kila mmoja awe na maisha yenye matumaini, heshima na mustakabali mzuri."
+msgstr "Since 2002 we have cared for, educated and given opportunities to orphaned and vulnerable children so that each one can have a life full of hope, respect and a better future."
+
+msgid "Tangu 2002, HOCET inalea, inaelimisha na kuwapa fursa watoto yatima na waliopo hatarini — kuanzia elimu bure ya Form 1–4 hadi malezi, afya na ujuzi wa maisha."
+msgstr "Since 2002, HOCET has cared for, educated and given opportunities to orphaned and vulnerable children — from free Form 1–4 education to care, health and life skills."
+
+msgid "Tangu mwaka 2002"
+msgstr "Since 2002"
+
+msgid "Tembelea HOCET"
+msgstr "Visit HOCET"
+
+msgid "Tovuti ya HOCET"
+msgstr "HOCET Website"
+
+msgid "Tufuate"
+msgstr "Follow Us"
+
+msgid "Tumaini"
+msgstr "Hope"
+
+msgid "Tunalea, tunaelimisha na kuwapa fursa watoto yatima ili wawe na maisha yenye matumaini."
+msgstr "We care for, educate and give opportunities to orphaned children so they can have hopeful lives."
+
+msgid "Twitter ya HOCET"
+msgstr "HOCET Twitter"
+
+msgid "Ufuatiliaji wa afya, chanjo, usafi na milo yenye lishe kwa ukuaji bora wa mtoto."
+msgstr "Health monitoring, vaccinations, hygiene and nutritious meals for a child's healthy growth."
+
+msgid "Ujuzi na Uwezeshaji"
+msgstr "Skills and Empowerment"
+
+msgid "Ujuzi wa maisha"
+msgstr "Life skills"
+
+msgid "Upendo, heshima na fursa"
+msgstr "Love, respect and opportunity"
+
+msgid "Urambazaji mkuu"
+msgstr "Main navigation"
+
+msgid "Ushirikiano"
+msgstr "Togetherness"
+
+msgid "Uwezeshaji"
+msgstr "Empowerment"
+
+msgid "Viungo vya Haraka"
+msgstr "Quick Links"
+
+msgid "Viungo vya haraka"
+msgstr "Quick links"
+
+msgid "Volunteer"
+msgstr "Volunteer"
+
+msgid "Wanafunzi wa HOCET wakimsikiliza mwalimu darasani"
+msgstr "HOCET students listening to a teacher in class"
+
+msgid "Wasiliana Nasi"
+msgstr "Contact Us"
+
+msgid "Watoto Waliotunzwa"
+msgstr "Children Cared For"
+
+msgid "Watoto wa HOCET wakicheka na kuonyesha ishara ya amani"
+msgstr "HOCET children laughing and showing a peace sign"
+
+msgid "Watoto wa HOCET wakifurahia kipindi cha kujifunza pamoja"
+msgstr "HOCET children enjoying a learning session together"
+
+msgid "Watoto wa HOCET wakiwa pamoja nje ya madarasa"
+msgstr "HOCET children together outside the classrooms"
+
+msgid "Watoto wakifurahia muda wa pamoja katika kituo cha HOCET"
+msgstr "Children enjoying time together at the HOCET centre"
+
+msgid "X ya HOCET"
+msgstr "HOCET X"
+
+msgid "YouTube ya HOCET"
+msgstr "HOCET YouTube"
+
+msgid "Zaidi ya miongo miwili ya kuwapa watoto nafasi ya kukua"
+msgstr "More than two decades of giving children room to grow"
+
+msgid "na Elimu kwa Kila Mtoto"
+msgstr "and Education to Every Child"
+
+msgid "Anwani"
+msgstr "Address"
+
+msgid "Barua Pepe"
+msgstr "Email"
+
+msgid "Fomu ya Mawasiliano"
+msgstr "Contact Form"
+
+msgid "Fungua kwenye Google Maps"
+msgstr "Open in Google Maps"
+
+msgid "Get In Touch"
+msgstr "Get In Touch"
+
+msgid "Jaza taarifa zako na tutakujibu haraka iwezekanavyo."
+msgstr "Fill in your details and we will get back to you as soon as possible."
+
+msgid "Karibu kututembelea, kupiga simu au kututumia ujumbe. Timu ya HOCET iko tayari kukusikia na kukujibu."
+msgstr "You are welcome to visit us, call us or send us a message. The HOCET team is ready to listen and respond."
+
+msgid "Njia ya ukurasa"
+msgstr "Breadcrumb"
+
+msgid "Pata Maelekezo"
+msgstr "Get Directions"
+
+msgid "Picha ya Mwanzilishi wa HOCET"
+msgstr "HOCET Founder"
+
+msgid "Ramani ya HOCET — Hananasif, Kinondoni"
+msgstr "HOCET map — Hananasif, Kinondoni"
+
+msgid "Simu"
+msgstr "Phone"
+
+msgid "Taarifa zako"
+msgstr "Your information"
+
+msgid "Taarifa zako zitahifadhiwa kwa faragha na hazitatumika kwa madhumuni mengine."
+msgstr "Your information will be kept private and will not be used for other purposes."
+
+msgid "Tangu kuanzishwa"
+msgstr "Since inception"
+
+msgid "Tuma ujumbe mfupi"
+msgstr "Send a short message"
+
+msgid "Tuwasiliane leo"
+msgstr "Get in touch today"
+
+msgid "Unataka kuhudhuria tukio lijalo?"
+msgstr "Want to attend our next event?"
+
+msgid "Urambazaji wa matukio"
+msgstr "Event navigation"
+
+msgid "Wasiliana nasi kwa taarifa za matukio yajayo na ziara."
+msgstr "Contact us for information about upcoming events and visits."
+
+msgid "CRDB, NMB au NBC"
+msgstr "CRDB, NMB or NBC"
+
+msgid "Chagua Mtoto"
+msgstr "Choose a Child"
+
+msgid "Changia Sasa"
+msgstr "Donate Now"
+
+msgid "Jifunze zaidi"
+msgstr "Learn more"
+
+msgid "Kwa wafadhili wa kimataifa"
+msgstr "For international supporters"
+
+msgid "M-Pesa, Tigo, Airtel au Halopesa"
+msgstr "M-Pesa, Tigo, Airtel or Halopesa"
+
+msgid "Visa, MasterCard au AMEX"
+msgstr "Visa, MasterCard or AMEX"
+
+msgid "Watoto wa HOCET wakiwa pamoja"
+msgstr "HOCET children together"
+
+msgid "Samahani, huduma ya chat haipatikani kwa sasa. Tafadhali jaribu tena."
+msgstr "Sorry, the chat service is unavailable right now. Please try again."
+
+msgid "HOCET AI inafikiri..."
+msgstr "HOCET AI is thinking..."
+
+msgid "Msaidizi wa AI wa HOCET"
+msgstr "HOCET AI Assistant"
+
+msgid "Hujibu kwa taarifa za HOCET pekee"
+msgstr "Answers using HOCET information only"
+
+msgid "Funga chat"
+msgstr "Close chat"
+
+msgid "Habari! Niulize kuhusu historia, elimu, miradi, michango, udhamini au mawasiliano ya HOCET."
+msgstr "Hello! Ask me about HOCET's history, education, projects, donations, sponsorship or contact details."
+
+msgid "Andika ujumbe wako"
+msgstr "Type your message"
+
+msgid "Andika ujumbe wako..."
+msgstr "Type your message..."
+
+msgid "Tuma ujumbe"
+msgstr "Send message"
+
+msgid "Bot hii hutumia taarifa za HOCET pekee, si taarifa za nje."
+msgstr "This bot uses HOCET information only, not outside sources."
+
+msgid "Muulize HOCET"
+msgstr "Ask HOCET"
+
+msgid "Samahani, kwa sasa sijaweza kufikia huduma ya AI. Tafadhali jaribu tena."
+msgstr "Sorry, I could not reach the AI service just now. Please try again."
+
+msgid "Jaribu tena"
+msgstr "Retry"
+
+msgid "Msaidizi wetu wa AI kwa sasa anapumzika kwa muda mfupi. Tafadhali jaribu tena baadaye au wasiliana nasi moja kwa moja."
+msgstr "Our AI assistant is currently taking a short break. Please try again later or contact us directly."
+

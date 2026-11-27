@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{{ child.name }} | {{ page.title }} | HOCET — {% translate "Hananasif Orphanage Centre" %}{% endblock %}
+{% block meta_description %}{{ child.card_summary }}{% endblock %}
+
+{% block content %}
+<section class="relative isolate flex min-h-[300px] items-center overflow-hidden bg-[#02263c] lg:min-h-[320px]" aria-labelledby="sponsor-hero-title">
+    <img src="{{ child.after_image }}" alt="{{ child.after_alt }}" width="1200" height="1600" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover object-center opacity-90">
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#02263c]/95 via-[#033a5c]/85 to-[#0580c7]/40" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#02263c]/80 via-transparent to-[#02263c]/30" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-25 [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-hocet/30 blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative z-10 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+        <nav class="flex flex-wrap items-center gap-2 text-[11px] font-medium text-white/70" aria-label="{% translate 'Breadcrumb' %}">
+            <a href="{% url 'core:home' %}" class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 backdrop-blur transition-colors hover:bg-white/20 hover:text-white">
+                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 10.5 12 3l8.5 7.5M5.5 9.5V20h13V9.5"/>
+                </svg>
+                {% translate "Home" %}
+            </a>
+            <span class="text-white/40" aria-hidden="true">/</span>
+            <a href="{% url 'core:sponsor_child' %}" class="rounded-full px-1.5 py-1 transition-colors hover:text-white">{{ page.title }}</a>
+            <span class="text-white/40" aria-hidden="true">/</span>
+            <span class="rounded-full bg-white/15 px-3 py-1.5 text-white backdrop-blur" aria-current="page">{{ child.name }}</span>
+        </nav>
+
+        <div class="mt-8 grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-14">
+            <div class="max-w-3xl">
+                <p class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-white/85 backdrop-blur">
+                    <span class="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true"></span>
+                    {{ story.listing.eyebrow }} · {{ child.age_label }}
+                </p>
+                <h1 id="sponsor-hero-title" class="mt-5 text-balance font-display text-[2.7rem] font-extrabold leading-[1.04] tracking-tight text-white sm:text-5xl lg:text-6xl">
+                    {{ child.hero_before }}
+                    <span class="relative inline-block text-sky-300">
+                        {{ child.name }}
+                        <svg class="absolute -bottom-1.5 left-0 h-2.5 w-full text-sky-300/50 sm:-bottom-2 sm:h-3" viewBox="0 0 220 14" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M3 10.5C49 3.5 147 2.5 217 9" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    {{ child.hero_after }}
+                </h1>
+                <p class="mt-6 max-w-2xl text-pretty text-[15px] leading-relaxed text-white/80 sm:text-lg">{{ child.card_summary }}</p>
+
+                <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <a href="#sponsor" class="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-white px-7 font-display text-sm font-semibold text-hocet shadow-xl shadow-black/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#02263c] sm:h-[52px] sm:px-8">
+                        {% include "partials/icon.html" with name="heart" icon_class="h-[18px] w-[18px]" %}
+                        {{ child.sponsor_cta }}
+                    </a>
+                    <a href="#hadithi" class="inline-flex h-12 items-center justify-center gap-2 rounded-full border-2 border-white/50 px-7 font-display text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#02263c] sm:h-[52px]">
+                        {{ child.story_cta }}
+                    </a>
+                </div>
+
+                <p class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-semibold text-white/70">
+                    <span class="inline-flex items-center gap-1.5">
+                        {% include "partials/icon.html" with name="check" icon_class="h-4 w-4 text-sky-300" %}
+                        {{ child.hero_note }}
+                    </span>
+                </p>
+            </div>
+
+            <blockquote class="relative rounded-3xl border border-white/20 bg-white/10 p-6 shadow-2xl shadow-black/20 backdrop-blur sm:p-7">
+                <svg class="h-8 w-8 text-sky-300/70" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M9.4 6.2c-3.1 1.5-4.9 4-4.9 7.2 0 2.7 1.5 4.4 3.7 4.4 2 0 3.5-1.4 3.5-3.4 0-1.9-1.3-3.2-3.1-3.2-.3 0-.7 0-.9.1.4-1.4 1.6-2.6 3.2-3.5l-1.5-1.6Zm9.1 0c-3.1 1.5-4.9 4-4.9 7.2 0 2.7 1.5 4.4 3.7 4.4 2 0 3.5-1.4 3.5-3.4 0-1.9-1.3-3.2-3.1-3.2-.3 0-.7 0-.9.1.4-1.4 1.6-2.6 3.2-3.5l-1.5-1.6Z"/>
+                </svg>
+                <p class="mt-4 text-pretty font-display text-lg font-semibold leading-relaxed text-white sm:text-xl">{{ child.quote }}</p>
+                <footer class="mt-6 flex items-center gap-3 border-t border-white/15 pt-5">
+                    <span class="grid h-10 w-10 place-items-center rounded-full bg-white text-sm font-bold text-hocet">{{ child.initial }}</span>
+                    <div>
+                        <p class="text-sm font-bold text-white">{{ child.name }}</p>
+                        <p class="text-xs text-white/60">{{ child.class_level }} · {{ child.school }}</p>
+                    </div>
+                </footer>
+            </blockquote>
+        </div>
+    </div>
+
+    <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-hocet via-sky-300 to-hocet" aria-hidden="true"></div>
+</section>
+
+<section id="hadithi" class="relative isolate scroll-mt-28 overflow-hidden bg-white py-16 sm:py-20 lg:py-24">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-hocet-soft blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <a href="{% url 'core:sponsor_child' %}" class="inline-flex items-center gap-2 text-sm font-semibold text-hocet transition-colors hover:text-hocet-dark">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12h-15m0 0 6-6m-6 6 6 6"/>
+            </svg>
+            {{ story.listing.back_to_children }}
+        </a>
+
+        <div class="mt-8 grid items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
+            <div class="grid grid-cols-2 gap-4 sm:gap-5">
+                <figure class="relative overflow-hidden rounded-[2rem] border border-white bg-slate-100 shadow-[0_25px_60px_rgba(2,38,60,0.15)]">
+                    <img src="{{ child.before_image }}" alt="{{ child.before_alt }}" width="1200" height="1600" loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover grayscale-[35%]">
+                    <figcaption class="absolute left-3 top-3 rounded-full bg-[#02263c]/85 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-white backdrop-blur sm:left-4 sm:top-4">
+                        {{ child.before_label }}
+                    </figcaption>
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#02263c]/95 via-[#02263c]/45 to-transparent p-4 pt-14 text-white sm:p-5 sm:pt-16">
+                        <p class="text-[11px] leading-relaxed text-white/80 sm:text-xs">{{ child.before_caption }}</p>
+                    </div>
+                </figure>
+                <figure class="relative mt-8 overflow-hidden rounded-[2rem] border border-white bg-slate-100 shadow-[0_25px_70px_rgba(5,128,199,0.22)]">
+                    <img src="{{ child.after_image }}" alt="{{ child.after_alt }}" width="1200" height="1600" loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover">
+                    <figcaption class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-hocet px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-lg shadow-hocet/25 sm:left-4 sm:top-4">
+                        <span class="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true"></span>
+                        {{ child.after_label }}
+                    </figcaption>
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#02263c]/95 via-[#02263c]/45 to-transparent p-4 pt-14 text-white sm:p-5 sm:pt-16">
+                        <p class="text-[11px] leading-relaxed text-white/80 sm:text-xs">{{ child.after_caption }}</p>
+                    </div>
+                </figure>
+            </div>
+
+            <div>
+                <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                    <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                    {{ child.story_eyebrow }}
+                </p>
+                <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ child.story_heading }}</h2>
+                <div class="mt-5 space-y-4">
+                    {% for paragraph in child.story %}
+                    <p class="text-pretty text-[15px] leading-relaxed text-ink/70">{{ paragraph }}</p>
+                    {% endfor %}
+                </div>
+
+                <blockquote class="mt-7 border-l-4 border-hocet pl-5">
+                    <p class="text-pretty font-display text-lg font-semibold leading-relaxed text-ink">“{{ child.quote }}”</p>
+                    <footer class="mt-2 text-xs font-semibold uppercase tracking-wide text-slate-400">{{ child.name }} · {{ child.class_level }}</footer>
+                </blockquote>
+
+                <dl class="mt-8 grid grid-cols-2 gap-3">
+                    {% for fact in child.facts %}
+                    <div class="rounded-2xl border border-slate-100 bg-white/80 p-4 backdrop-blur">
+                        <dt class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">{{ fact.label }}</dt>
+                        <dd class="mt-1.5 text-sm font-semibold leading-snug text-ink">{{ fact.value }}</dd>
+                    </div>
+                    {% endfor %}
+                </dl>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-hocet-soft/40 py-16 sm:py-20 lg:py-24">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-white/70 blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {{ story.needs_section.eyebrow }}
+            </p>
+            <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ story.needs_section.heading }}</h2>
+        </div>
+
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {% for need in child.needs %}
+            <article class="group relative overflow-hidden rounded-3xl border border-white bg-white p-6 shadow-[0_15px_40px_rgba(5,128,199,0.06)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_25px_60px_rgba(5,128,199,0.14)]">
+                <span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet-soft text-hocet transition-colors duration-300 group-hover:bg-hocet group-hover:text-white">
+                    {% include "partials/icon.html" with name=need.icon icon_class="h-6 w-6" %}
+                </span>
+                <h3 class="mt-5 font-display text-base font-bold text-ink">{{ need.title }}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-ink/65">{{ need.body }}</p>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-white py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {{ story.testimonials_section.eyebrow }}
+            </p>
+            <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ story.testimonials_section.heading }}</h2>
+        </div>
+        <div class="mt-10 grid gap-5 lg:grid-cols-3">
+            {% for testimonial in story.testimonials %}
+            <figure class="relative flex h-full flex-col overflow-hidden rounded-3xl border border-slate-100 bg-white p-6 shadow-[0_15px_40px_rgba(5,128,199,0.06)]">
+                <svg class="h-8 w-8 text-hocet/20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M9.4 6.2c-3.1 1.5-4.9 4-4.9 7.2 0 2.7 1.5 4.4 3.7 4.4 2 0 3.5-1.4 3.5-3.4 0-1.9-1.3-3.2-3.1-3.2-.3 0-.7 0-.9.1.4-1.4 1.6-2.6 3.2-3.5l-1.5-1.6Zm9.1 0c-3.1 1.5-4.9 4-4.9 7.2 0 2.7 1.5 4.4 3.7 4.4 2 0 3.5-1.4 3.5-3.4 0-1.9-1.3-3.2-3.1-3.2-.3 0-.7 0-.9.1.4-1.4 1.6-2.6 3.2-3.5l-1.5-1.6Z"/>
+                </svg>
+                <blockquote class="mt-4 flex-1 text-pretty text-sm leading-relaxed text-ink/70">{{ testimonial.quote }}</blockquote>
+                <figcaption class="mt-6 flex items-center gap-3 border-t border-slate-100 pt-5">
+                    <span class="grid h-10 w-10 place-items-center rounded-full bg-hocet-soft text-xs font-bold text-hocet">{{ testimonial.initials }}</span>
+                    <div>
+                        <p class="text-sm font-bold text-ink">{{ testimonial.name }}</p>
+                        <p class="text-xs text-slate-400">{{ testimonial.role }}</p>
+                    </div>
+                </figcaption>
+            </figure>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section id="sponsor" class="relative isolate scroll-mt-28 overflow-hidden bg-[#02263c] py-16 sm:py-20 lg:py-24">
+    <img src="{{ child.after_image }}" alt="" width="1200" height="1600" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover object-top opacity-20">
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#02263c] via-[#02263c]/95 to-[#033a5c]/80" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-25" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-hocet/30 blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-center lg:gap-16">
+            <div class="max-w-2xl">
+                <p class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-white/85 backdrop-blur">
+                    <span class="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true"></span>
+                    {{ story.cta.eyebrow }}
+                </p>
+                <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+                    {{ child.hero_before }} {{ child.name }} {{ child.hero_after }}
+                </h2>
+                <p class="mt-4 max-w-xl text-[15px] leading-relaxed text-white/75">{{ story.cta.body }}</p>
+
+                <ul class="mt-7 space-y-3">
+                    {% for point in story.cta.points %}
+                    <li class="flex items-start gap-3 text-sm text-white/80">
+                        <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/15 text-white">
+                            {% include "partials/icon.html" with name="check" icon_class="h-3.5 w-3.5" %}
+                        </span>
+                        {{ point }}
+                    </li>
+                    {% endfor %}
+                </ul>
+
+                <div class="mt-8 rounded-2xl border border-white/15 bg-white/5 p-5 backdrop-blur-sm">
+                    <p class="font-display text-sm font-bold text-white">{{ story.cta.other_title }}</p>
+                    <p class="mt-1.5 text-xs leading-relaxed text-white/60">{{ story.cta.other_body }}</p>
+                    <a href="{% url 'core:contact' %}" class="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-sky-300 transition-colors hover:text-white">
+                        {{ story.cta.other_label }}
+                        {% include "partials/icon.html" with name="arrow-right" icon_class="h-3.5 w-3.5" %}
+                    </a>
+                </div>
+            </div>
+
+            <div class="rounded-[2rem] border border-white bg-white p-6 shadow-[0_35px_90px_rgba(0,0,0,0.3)] sm:p-8">
+                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">{{ story.cta.monthly_label }}</p>
+                <p class="mt-2 flex items-baseline gap-1.5 font-display text-4xl font-extrabold tracking-tight text-ink">
+                    <span class="text-base font-bold text-slate-400">TZS</span>
+                    <span class="tabular-nums">{{ child.monthly_amount_display }}</span>
+                </p>
+                <p class="mt-1 text-xs font-semibold text-slate-400">{{ story.cta.per_month }}</p>
+
+                <a href="{% url 'core:donation_form' %}?amount={{ child.monthly_amount }}&amp;child={{ child.slug }}" class="group mt-6 inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-hocet px-6 font-display text-sm font-semibold text-white shadow-xl shadow-hocet/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                    {{ child.sponsor_cta }}
+                    {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+                </a>
+
+                <a href="{% url 'core:donation_form' %}?amount={{ child.annual_amount }}&amp;child={{ child.slug }}" class="mt-3 inline-flex h-11 w-full items-center justify-center rounded-full border-2 border-hocet/25 px-5 font-display text-xs font-semibold text-hocet transition-colors hover:border-hocet hover:bg-hocet-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                    {{ story.cta.annual_label }} · TZS {{ child.annual_amount_display }}
+                </a>
+
+                <p class="mt-5 text-center text-[11px] leading-relaxed text-slate-400">{{ story.cta.note }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if other_children %}
+<section class="relative overflow-hidden bg-hocet-soft/40 py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-end justify-between gap-5">
+            <div>
+                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">{{ story.listing.eyebrow }}</p>
+                <h2 class="mt-2 font-display text-2xl font-extrabold text-ink sm:text-3xl">{{ story.listing.other_heading }}</h2>
+            </div>
+            <a href="{% url 'core:sponsor_child' %}" class="inline-flex items-center gap-2 text-sm font-semibold text-hocet transition-colors hover:text-hocet-dark">
+                {{ story.listing.back_to_children }}
+                {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4" %}
+            </a>
+        </div>
+        <div class="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {% for other in other_children %}
+            {% with child=other %}
+            {% include "partials/child_card.html" %}
+            {% endwith %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% include "partials/payment_methods.html" %}
+
+{% endblock %}

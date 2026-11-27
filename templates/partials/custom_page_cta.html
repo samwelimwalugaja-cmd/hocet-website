@@ -1,0 +1,24 @@
+{% for box in custom_page.cta_boxes.all %}
+{% if box.is_active %}
+<section class="relative isolate overflow-hidden bg-white pb-8 pt-0 sm:pb-10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="relative isolate overflow-hidden rounded-[2.5rem] px-6 py-12 shadow-[0_30px_80px_rgba(5,128,199,0.25)] sm:px-10 sm:py-14 lg:px-16" style="{{ box.background_style }};color:{{ box.text_color }}">
+            <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-50" aria-hidden="true"></div>
+            <div class="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                <div class="max-w-2xl">
+                    <h2 class="text-balance font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl" style="color:{{ box.title_color }}">{{ box.title }}</h2>
+                    <p class="mt-4 text-[15px] leading-relaxed opacity-85">{{ box.body }}</p>
+                </div>
+                {% if box.buttons %}
+                <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                    {% for button in box.buttons %}
+                    <a href="{{ button.url }}" class="inline-flex h-12 items-center justify-center gap-2 px-7 font-display text-sm font-semibold shadow-xl transition-opacity hover:opacity-90" style="background-color:{{ button.color }};color:{{ button.text_color }};border-radius:999px">{% if button.icon %}{% include "partials/icon.html" with name=button.icon icon_class="h-4 w-4 shrink-0" %}{% endif %}{{ button.label }}</a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endfor %}

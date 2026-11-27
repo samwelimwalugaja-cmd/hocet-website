@@ -1,0 +1,55 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block dash_content %}
+<div class="card">
+  <div class="dash-card-header">
+    <div>
+      <h5 class="dash-card-title">{{ page.title }}</h5>
+      <span class="dash-card-subtitle">{{ page.subtitle }} {{ active_count }} {% translate 'active answers' %}, {{ learned_count }} {% translate 'learned from OpenAI' %}.</span>
+    </div>
+    <a href="{% url 'dashboard:chatbot_faq_create' %}" class="btn btn-primary"><i class="ph ph-plus me-1"></i> {% translate 'Add FAQ' %}</a>
+  </div>
+  <div class="card-body border-bottom">
+    <form class="search-form" method="get" action="">
+      <button type="submit"><i class="ph ph-magnifying-glass"></i></button>
+      <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="{% translate 'Search questions or answers...' %}">
+    </form>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <a href="{% url 'dashboard:chatbot_faq_list' %}" class="btn btn-sm {% if not request.GET.language %}btn-primary{% else %}btn-outline-secondary{% endif %}">{% translate 'All languages' %}</a>
+      {% for value, label in languages %}
+      <a href="{% url 'dashboard:chatbot_faq_list' %}?language={{ value }}" class="btn btn-sm {% if request.GET.language == value %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>{% translate 'Question' %}</th><th>{% translate 'Answer' %}</th><th>{% translate 'Language' %}</th><th>{% translate 'Source' %}</th><th>{% translate 'Hits' %}</th><th>{% translate 'Status' %}</th><th class="text-end">{% translate 'Actions' %}</th></tr></thead>
+        <tbody>
+          {% for faq in faqs %}
+          <tr>
+            <td style="min-width:220px;"><div class="table-user-name">{{ faq.question }}</div></td>
+            <td style="min-width:260px;">{{ faq.answer|truncatechars:120 }}</td>
+            <td><span class="badge badge-soft-primary">{{ faq.get_language_display }}</span></td>
+            <td><span class="badge badge-soft-secondary">{{ faq.get_source_display }}</span></td>
+            <td>{{ faq.hit_count }}</td>
+            <td>{% if faq.is_active %}<span class="badge badge-soft-success">{% translate 'Active' %}</span>{% else %}<span class="badge badge-soft-secondary">{% translate 'Disabled' %}</span>{% endif %}</td>
+            <td>
+              <div class="d-flex justify-content-end gap-2">
+                <a href="{% url 'dashboard:chatbot_faq_edit' pk=faq.pk %}" class="btn btn-sm btn-outline-primary" title="{% translate 'Edit' %}"><i class="ph ph-pencil-simple"></i></a>
+                <a href="{% url 'dashboard:chatbot_faq_delete' pk=faq.pk %}" class="btn btn-sm btn-outline-danger" title="{% translate 'Delete' %}"><i class="ph ph-trash"></i></a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-center text-muted py-5">{% translate 'No chatbot FAQs yet. Add one or run the seed_faqs command.' %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

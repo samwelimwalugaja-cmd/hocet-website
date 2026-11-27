@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 960" role="img" aria-label="HOCET founder portrait">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#033a5c"/>
+      <stop offset="0.55" stop-color="#0580c7"/>
+      <stop offset="1" stop-color="#39b7ea"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="figure" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#02263c"/>
+      <stop offset="1" stop-color="#011a2a"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.12"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="960" fill="url(#bg)"/>
+  <rect width="800" height="960" fill="url(#grid)"/>
+
+  <circle cx="400" cy="390" r="270" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"/>
+  <circle cx="400" cy="390" r="210" fill="url(#glow)"/>
+  <circle cx="400" cy="390" r="210" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.5"/>
+
+  <g fill="#ffffff" fill-opacity="0.55">
+    <circle cx="112" cy="150" r="4"/>
+    <circle cx="674" cy="198" r="3"/>
+    <circle cx="700" cy="318" r="5"/>
+    <circle cx="138" cy="702" r="3"/>
+    <circle cx="82" cy="520" r="2.5"/>
+  </g>
+
+  <path d="M104 262c46-54 108-88 180-98" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="2" stroke-linecap="round"/>
+  <path d="M598 700c46-54 82-116 92-188" fill="none" stroke="#ffffff" stroke-opacity="0.2" stroke-width="2" stroke-linecap="round"/>
+
+  <g>
+    <circle cx="400" cy="342" r="126" fill="url(#figure)"/>
+    <path d="M154 960c0-196 110-334 246-334s246 138 246 334Z" fill="url(#figure)"/>
+    <path d="M337 606c18 30 39 46 63 46s45-16 63-46l38 22c-27 52-64 80-101 80s-74-28-101-80Z" fill="#ffffff" fill-opacity="0.16"/>
+    <path d="M400 652v118" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2"/>
+  </g>
+
+  <path d="M0 858c126-58 254-58 400-18 146 40 274 40 400-18v138H0Z" fill="#02263c" fill-opacity="0.35"/>
+  <path d="M0 900c126-58 254-58 400-18 146 40 274 40 400-18v96H0Z" fill="#02263c" fill-opacity="0.45"/>
+
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M56 100V72h28"/>
+    <path d="M744 860v28h-28"/>
+  </g>
+</svg>

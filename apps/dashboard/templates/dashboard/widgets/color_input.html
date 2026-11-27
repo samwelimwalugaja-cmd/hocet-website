@@ -1,0 +1,4 @@
+<div class="flex flex-wrap items-center gap-2">
+  <input type="color" aria-label="Color picker" data-color-picker value="{{ widget.value|default:'#0580c7'|slice:':7' }}" class="h-10 w-14 shrink-0 cursor-pointer rounded-md border border-slate-200 bg-white p-1">
+  <input type="text" name="{{ widget.name }}" value="{{ widget.value|default:'' }}" placeholder="#0580c7" maxlength="7" class="form-control font-mono text-sm">
+</div>

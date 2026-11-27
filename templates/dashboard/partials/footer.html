@@ -1,0 +1,13 @@
+{% load static i18n %}
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-brand">
+      <img class="footer-brand-logo" src="{% static 'images/logos/hocet_blue_logo.png' %}" alt="HOCET">
+      <span class="footer-copyright">{{ site_settings.dashboard_footer_copyright|default:'© 2026 HOCET. All Rights Reserved.' }}</span>
+    </div>
+    <div class="footer-credits">
+      {% translate 'Designed by' %}
+      <a href="{{ site_settings.dashboard_footer_designed_by_url|default:'#' }}" target="_blank" rel="noopener">{{ site_settings.dashboard_footer_designed_by }}</a>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% load static i18n content_tags %}
+
+{% block title %}{{ page.title }} | HOCET — {% translate "Hananasif Orphanage Centre" %}{% endblock %}
+{% block meta_description %}{{ page.subtitle }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+<section class="relative isolate overflow-hidden bg-white py-16 sm:py-20" aria-labelledby="health-commitment-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-hocet-soft blur-3xl" aria-hidden="true"></div>
+    <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+        <div>
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Our Commitment" %}
+            </p>
+            <h2 id="health-commitment-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ page.commitment_title }}</h2>
+            <p class="mt-5 text-pretty text-[15px] leading-relaxed text-ink/70 sm:text-base">{{ page.commitment_text }}</p>
+        </div>
+        {% include "partials/program_image.html" with src=page.commitment_image_url alt=page.commitment_title label="Health and well-being" %}
+    </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-hocet-soft/40 py-16 sm:py-20" aria-labelledby="focus-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Areas of Focus" %}
+            </p>
+            <h2 id="focus-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                {% translate "Everyday habits that keep children well" %}
+            </h2>
+        </div>
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {% for item in page.focus_items %}
+            <article class="group rounded-3xl border border-white bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-hocet/20 hover:shadow-lg hover:shadow-hocet/10">
+                <span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet-soft text-hocet transition-colors duration-300 group-hover:bg-hocet group-hover:text-white">{% include "partials/icon.html" with name=item.icon icon_class="h-6 w-6" %}</span>
+                <h3 class="mt-5 font-display text-lg font-bold text-ink">{{ item.title }}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-ink/65">{{ item.body }}</p>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="relative overflow-hidden bg-white py-16 sm:py-20" aria-labelledby="nutrition-title">
+    <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+        <div>
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Nutrition and Healthy Growth" %}
+            </p>
+            <h2 id="nutrition-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ page.nutrition_title }}</h2>
+            <ul class="mt-7 space-y-3">
+                {% for item in page.nutrition_list %}
+                <li class="flex items-start gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="check" icon_class="h-3.5 w-3.5" %}</span><span class="text-sm leading-relaxed text-ink/75">{{ item }}</span></li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% include "partials/program_image.html" with src=page.nutrition_image_url alt=page.nutrition_title label="Healthy meals" %}
+    </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-hocet-soft/40 py-16 sm:py-20" aria-labelledby="hygiene-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Hygiene and Sanitation" %}
+            </p>
+            <h2 id="hygiene-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                {% translate "Clean habits, healthy children" %}
+            </h2>
+        </div>
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {% for item in page.hygiene_items %}
+            <article class="rounded-3xl border border-white bg-white p-6 shadow-sm"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet-soft text-hocet">{% include "partials/icon.html" with name=item.icon icon_class="h-6 w-6" %}</span><h3 class="mt-5 font-display text-lg font-bold text-ink">{{ item.title }}</h3><p class="mt-2 text-sm leading-relaxed text-ink/65">{{ item.body }}</p></article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="relative overflow-hidden bg-white py-16 sm:py-20" aria-labelledby="awareness-title">
+    <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+        {% include "partials/program_image.html" with src=page.awareness_image_url alt=page.awareness_title label="Health awareness" %}
+        <div>
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Health Awareness" %}
+            </p>
+            <h2 id="awareness-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ page.awareness_title }}</h2>
+            <ul class="mt-6 space-y-3">
+                {% for item in page.awareness_list %}
+                <li class="flex items-start gap-3 text-sm leading-relaxed text-ink/75"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="check" icon_class="h-3 w-3" %}</span>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-hocet py-16 sm:py-20" aria-labelledby="support-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-50" aria-hidden="true"></div>
+    <div class="relative mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/70"><span class="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true"></span>{% translate "Opportunities for Support" %}</p>
+            <h2 id="support-title" class="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">{% translate "Help us promote good health" %}</h2>
+        </div>
+        <ul class="space-y-3">
+            {% for item in page.support_list %}
+            <li class="flex items-start gap-3 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/15 text-white">{% include "partials/icon.html" with name="check" icon_class="h-3.5 w-3.5" %}</span><span class="text-sm leading-relaxed text-white/90">{{ item }}</span></li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+
+<section class="relative overflow-hidden bg-hocet-soft/40 py-16 sm:py-20" aria-labelledby="closing-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+        <div>
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Our Commitment" %}
+            </p>
+            <h2 id="closing-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ page.closing_title }}</h2>
+            <p class="mt-5 text-[15px] leading-relaxed text-ink/70">{{ page.closing_text }}</p>
+        </div>
+        {% include "partials/program_image.html" with src=page.closing_image_url alt=page.closing_title label="A healthier environment" %}
+    </div>
+</section>
+
+<section class="relative overflow-hidden bg-white py-16 sm:py-20" aria-labelledby="related-health-title">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+            <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+            {% translate "Related Pages" %}
+        </p>
+        <h2 id="related-health-title" class="mt-5 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">{% translate "Explore more" %}</h2>
+        <div class="mt-8 grid gap-5 sm:grid-cols-2">
+            <a href="{% url 'core:program_child_welfare' %}" class="group flex h-full items-center gap-5 rounded-3xl border border-slate-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-hocet/20 hover:shadow-lg hover:shadow-hocet/10">
+                <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-hocet-soft text-hocet transition-colors group-hover:bg-hocet group-hover:text-white">{% include "partials/icon.html" with name="heart" icon_class="h-7 w-7" %}</span>
+                <span class="flex-1"><span class="block font-display text-lg font-bold text-ink">{% translate "Child Welfare and Care" %}</span><span class="mt-1 block text-sm text-ink/60">{% translate "Care in every part of a child's life." %}</span></span>
+                {% include "partials/icon.html" with name="arrow-right" icon_class="h-5 w-5 text-hocet transition-transform duration-300 group-hover:translate-x-0.5" %}
+            </a>
+            <a href="{% url 'core:safeguarding' %}" class="group flex h-full items-center gap-5 rounded-3xl border border-slate-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-hocet/20 hover:shadow-lg hover:shadow-hocet/10">
+                <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-hocet-soft text-hocet transition-colors group-hover:bg-hocet group-hover:text-white">{% include "partials/icon.html" with name="shield" icon_class="h-7 w-7" %}</span>
+                <span class="flex-1"><span class="block font-display text-lg font-bold text-ink">{% translate "Child Protection" %}</span><span class="mt-1 block text-sm text-ink/60">{% translate "Keeping every child safe and respected." %}</span></span>
+                {% include "partials/icon.html" with name="arrow-right" icon_class="h-5 w-5 text-hocet transition-transform duration-300 group-hover:translate-x-0.5" %}
+            </a>
+        </div>
+    </div>
+</section>
+
+{% url page.cta_primary_url_name as cta_primary_url %}
+{% url page.cta_secondary_url_name as cta_secondary_url %}
+<section class="relative isolate overflow-hidden bg-white pb-20 pt-4 sm:pb-24" aria-labelledby="health-cta-title">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="relative isolate overflow-hidden rounded-[2.5rem] bg-hocet px-6 py-12 shadow-[0_30px_80px_rgba(5,128,199,0.25)] sm:px-10 sm:py-14 lg:px-16 lg:py-16">
+            <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-50" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+            <div class="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+                <h2 id="health-cta-title" class="max-w-2xl text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">{{ page.cta_title }}</h2>
+                <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
+                    {% if cta_primary_url %}
+                    <a href="{{ cta_primary_url }}" class="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-white px-7 font-display text-sm font-semibold text-hocet shadow-xl shadow-hocet-dark/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-soft">
+                        {{ page.cta_primary_label }}
+                        {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+                    </a>
+                    {% endif %}
+                    {% if cta_secondary_url %}
+                    <a href="{{ cta_secondary_url }}" class="inline-flex h-12 items-center justify-center rounded-full border-2 border-white/50 px-7 font-display text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white/10">{{ page.cta_secondary_label }}</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

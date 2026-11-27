@@ -1,0 +1,66 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block dash_content %}
+<div class="card">
+  <div class="dash-card-header">
+    <div>
+      <h5 class="dash-card-title">{{ page.title }}</h5>
+      <span class="dash-card-subtitle">{{ page.subtitle }}</span>
+    </div>
+    <a href="{% url 'dashboard:news_create' %}" class="btn btn-primary">
+      <i class="ph ph-plus me-1"></i> {{ ui.add_news }}
+    </a>
+  </div>
+  <div class="card-body border-bottom">
+    <form class="search-form" method="get" action="">
+      <button type="submit"><i class="ph ph-magnifying-glass"></i></button>
+      <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="{% translate 'Search news...' %}">
+    </form>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>{{ ui.news }}</th>
+            <th>{% translate 'Category' %}</th>
+            <th>{{ ui.news_date }}</th>
+            <th>{{ ui.news_published }}</th>
+            <th class="text-end">{{ ui.news_actions }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for post in posts %}
+          <tr>
+            <td>
+              <div class="table-user-name">{{ post.title }}</div>
+              <div class="table-user-email">/{{ post.slug }}/</div>
+            </td>
+            <td><span class="badge badge-soft-primary">{{ post.display_category }}</span></td>
+            <td>
+              <div class="table-user-name">{{ post.publish_date|date:"d M Y, H:i" }}</div>
+              <div class="table-user-email">{{ post.author_name|default:"—" }}</div>
+            </td>
+            <td>
+              {% if post.is_published %}<span class="badge badge-soft-success">{{ ui.news_published }}</span>{% else %}<span class="badge badge-soft-secondary">{{ ui.news_draft }}</span>{% endif %}
+            </td>
+            <td>
+              <div class="d-flex justify-content-end gap-2">
+                <a href="{% url 'dashboard:news_edit' slug=post.slug %}" class="btn btn-sm btn-outline-primary" title="{% translate 'Edit' %}"><i class="ph ph-pencil-simple"></i></a>
+                <a href="{{ post.get_absolute_url }}" class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" title="{% translate 'View' %}"><i class="ph ph-eye"></i></a>
+                <a href="{% url 'dashboard:news_delete' slug=post.slug %}" class="btn btn-sm btn-outline-danger" title="{% translate 'Delete' %}"><i class="ph ph-trash"></i></a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-5">{{ ui.news_manage_empty }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% load static i18n content_tags %}
+
+{% block title %}{{ page.title }} | HOCET — {% translate "Hananasif Orphanage Centre" %}{% endblock %}
+{% block meta_description %}{{ page.subtitle }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+<section class="relative isolate overflow-hidden bg-white py-16 sm:py-20" aria-labelledby="community-commitment-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-hocet-soft blur-3xl" aria-hidden="true"></div>
+    <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+        <div>
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Our Community Commitment" %}
+            </p>
+            <h2 id="community-commitment-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ page.commitment_title }}</h2>
+            <p class="mt-5 text-pretty text-[15px] leading-relaxed text-ink/70 sm:text-base">{{ page.commitment_text }}</p>
+        </div>
+        {% include "partials/program_image.html" with src=page.commitment_image_url alt=page.commitment_title label="Our community" %}
+    </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-hocet-soft/40 py-16 sm:py-20" aria-labelledby="engagement-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Areas of Engagement" %}
+            </p>
+            <h2 id="engagement-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                {% translate "Ways the community takes part" %}
+            </h2>
+        </div>
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {% for item in page.engagement_items %}
+            <article class="group rounded-3xl border border-white bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-hocet/20 hover:shadow-lg hover:shadow-hocet/10">
+                <span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet-soft text-hocet transition-colors duration-300 group-hover:bg-hocet group-hover:text-white">{% include "partials/icon.html" with name=item.icon icon_class="h-6 w-6" %}</span>
+                <h3 class="mt-5 font-display text-lg font-bold text-ink">{{ item.title }}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-ink/65">{{ item.body }}</p>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="relative overflow-hidden bg-white py-16 sm:py-20" aria-labelledby="activities-title">
+    <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+        <div>
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Community Activities" %}
+            </p>
+            <h2 id="activities-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                {% translate "Putting involvement into action" %}
+            </h2>
+            <div class="mt-8 grid gap-4 sm:grid-cols-2">
+                {% for item in page.activity_items %}
+                <article class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm"><span class="grid h-10 w-10 place-items-center rounded-xl bg-hocet-soft text-hocet">{% include "partials/icon.html" with name=item.icon icon_class="h-5 w-5" %}</span><h3 class="mt-4 font-display text-base font-bold text-ink">{{ item.title }}</h3><p class="mt-1.5 text-sm leading-relaxed text-ink/65">{{ item.body }}</p></article>
+                {% endfor %}
+            </div>
+        </div>
+        {% include "partials/program_image.html" with src=page.activity_image_url alt="Community activities" label="Community in action" %}
+    </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-hocet-soft/40 py-16 sm:py-20" aria-labelledby="working-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+        {% include "partials/program_image.html" with src=page.working_image_url alt=page.working_title label="Working together" %}
+        <div>
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Working Together" %}
+            </p>
+            <h2 id="working-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ page.working_title }}</h2>
+            <ul class="mt-6 space-y-3">
+                {% for item in page.working_list %}
+                <li class="flex items-start gap-3 text-sm leading-relaxed text-ink/75"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="check" icon_class="h-3 w-3" %}</span>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section id="volunteer" class="relative isolate overflow-hidden bg-white py-16 sm:py-20" aria-labelledby="volunteer-form-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40" aria-hidden="true"></div>
+    <div class="relative mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:px-8">
+        <div>
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Volunteer Opportunities" %}
+            </p>
+            <h2 id="volunteer-form-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ page.volunteer_title }}</h2>
+            <ul class="mt-6 space-y-3">
+                {% for item in page.volunteer_list %}
+                <li class="flex items-start gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="check" icon_class="h-3.5 w-3.5" %}</span><span class="text-sm leading-relaxed text-ink/75">{{ item }}</span></li>
+                {% endfor %}
+            </ul>
+            {% url page.volunteer_button_url_name as volunteer_url %}
+            {% if volunteer_url %}
+            <a href="{{ volunteer_url }}" class="group mt-7 inline-flex h-11 items-center gap-2.5 rounded-full border-2 border-hocet/20 px-6 font-display text-xs font-bold text-hocet transition-colors hover:border-hocet hover:bg-hocet hover:text-white">
+                {{ page.volunteer_button_label }}
+                {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4" %}
+            </a>
+            {% endif %}
+        </div>
+        <form method="post" class="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-[0_20px_60px_rgba(5,128,199,0.08)] sm:p-8">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+            {% endif %}
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div><label for="{{ form.full_name.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-ink">{{ form.full_name.label }}</label>{{ form.full_name }}{% for error in form.full_name.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}</div>
+                <div><label for="{{ form.email.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-ink">{{ form.email.label }}</label>{{ form.email }}{% for error in form.email.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}</div>
+                <div><label for="{{ form.phone.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-ink">{{ form.phone.label }}</label>{{ form.phone }}{% for error in form.phone.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}</div>
+                <div><label for="{{ form.area_of_interest.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-ink">{{ form.area_of_interest.label }}</label>{{ form.area_of_interest }}{% for error in form.area_of_interest.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}</div>
+                <div class="sm:col-span-2"><label for="{{ form.skills_experience.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-ink">{{ form.skills_experience.label }}</label>{{ form.skills_experience }}{% for error in form.skills_experience.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}</div>
+                <div class="sm:col-span-2"><label for="{{ form.motivation.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-ink">{{ form.motivation.label }}</label>{{ form.motivation }}{% for error in form.motivation.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}</div>
+            </div>
+            <button type="submit" class="group mt-7 inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-hocet px-7 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark">
+                {% translate "Submit Application" %}
+                {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+            </button>
+        </form>
+    </div>
+</section>
+
+{% url page.stories_button_url_name as stories_url %}
+<section class="relative isolate overflow-hidden bg-hocet-soft/40 py-16 sm:py-20" aria-labelledby="community-stories-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Stories from the Community" %}
+            </p>
+            <h2 id="community-stories-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ page.stories_title }}</h2>
+            <p class="mt-4 text-[15px] leading-relaxed text-ink/65">{% translate "Celebrate the moments created together with children, families and supporters." %}</p>
+        </div>
+        {% if stories_url %}
+        <a href="{{ stories_url }}" class="group inline-flex h-12 shrink-0 items-center justify-center gap-2.5 rounded-full bg-hocet px-7 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark">
+            {{ page.stories_button_label }}
+            {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+        </a>
+        {% endif %}
+    </div>
+    <div class="relative mx-auto mt-10 max-w-7xl px-4 sm:px-6 lg:px-8">
+        {% include "partials/program_image.html" with src=page.stories_image_url alt=page.stories_title label="Community memories" %}
+    </div>
+</section>
+
+<section class="relative overflow-hidden bg-white py-16 sm:py-20" aria-labelledby="community-closing-title">
+    <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+        <div>
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Our Commitment" %}
+            </p>
+            <h2 id="community-closing-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ page.closing_title }}</h2>
+            <p class="mt-5 text-[15px] leading-relaxed text-ink/70">{{ page.closing_text }}</p>
+        </div>
+        <div class="rounded-[2rem] bg-hocet-soft p-8">
+            <span class="grid h-14 w-14 place-items-center rounded-2xl bg-hocet text-white shadow-lg shadow-hocet/25">{% include "partials/icon.html" with name="users" icon_class="h-7 w-7" %}</span>
+            <p class="mt-6 font-display text-xl font-bold leading-snug text-ink">{% translate "Together, we can make a lasting difference." %}</p>
+        </div>
+    </div>
+</section>
+
+{% url page.cta_primary_url_name as cta_primary_url %}
+{% url page.cta_secondary_url_name as cta_secondary_url %}
+<section class="relative isolate overflow-hidden bg-white pb-20 pt-4 sm:pb-24" aria-labelledby="community-cta-title">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="relative isolate overflow-hidden rounded-[2.5rem] bg-hocet px-6 py-12 shadow-[0_30px_80px_rgba(5,128,199,0.25)] sm:px-10 sm:py-14 lg:px-16 lg:py-16">
+            <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-50" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+            <div class="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+                <h2 id="community-cta-title" class="max-w-2xl text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">{{ page.cta_title }}</h2>
+                <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
+                    {% if cta_primary_url %}
+                    <a href="{{ cta_primary_url }}" class="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-white px-7 font-display text-sm font-semibold text-hocet shadow-xl shadow-hocet-dark/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-soft">
+                        {{ page.cta_primary_label }}
+                        {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+                    </a>
+                    {% endif %}
+                    {% if cta_secondary_url %}
+                    <a href="{{ cta_secondary_url }}" class="inline-flex h-12 items-center justify-center rounded-full border-2 border-white/50 px-7 font-display text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white/10">{{ page.cta_secondary_label }}</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

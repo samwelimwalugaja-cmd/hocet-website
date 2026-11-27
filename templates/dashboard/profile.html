@@ -1,0 +1,138 @@
+{% extends "dashboard/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate 'My Profile' %}{% endblock %}
+{% block page_class %}page-profile{% endblock %}
+
+{% block dash_content %}
+<div class="mb-4 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
+  <div class="relative h-40 bg-hocet sm:h-48">
+    <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-30" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+  </div>
+  <div class="relative px-5 pb-5 sm:px-7">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div class="-mt-14 sm:-mt-16">
+        <div class="grid h-24 w-24 place-items-center overflow-hidden rounded-full border-4 border-white bg-hocet-soft font-display text-3xl font-extrabold text-hocet shadow-lg sm:h-28 sm:w-28">
+          {% if user.avatar_url %}<img src="{{ user.avatar_url }}" alt="{{ user.username }}" class="h-full w-full object-cover">{% else %}{{ user.username|slice:":1"|upper }}{% endif %}
+        </div>
+        <div class="mt-3">
+          <h1 class="font-display text-2xl font-extrabold tracking-tight text-ink">{% firstof user.get_full_name user.username %}</h1>
+          <p class="mt-1 text-sm font-medium text-hocet">{% if user.is_hocet_admin %}Administrator{% else %}Staff member{% endif %} · HOCET — Hananasif Orphanage Centre</p>
+          <div class="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ink/60">
+            <span class="inline-flex items-center gap-1.5"><i class="ph ph-map-pin text-hocet"></i> Tanzania</span>
+            <span class="inline-flex items-center gap-1.5"><i class="ph ph-envelope text-hocet"></i> {{ user.email|default:"No email on file" }}</span>
+            <span class="inline-flex items-center gap-1.5"><i class="ph ph-calendar-blank text-hocet"></i> {% translate 'Member since' %} {{ user.date_joined|date:"F Y" }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2 pb-1">
+        <a href="{% url 'dashboard:profile_edit' %}" class="inline-flex h-10 items-center gap-2 rounded-lg bg-hocet px-5 font-display text-sm font-semibold text-white shadow-md shadow-hocet/20 transition-colors duration-200 hover:bg-hocet-dark"><i class="ph ph-pencil-simple"></i> {% translate 'Edit Profile' %}</a>
+        <a href="{% url 'dashboard:settings' %}" class="inline-flex h-10 items-center gap-2 rounded-lg border border-hocet/20 px-5 font-display text-sm font-semibold text-hocet transition-colors duration-200 hover:bg-hocet hover:text-white"><i class="ph ph-gear"></i> {% translate 'Settings' %}</a>
+      </div>
+    </div>
+    <div class="mt-5 grid grid-cols-2 gap-3 border-t border-gray-100 pt-4 sm:grid-cols-4">
+      <div class="rounded-lg bg-hocet-soft/50 px-4 py-3"><span class="block font-display text-2xl font-extrabold text-hocet">{{ profile_stats.news }}</span><span class="mt-0.5 block text-xs font-semibold text-ink/60">{% translate 'News' %}</span></div>
+      <div class="rounded-lg bg-hocet-soft/50 px-4 py-3"><span class="block font-display text-2xl font-extrabold text-hocet">{{ profile_stats.projects }}</span><span class="mt-0.5 block text-xs font-semibold text-ink/60">{% translate 'Projects' %}</span></div>
+      <div class="rounded-lg bg-hocet-soft/50 px-4 py-3"><span class="block font-display text-2xl font-extrabold text-hocet">{{ profile_stats.orders }}</span><span class="mt-0.5 block text-xs font-semibold text-ink/60">{% translate 'Orders' %}</span></div>
+      <div class="rounded-lg bg-hocet-soft/50 px-4 py-3"><span class="block font-display text-2xl font-extrabold text-hocet">{{ profile_stats.messages }}</span><span class="mt-0.5 block text-xs font-semibold text-ink/60">{% translate 'Unread Messages' %}</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="dash-card-header"><h5 class="dash-card-title">{% translate 'Quick Links' %}</h5></div>
+      <div class="card-body">
+        <a href="{% url 'dashboard:settings' %}" class="profile-link"><span class="profile-link-icon"><i class="ph ph-gear"></i></span><span>{% translate 'Account Settings' %}</span></a>
+        <a href="{% url 'dashboard:news_list' %}" class="profile-link"><span class="profile-link-icon"><i class="ph ph-newspaper"></i></span><span>{% translate 'Manage News' %}</span></a>
+        <a href="{% url 'dashboard:order_list' %}" class="profile-link"><span class="profile-link-icon"><i class="ph ph-truck"></i></span><span>{% translate 'Orders' %}</span></a>
+        <a href="{% url 'core:home' %}" target="_blank" rel="noopener" class="profile-link"><span class="profile-link-icon"><i class="ph ph-globe-hemisphere-west"></i></span><span>{% translate 'View Website' %}</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-body p-0">
+        <ul class="nav nav-tabs profile-tabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link {% if active_tab != 'edit' and active_tab != 'password' %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#profile-overview" type="button" role="tab">{% translate 'Overview' %}</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link {% if active_tab == 'edit' %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#profile-edit" type="button" role="tab">{% translate 'Edit Profile' %}</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link {% if active_tab == 'password' %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#profile-password" type="button" role="tab">{% translate 'Password' %}</button>
+          </li>
+        </ul>
+
+        <div class="tab-content p-4">
+          <div class="tab-pane fade {% if active_tab != 'edit' and active_tab != 'password' %}show active{% endif %}" id="profile-overview" role="tabpanel">
+            <h6 class="profile-section-title">{% translate 'About' %}</h6>
+            <p class="text-muted">{% blocktranslate %}HOCET staff member responsible for keeping the website up to date with news, projects, programmes and the shop.{% endblocktranslate %}</p>
+            <h6 class="profile-section-title mt-4">{% translate 'Profile Details' %}</h6>
+            <dl class="row mb-0 profile-details">
+              <dt class="col-sm-4">{% translate 'Full Name' %}</dt>
+              <dd class="col-sm-8">{% firstof user.get_full_name user.username %}</dd>
+              <dt class="col-sm-4">{% translate 'Username' %}</dt>
+              <dd class="col-sm-8">{{ user.username }}</dd>
+              <dt class="col-sm-4">{% translate 'Email' %}</dt>
+              <dd class="col-sm-8">{{ user.email|default:"—" }}</dd>
+              <dt class="col-sm-4">{% translate 'Phone' %}</dt>
+              <dd class="col-sm-8">{{ user.phone|default:"—" }}</dd>
+              <dt class="col-sm-4">{% translate 'Role' %}</dt>
+              <dd class="col-sm-8">{% if user.is_hocet_admin %}ADMINISTRATOR{% else %}STAFF{% endif %}</dd>
+            </dl>
+          </div>
+
+          <div class="tab-pane fade {% if active_tab == 'edit' %}show active{% endif %}" id="profile-edit" role="tabpanel">
+            <form method="post" enctype="multipart/form-data" data-live-form>
+              {% csrf_token %}
+              <input type="hidden" name="action" value="profile">
+              <div class="profile-photo-upload mb-4">
+                <div class="profile-avatar-preview" data-preview-for="{{ profile_form.avatar.id_for_label }}">
+                  {% if user.avatar_url %}<img src="{{ user.avatar_url }}" alt="">{% else %}{{ user.username|slice:":1"|upper }}{% endif %}
+                </div>
+                <div>
+                  {% include "dashboard/partials/field.html" with field=profile_form.avatar %}
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6">{% include "dashboard/partials/field.html" with field=profile_form.first_name %}</div>
+                <div class="col-md-6">{% include "dashboard/partials/field.html" with field=profile_form.last_name %}</div>
+                <div class="col-md-6">
+                  <label class="form-label" for="profile-email">{% translate 'Email' %}</label>
+                  <input id="profile-email" class="form-control" type="text" value="{{ user.email|default:'' }}" disabled>
+                  <div class="form-text text-muted small mt-1">{% translate 'Email is registered by the administrator and cannot be changed here.' %}</div>
+                </div>
+                <div class="col-md-6">{% include "dashboard/partials/field.html" with field=profile_form.phone %}</div>
+              </div>
+              <button type="submit" class="btn btn-primary"><i class="ph ph-floppy-disk me-1"></i> {% translate 'Save Changes' %}</button>
+            </form>
+          </div>
+
+          <div class="tab-pane fade {% if active_tab == 'password' %}show active{% endif %}" id="profile-password" role="tabpanel">
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="password">
+              {% include "dashboard/partials/field.html" with field=password_form.old_password %}
+              {% include "dashboard/partials/field.html" with field=password_form.new_password1 %}
+              {% include "dashboard/partials/field.html" with field=password_form.new_password2 %}
+              {% if password_form.non_field_errors %}
+              <div class="alert alert-danger">{% for error in password_form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+              {% endif %}
+              <button type="submit" class="btn btn-primary"><i class="ph ph-key me-1"></i> {% translate 'Change Password' %}</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/trendyadmin/js/form-validation.js' %}"></script>
+{% endblock %}

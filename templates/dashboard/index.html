@@ -1,0 +1,172 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block dash_content %}
+<div class="dash-hero">
+  <div class="dash-hero-content">
+    <span class="dash-hero-eyebrow">{% translate 'Dashboard' %}</span>
+    <h1 class="dash-hero-title">Welcome back, {{ user.get_full_name|default:user.username }} 👋</h1>
+    <p class="dash-hero-text">{% translate 'Here is an overview of HOCET content and activity today.' %}</p>
+    <a href="{% url 'core:home' %}" class="dash-hero-btn">
+      {% translate 'View Website' %} <i class="ph ph-arrow-right"></i>
+    </a>
+  </div>
+  <div class="dash-hero-stats">
+    <div class="dash-hero-stat">
+      <span class="dash-hero-stat-value">{{ stats.messages }}</span>
+      <span class="dash-hero-stat-label">{% translate 'New Messages' %}</span>
+    </div>
+    <div class="dash-hero-stat">
+      <span class="dash-hero-stat-value">{{ stats.pending_orders }}</span>
+      <span class="dash-hero-stat-label">{% translate 'Pending Orders' %}</span>
+    </div>
+    <div class="dash-hero-stat">
+      <span class="dash-hero-stat-value">{{ stats.projects }}</span>
+      <span class="dash-hero-stat-label">{% translate 'All Projects' %}</span>
+    </div>
+  </div>
+</div>
+
+<div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-3 shadow-sm transition-shadow duration-200 hover:shadow-md">
+    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-hocet-soft text-hocet"><i class="ph ph-newspaper text-lg"></i></span>
+    <div class="min-w-0 flex-1">
+      <p class="font-display text-xl font-extrabold leading-none tracking-tight text-ink">{{ stats.news }}</p>
+      <p class="mt-1 truncate text-xs font-semibold text-ink/60">{% translate 'Manage News' %}</p>
+    </div>
+    <a href="{% url 'dashboard:news_list' %}" class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gray-50 text-hocet transition-colors duration-200 hover:bg-hocet hover:text-white" aria-label="{% translate 'Manage News' %}"><i class="ph ph-arrow-right text-xs"></i></a>
+  </div>
+  <div class="flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-3 shadow-sm transition-shadow duration-200 hover:shadow-md">
+    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-600"><i class="ph ph-flag text-lg"></i></span>
+    <div class="min-w-0 flex-1">
+      <p class="font-display text-xl font-extrabold leading-none tracking-tight text-ink">{{ stats.projects }}</p>
+      <p class="mt-1 truncate text-xs font-semibold text-ink/60">{% translate 'Manage Projects' %}</p>
+    </div>
+    <a href="{% url 'dashboard:project_list' %}" class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gray-50 text-hocet transition-colors duration-200 hover:bg-hocet hover:text-white" aria-label="{% translate 'Manage Projects' %}"><i class="ph ph-arrow-right text-xs"></i></a>
+  </div>
+  <div class="flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-3 shadow-sm transition-shadow duration-200 hover:shadow-md">
+    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-sky-50 text-hocet"><i class="ph ph-graduation-cap text-lg"></i></span>
+    <div class="min-w-0 flex-1">
+      <p class="font-display text-xl font-extrabold leading-none tracking-tight text-ink">{{ stats.school_projects }}</p>
+      <p class="mt-1 truncate text-xs font-semibold text-ink/60">{% translate 'Manage School Projects' %}</p>
+    </div>
+    <a href="{% url 'dashboard:school_project_list' %}" class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gray-50 text-hocet transition-colors duration-200 hover:bg-hocet hover:text-white" aria-label="{% translate 'Manage School Projects' %}"><i class="ph ph-arrow-right text-xs"></i></a>
+  </div>
+  <div class="flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-3 shadow-sm transition-shadow duration-200 hover:shadow-md">
+    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-violet-50 text-violet-600"><i class="ph ph-baby text-lg"></i></span>
+    <div class="min-w-0 flex-1">
+      <p class="font-display text-xl font-extrabold leading-none tracking-tight text-ink">{{ stats.children }}</p>
+      <p class="mt-1 truncate text-xs font-semibold text-ink/60">{% translate 'Manage Children' %}</p>
+    </div>
+    <a href="{% url 'dashboard:child_list' %}" class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gray-50 text-hocet transition-colors duration-200 hover:bg-hocet hover:text-white" aria-label="{% translate 'Manage Children' %}"><i class="ph ph-arrow-right text-xs"></i></a>
+  </div>
+</div>
+
+<div class="dash-analytics">
+  <div class="card dash-chart-card">
+    <div class="dash-card-header">
+      <div>
+        <h5 class="dash-card-title">{% translate 'Project Progress' %}</h5>
+        <span class="dash-card-subtitle">{% translate 'Funds raised for each project' %}</span>
+      </div>
+      <a href="{% url 'dashboard:project_list' %}" class="dash-link">{% translate 'View all' %} <i class="ph ph-arrow-right"></i></a>
+    </div>
+    <div class="card-body">
+      {% for project in active_projects %}
+      <div class="dash-source">
+        <span class="dash-source-icon accent"><i class="ph ph-flag"></i></span>
+        <div class="dash-source-info">
+          <div class="dash-source-row">
+            <span class="dash-source-name">{{ project.display_title }}</span>
+            <span class="dash-source-value">{{ project.progress_percent }}%</span>
+          </div>
+          <div class="dash-source-bar"><span class="accent" style="width: {{ project.progress_percent }}%"></span></div>
+        </div>
+      </div>
+      {% empty %}
+      <p class="text-muted mb-0">{% translate 'No active projects at the moment.' %}</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card dash-goal-card">
+    <div class="dash-card-header">
+      <div>
+        <h5 class="dash-card-title">{% translate 'Quick Actions' %}</h5>
+        <span class="dash-card-subtitle">{% translate 'Reach key management sections' %}</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="row g-2">
+        <div class="col-6"><a class="btn btn-outline-primary w-100" href="{% url 'dashboard:news_create' %}"><i class="ph ph-newspaper me-1"></i> {% translate 'News' %}</a></div>
+        <div class="col-6"><a class="btn btn-outline-primary w-100" href="{% url 'dashboard:project_create' %}"><i class="ph ph-flag me-1"></i> {% translate 'Project' %}</a></div>
+        <div class="col-6"><a class="btn btn-outline-primary w-100" href="{% url 'dashboard:product_create' %}"><i class="ph ph-shopping-bag me-1"></i> {% translate 'Product' %}</a></div>
+        <div class="col-6"><a class="btn btn-outline-primary w-100" href="{% url 'dashboard:child_create' %}"><i class="ph ph-baby me-1"></i> {% translate 'Child' %}</a></div>
+        <div class="col-6"><a class="btn btn-outline-primary w-100" href="{% url 'dashboard:team_create' %}"><i class="ph ph-user-plus me-1"></i> {% translate 'Staff' %}</a></div>
+        <div class="col-6"><a class="btn btn-outline-primary w-100" href="{% url 'dashboard:trash' %}"><i class="ph ph-trash me-1"></i> {% translate 'Trash' %}</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="dash-bottom">
+  <div class="card dash-orders-card">
+    <div class="dash-card-header">
+      <div>
+        <h5 class="dash-card-title">{% translate 'Recent Orders' %}</h5>
+        <span class="dash-card-subtitle">{% translate 'Latest orders from the shop' %}</span>
+      </div>
+      <a href="{% url 'dashboard:order_list' %}" class="dash-link">{% translate 'View all' %} <i class="ph ph-arrow-right"></i></a>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>{% translate 'Customer' %}</th><th>{% translate 'Product' %}</th><th>{% translate 'Amount' %}</th><th>{% translate 'Status' %}</th></tr></thead>
+          <tbody>
+            {% for order in recent_orders %}
+            <tr>
+              <td><div class="table-user"><div><div class="table-user-name">{{ order.full_name }}</div><div class="table-user-email">{{ order.phone }}</div></div></div></td>
+              <td>{{ order.product.title }}</td>
+              <td>{{ order.total_price }} TZS</td>
+              <td>{% if order.is_fulfilled %}<span class="badge badge-soft-success">{% translate 'Fulfilled' %}</span>{% else %}<span class="badge badge-soft-warning">{% translate 'Pending' %}</span>{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-4">{% translate 'No orders yet.' %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card dash-orders-card">
+    <div class="dash-card-header">
+      <div>
+        <h5 class="dash-card-title">{% translate 'Recent News' %}</h5>
+        <span class="dash-card-subtitle">{% translate 'Recently published content' %}</span>
+      </div>
+      <a href="{% url 'dashboard:news_list' %}" class="dash-link">{% translate 'View all' %} <i class="ph ph-arrow-right"></i></a>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>{% translate 'Title' %}</th><th>{% translate 'Author' %}</th><th>{% translate 'Date' %}</th></tr></thead>
+          <tbody>
+            {% for post in recent_news %}
+            <tr>
+              <td><a href="{% url 'dashboard:news_edit' slug=post.slug %}">{{ post.title }}</a></td>
+              <td>{{ post.author_name|default:"—" }}</td>
+              <td>{{ post.created_at|date:"d M Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-center text-muted py-4">{% translate 'No news yet.' %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% load i18n content_tags %}
+{% if page_obj %}
+{% with params=request.GET|without_page %}
+<nav class="mt-12 flex flex-wrap items-center justify-center gap-3" aria-label="{% translate 'Pagination' %}">
+  {% if page_obj.has_previous %}
+  <a href="?{% if params %}{{ params }}&{% endif %}page={{ page_obj.previous_page_number }}" class="inline-flex h-11 items-center gap-1.5 rounded-full border border-hocet/25 bg-white px-5 font-display text-xs font-bold text-hocet shadow-sm transition-colors hover:bg-hocet hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">
+    <i class="ph ph-caret-left"></i> {% translate 'Previous' %}
+  </a>
+  {% else %}
+  <span class="inline-flex h-11 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-5 font-display text-xs font-bold text-slate-400 opacity-60"><i class="ph ph-caret-left"></i> {% translate 'Previous' %}</span>
+  {% endif %}
+
+  <span class="inline-flex h-11 items-center rounded-full bg-hocet px-6 font-display text-xs font-bold text-white shadow-md shadow-hocet/20">
+    {% blocktranslate with current=page_obj.number total=page_obj.paginator.num_pages %}{{ current }} of {{ total }}{% endblocktranslate %}
+  </span>
+
+  {% if page_obj.has_next %}
+  <a href="?{% if params %}{{ params }}&{% endif %}page={{ page_obj.next_page_number }}" class="inline-flex h-11 items-center gap-1.5 rounded-full border border-hocet/25 bg-white px-5 font-display text-xs font-bold text-hocet shadow-sm transition-colors hover:bg-hocet hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">
+    {% translate 'Next' %} <i class="ph ph-caret-right"></i>
+  </a>
+  {% else %}
+  <span class="inline-flex h-11 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-5 font-display text-xs font-bold text-slate-400 opacity-60">{% translate 'Next' %} <i class="ph ph-caret-right"></i></span>
+  {% endif %}
+</nav>
+{% endwith %}
+{% endif %}

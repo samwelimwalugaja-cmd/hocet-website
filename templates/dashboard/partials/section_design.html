@@ -1,0 +1,55 @@
+{% load i18n %}
+<div class="style-samples" data-style-samples>
+  <button type="button" class="style-sample" data-style="plain"><span class="mock mock-plain"></span><span>{% translate 'Plain' %}</span></button>
+  <button type="button" class="style-sample" data-style="rounded"><span class="mock mock-rounded"></span><span>{% translate 'Rounded' %}</span></button>
+  <button type="button" class="style-sample" data-style="bordered"><span class="mock mock-bordered"></span><span>{% translate 'Border' %}</span></button>
+  <button type="button" class="style-sample" data-style="collage"><span class="mock mock-collage"><i></i><i></i><i></i></span><span>{% translate 'Collage' %}</span></button>
+  <button type="button" class="style-sample" data-style="shadow"><span class="mock mock-shadow"></span><span>{% translate 'Shadow' %}</span></button>
+</div>
+{{ style_field }}
+
+<div class="ce-collage-block" data-collage-block>
+  <label class="form-label" for="{{ section_form.collage_layout.id_for_label }}">{% translate 'Collage layout' %}</label>
+  <div class="style-samples" data-collage-samples>
+    <button type="button" class="style-sample" data-collage="grid"><span class="mock mock-grid"><i></i><i></i><i></i><i></i></span><span>{% translate 'Four tiles' %}</span></button>
+    <button type="button" class="style-sample" data-collage="mosaic"><span class="mock mock-mosaic"><i></i><i></i><i></i></span><span>{% translate 'Mosaic' %}</span></button>
+    <button type="button" class="style-sample" data-collage="feature"><span class="mock mock-feature"><i></i><i></i><i></i><i></i></span><span>{% translate 'Feature' %}</span></button>
+    <button type="button" class="style-sample" data-collage="strip"><span class="mock mock-strip"><i></i><i></i><i></i></span><span>{% translate 'Strips' %}</span></button>
+  </div>
+  {{ section_form.collage_layout }}
+
+  <div class="ce-grid mt-3">
+    {% with field=section_form.collage_image_1 %}
+    <div class="ce-field">
+      <label class="form-label" for="{{ field.id_for_label }}">{% translate 'Collage photo 1' %}</label>
+      <div class="ce-preview" data-preview-for="{{ field.id_for_label }}">{% if field.value %}<img src="{{ field.value.url }}" alt="">{% endif %}</div>
+      {{ field }}
+      {% include "dashboard/partials/field_tools.html" with field=field %}
+    </div>
+    {% endwith %}
+    {% with field=section_form.collage_image_2 %}
+    <div class="ce-field">
+      <label class="form-label" for="{{ field.id_for_label }}">{% translate 'Collage photo 2' %}</label>
+      <div class="ce-preview" data-preview-for="{{ field.id_for_label }}">{% if field.value %}<img src="{{ field.value.url }}" alt="">{% endif %}</div>
+      {{ field }}
+      {% include "dashboard/partials/field_tools.html" with field=field %}
+    </div>
+    {% endwith %}
+    {% with field=section_form.collage_image_3 %}
+    <div class="ce-field">
+      <label class="form-label" for="{{ field.id_for_label }}">{% translate 'Collage photo 3' %}</label>
+      <div class="ce-preview" data-preview-for="{{ field.id_for_label }}">{% if field.value %}<img src="{{ field.value.url }}" alt="">{% endif %}</div>
+      {{ field }}
+      {% include "dashboard/partials/field_tools.html" with field=field %}
+    </div>
+    {% endwith %}
+    {% with field=section_form.collage_image_4 %}
+    <div class="ce-field">
+      <label class="form-label" for="{{ field.id_for_label }}">{% translate 'Collage photo 4' %}</label>
+      <div class="ce-preview" data-preview-for="{{ field.id_for_label }}">{% if field.value %}<img src="{{ field.value.url }}" alt="">{% endif %}</div>
+      {{ field }}
+      {% include "dashboard/partials/field_tools.html" with field=field %}
+    </div>
+    {% endwith %}
+  </div>
+</div>

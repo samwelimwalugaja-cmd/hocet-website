@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load static i18n content_tags %}
+
+{% block title %}{{ page.title }} | HOCET — {% translate "Hananasif Orphanage Centre" %}{% endblock %}
+{% block meta_description %}{{ page.subtitle }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+{% if featured %}
+<section class="relative isolate overflow-hidden bg-white py-16 sm:py-20" aria-labelledby="featured-video-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+            <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+            {% translate "Featured Video" %}
+        </p>
+        <h2 id="featured-video-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ featured.display_title }}</h2>
+        <div class="mt-8 overflow-hidden rounded-[2rem] border border-hocet/10 bg-[#02263c] shadow-[0_30px_80px_rgba(5,128,199,0.2)]">
+            <div class="relative aspect-video w-full">
+                {% if featured.is_uploaded %}
+                <video src="{{ featured.media_url }}" controls playsinline preload="metadata" class="absolute inset-0 h-full w-full bg-black"></video>
+                {% else %}
+                <iframe src="{{ featured.embed_url }}" title="{{ featured.display_title }}" class="absolute inset-0 h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                {% endif %}
+            </div>
+        </div>
+        {% if featured.display_description %}<p class="mt-5 max-w-3xl text-[15px] leading-relaxed text-ink/70">{{ featured.display_description }}</p>{% endif %}
+    </div>
+</section>
+{% endif %}
+
+<section class="relative isolate overflow-hidden bg-hocet-soft/40 py-16 sm:py-20" aria-labelledby="videos-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Explore Our Videos" %}
+            </p>
+            <h2 id="videos-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                {% translate "Watch, learn and stay connected" %}
+            </h2>
+        </div>
+
+        <nav class="mt-8 flex flex-wrap gap-2" aria-label="{% translate 'Video categories' %}">
+            <a href="{% url 'core:video_gallery' %}" class="inline-flex h-10 items-center rounded-full border px-5 font-display text-xs font-bold transition-colors {% if not active_category %}border-hocet bg-hocet text-white shadow-md shadow-hocet/20{% else %}border-hocet/20 bg-white text-hocet hover:border-hocet{% endif %}">{% translate "All Videos" %}</a>
+            {% for value, label in categories %}
+            <a href="{% url 'core:video_gallery' %}?category={{ value }}" class="inline-flex h-10 items-center rounded-full border px-5 font-display text-xs font-bold transition-colors {% if active_category == value %}border-hocet bg-hocet text-white shadow-md shadow-hocet/20{% else %}border-hocet/20 bg-white text-hocet hover:border-hocet{% endif %}">{{ label }}</a>
+            {% endfor %}
+        </nav>
+
+        <div class="mt-9 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {% for video in videos %}
+            <article class="group overflow-hidden rounded-3xl border border-white bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-hocet/20 hover:shadow-lg hover:shadow-hocet/10">
+                <div class="relative aspect-video overflow-hidden bg-ink">
+                    <img src="{{ video.thumbnail_url }}" alt="{{ video.display_title }}" width="1200" height="675" loading="lazy" decoding="async" class="h-full w-full object-cover opacity-90 transition-transform duration-700 group-hover:scale-105">
+                    <a href="{{ video.media_url }}" target="_blank" rel="noopener" class="absolute inset-0 grid place-items-center" aria-label="{{ video.display_title }}">
+                        <span class="grid h-16 w-16 place-items-center rounded-full bg-hocet text-white shadow-xl transition-transform duration-300 group-hover:scale-110">
+                            <svg class="ml-1 h-7 w-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5L8 5.5Z"/></svg>
+                        </span>
+                    </a>
+                    {% if video.duration %}<span class="absolute bottom-3 right-3 rounded-full bg-ink/80 px-2.5 py-1 text-[10px] font-bold text-white">{{ video.duration }}</span>{% endif %}
+                </div>
+                <div class="p-6">
+                    <span class="inline-flex rounded-full bg-hocet-soft px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-hocet">{{ video.get_category_display }}</span>
+                    <h3 class="mt-4 font-display text-lg font-bold text-ink">{{ video.display_title }}</h3>
+                    {% if video.display_description %}<p class="mt-2 text-sm leading-relaxed text-ink/65">{{ video.display_description }}</p>{% endif %}
+                    <a href="{{ video.media_url }}" target="_blank" rel="noopener" class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-hocet transition-colors hover:text-hocet-dark">
+                        {% translate "Watch video" %}
+                        {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4" %}
+                    </a>
+                </div>
+            </article>
+        {% empty %}
+        <p class="col-span-full rounded-3xl border border-dashed border-hocet/25 bg-white p-10 text-center text-ink/60">{% translate "No videos have been published in this category yet." %}</p>
+        {% endfor %}
+    </div>
+    {% include "partials/pagination.html" %}
+    </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-white pb-20 pt-4 sm:pb-24" aria-labelledby="videos-cta-title">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="relative isolate overflow-hidden rounded-[2.5rem] bg-hocet px-6 py-12 shadow-[0_30px_80px_rgba(5,128,199,0.25)] sm:px-10 sm:py-14 lg:px-16 lg:py-16">
+            <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-50" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+            <div class="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+                <h2 id="videos-cta-title" class="max-w-2xl text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">{% translate "Stay Connected With HOCET." %}</h2>
+                <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
+                    <a href="{% url 'core:contact' %}" class="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-white px-7 font-display text-sm font-semibold text-hocet shadow-xl shadow-hocet-dark/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-soft">
+                        {% translate "Contact HOCET" %}
+                        {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+                    </a>
+                    <a href="{% url 'core:success_stories' %}" class="inline-flex h-12 items-center justify-center rounded-full border-2 border-white/50 px-7 font-display text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white/10">{% translate "Read Success Stories" %}</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

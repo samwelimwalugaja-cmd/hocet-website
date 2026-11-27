@@ -1,0 +1,108 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate 'Page Editors' %}{% endblock %}
+{% block page_class %}page-content-editor{% endblock %}
+
+{% block dash_content %}
+<div class="ce-page">
+  <header class="ce-hero">
+    <div class="ce-hero-main">
+      <span class="ce-eyebrow">{% translate 'Content management' %}</span>
+      <h1>{% translate 'Page Editors' %}</h1>
+      <p>{% translate 'Choose a page to edit its words, photos and page header image. Every change is published to the website as soon as you save.' %}</p>
+    </div>
+    <div class="ce-hero-side">
+      <span class="ce-live"><i class="ph ph-circle-fill"></i> {{ all_site_pages|length }} {% translate 'pages' %}</span>
+    </div>
+  </header>
+
+  <div class="ce-toolbar">
+    <div class="ce-quicklinks">
+      <a href="{% url 'dashboard:homepage' %}" class="ce-quick">
+        <span class="ce-quick-icon"><i class="ph ph-layout"></i></span>
+        <span class="ce-quick-text"><strong>{% translate 'Homepage Editor' %}</strong><small>{% translate 'Hero, about, donate, gallery and footer' %}</small></span>
+        <i class="ph ph-caret-right"></i>
+      </a>
+      <a href="{% url 'dashboard:hero_list' %}" class="ce-quick">
+        <span class="ce-quick-icon"><i class="ph ph-images"></i></span>
+        <span class="ce-quick-text"><strong>{% translate 'Homepage Hero Slides' %}</strong><small>{% translate 'Manage the large homepage slider images' %}</small></span>
+        <i class="ph ph-caret-right"></i>
+      </a>
+      <a href="{% url 'dashboard:custom_page_create' %}" class="ce-quick">
+        <span class="ce-quick-icon"><i class="ph ph-file-plus"></i></span>
+        <span class="ce-quick-text"><strong>{% translate 'Create a New Page' %}</strong><small>{% translate 'Add a page with its own text, image and menu link' %}</small></span>
+        <i class="ph ph-caret-right"></i>
+      </a>
+      <a href="{% url 'dashboard:navigation' %}" class="ce-quick">
+        <span class="ce-quick-icon"><i class="ph ph-list"></i></span>
+        <span class="ce-quick-text"><strong>{% translate 'Navigation Manager' %}</strong><small>{% translate 'Add or remove links in the website dropdown menus' %}</small></span>
+        <i class="ph ph-caret-right"></i>
+      </a>
+      <a href="{% url 'dashboard:page_list' %}#custom-pages" class="ce-quick">
+        <span class="ce-quick-icon"><i class="ph ph-trash"></i></span>
+        <span class="ce-quick-text"><strong>{% translate 'Delete a Page' %}</strong><small>{% translate 'Move a page you created to the Trash' %}</small></span>
+        <i class="ph ph-caret-right"></i>
+      </a>
+      <a href="{% url 'dashboard:trash' %}" class="ce-quick">
+        <span class="ce-quick-icon"><i class="ph ph-arrow-counter-clockwise"></i></span>
+        <span class="ce-quick-text"><strong>{% translate 'Trash' %}</strong><small>{% translate 'Restore or permanently delete removed items' %}</small></span>
+        <i class="ph ph-caret-right"></i>
+      </a>
+    </div>
+  </div>
+
+  {% for group in site_page_groups %}
+  <section class="ce-group">
+    <div class="ce-group-head"><h2>{{ group.name }}</h2><span>{{ group.pages|length }} {% translate 'pages' %}</span></div>
+    <div class="ce-page-grid">
+      {% for item in group.pages %}
+      <div class="ce-page-card">
+        <span class="ce-page-card-icon"><i class="ph ph-file-text"></i></span>
+        <span class="ce-page-card-body"><strong>{{ item.label }}</strong><small><a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.url }}</a></small></span>
+        <span class="ce-actions"><a href="{{ item.edit_url }}" class="btn btn-sm btn-outline-secondary" title="{% translate 'Edit' %}"><i class="ph ph-pencil-simple me-1"></i> {{ item.edit_label }}</a></span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+
+  {% for group in custom_page_groups %}
+  <section class="ce-group" id="{% if forloop.first %}custom-pages{% endif %}">
+    <div class="ce-group-head"><h2>{% translate 'Pages you created' %} &middot; {{ group.name }}</h2><span>{{ group.pages|length }} {% translate 'pages' %}</span></div>
+    <div class="ce-page-grid">
+      {% for item in group.pages %}
+      <div class="ce-page-card">
+        <span class="ce-page-card-icon"><i class="ph ph-file-plus"></i></span>
+        <span class="ce-page-card-body"><strong>{{ item.title }}</strong><small>/p/{{ item.slug }} &middot; {{ item.get_status_display }}</small></span>
+        <span class="ce-actions">
+          <a href="{% url 'dashboard:custom_page_edit' pk=item.pk %}" class="btn btn-sm btn-outline-secondary" title="{% translate 'Edit' %}"><i class="ph ph-pencil-simple"></i></a>
+          <a href="{% url 'dashboard:custom_page_delete' pk=item.pk %}" class="btn btn-sm btn-outline-danger" title="{% translate 'Delete' %}"><i class="ph ph-trash me-1"></i> {% translate 'Delete' %}</a>
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% empty %}
+  <section class="ce-group" id="custom-pages">
+    <div class="ce-group-head"><h2>{% translate 'Pages you created' %}</h2><span>0 {% translate 'pages' %}</span></div>
+    <div class="alert alert-info">{% translate 'Create a new page above. Pages you create can be edited or moved to the Trash here.' %}</div>
+  </section>
+  {% endfor %}
+
+  {% for group in page_groups %}
+  <section class="ce-group">
+    <div class="ce-group-head"><h2>{{ group.name }}</h2><span>{{ group.pages|length }} {% translate 'pages' %}</span></div>
+    <div class="ce-page-grid">
+      {% for item in group.pages %}
+      <a href="{% url 'dashboard:page_edit' page_key=item.key %}" class="ce-page-card">
+        <span class="ce-page-card-icon"><i class="ph ph-file-text"></i></span>
+        <span class="ce-page-card-body"><strong>{{ item.label }}</strong><small>/{{ item.key }}</small></span>
+        <span class="ce-page-card-go"><i class="ph ph-pencil-simple ms-1"></i> {% translate 'Edit' %}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

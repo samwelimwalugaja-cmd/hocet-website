@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load static i18n content_tags %}
+
+{% block title %}{{ page.title }} | HOCET — {% translate "Hananasif Orphanage Centre" %}{% endblock %}
+{% block meta_description %}{{ page.subtitle }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+<section class="relative isolate overflow-hidden bg-hocet-soft/40 py-10 sm:py-12">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-50" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <form method="get" class="rounded-[1.75rem] border border-white bg-white p-4 shadow-[0_15px_40px_rgba(5,128,199,0.08)] sm:p-5" role="search">
+            <div class="grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto] lg:items-end">
+                <div>
+                    <label for="news-search" class="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.14em] text-hocet">{% translate "Search by title" %}</label>
+                    <div class="relative">
+                        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">{% include "partials/icon.html" with name="search" icon_class="h-4 w-4" %}</span>
+                        <input id="news-search" type="search" name="q" value="{{ query }}" placeholder="{% translate 'Search news...' %}" class="block h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-ink outline-none transition-colors placeholder:text-slate-400 focus:border-hocet focus:ring-2 focus:ring-hocet/20">
+                    </div>
+                </div>
+                <div>
+                    <label for="news-period" class="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.14em] text-hocet">{% translate "Date" %}</label>
+                    <select id="news-period" name="period" class="block h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-ink outline-none transition-colors focus:border-hocet focus:ring-2 focus:ring-hocet/20">
+                        <option value="">{% translate "All time" %}</option>
+                        <option value="week" {% if period == 'week' %}selected{% endif %}>{% translate "This Week" %}</option>
+                        <option value="month" {% if period == 'month' %}selected{% endif %}>{% translate "This Month" %}</option>
+                        <option value="year" {% if period == 'year' %}selected{% endif %}>{% translate "This Year" %}</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="news-category" class="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.14em] text-hocet">{% translate "Category" %}</label>
+                    <select id="news-category" name="category" class="block h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-ink outline-none transition-colors focus:border-hocet focus:ring-2 focus:ring-hocet/20">
+                        <option value="">{% translate "All" %}</option>
+                        {% for value, label in categories %}
+                        <option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ label }}s</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit" class="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-hocet px-5 font-display text-sm font-semibold text-white shadow-md shadow-hocet/20 transition-colors hover:bg-hocet-dark lg:flex-none">
+                        {% translate "Filter" %}
+                        {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4" %}
+                    </button>
+                    {% if query or category or period %}
+                    <a href="{% url 'news:list' %}" class="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 px-4 font-display text-sm font-semibold text-ink/60 transition-colors hover:border-hocet hover:text-hocet">{% translate "Clear" %}</a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-white py-14 sm:py-16 lg:py-20">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-30 [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {% if page_obj.number > 1 %}
+        <h2 class="mb-8 font-display text-2xl font-extrabold tracking-tight text-ink">{% translate "Older Posts" %}</h2>
+        {% endif %}
+
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {% for post in posts %}
+            {% static 'img/news/sample-default.jpg' as fallback_image %}
+            <article class="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-hocet/20 hover:shadow-xl hover:shadow-hocet/10">
+                <a href="{{ post.get_absolute_url }}" class="relative block aspect-[16/10] overflow-hidden bg-hocet-soft" aria-label="{{ post.display_title }}">
+                    <img src="{{ post.image_url|default:fallback_image }}" alt="{{ post.display_title }}" width="800" height="500" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+                    <div class="absolute left-4 top-4 flex flex-wrap gap-2">
+                        {% if post.is_new %}
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white shadow-md shadow-emerald-500/25">
+                            <span class="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true"></span>
+                            {% translate "NEW" %}
+                        </span>
+                        {% endif %}
+                        {% if post.category == 'event' %}
+                        <span class="rounded-full bg-hocet px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white shadow-md shadow-hocet/20">{{ post.display_category }}</span>
+                        {% elif post.category == 'announcement' %}
+                        <span class="rounded-full bg-amber-500 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white shadow-md shadow-amber-500/20">{{ post.display_category }}</span>
+                        {% elif post.category == 'success' %}
+                        <span class="rounded-full bg-violet-500 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white shadow-md shadow-violet-500/20">{{ post.display_category }}</span>
+                        {% else %}
+                        <span class="rounded-full bg-slate-800/80 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white shadow-md">{{ post.display_category }}</span>
+                        {% endif %}
+                    </div>
+                </a>
+                <div class="flex flex-1 flex-col p-6">
+                    <p class="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
+                        {% include "partials/icon.html" with name="calendar" icon_class="h-3.5 w-3.5 text-slate-300" %}
+                        <time datetime="{{ post.publish_date|date:'Y-m-d' }}">{{ post.publish_date|date:"d M Y" }}</time>
+                    </p>
+                    <h2 class="mt-3 font-display text-lg font-bold leading-snug text-slate-900">
+                        <a href="{{ post.get_absolute_url }}" class="transition-colors hover:text-hocet">{{ post.display_title }}</a>
+                    </h2>
+                    <p class="mt-3 flex-1 text-sm leading-relaxed text-ink/65">{{ post.excerpt }}</p>
+                    {% if post.author_name %}
+                    <p class="mt-3 text-xs text-ink/45">{{ ui.news_written_by }} {{ post.author_name }}</p>
+                    {% endif %}
+                    <div class="mt-5">
+                        <a href="{{ post.get_absolute_url }}" class="group/button inline-flex h-10 items-center gap-2 rounded-full bg-hocet px-5 font-display text-xs font-bold text-white shadow-md shadow-hocet/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark hover:shadow-lg hover:shadow-hocet/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                            {{ ui.news_read_more }}
+                            {% include "partials/icon.html" with name="arrow-right" icon_class="h-3.5 w-3.5 transition-transform duration-300 group-hover/button:translate-x-0.5" %}
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% empty %}
+            <div class="col-span-full rounded-3xl border border-dashed border-hocet/20 bg-hocet-soft/40 px-6 py-16 text-center">
+                <span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-white text-hocet shadow-sm">{% include "partials/icon.html" with name="search" icon_class="h-7 w-7" %}</span>
+                <p class="mt-5 font-display text-base font-semibold text-ink">{{ ui.news_empty }}</p>
+                <p class="mt-2 text-sm text-ink/60">{% translate "Try a different search or clear the filters." %}</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% include "partials/pagination.html" %}
+    </div>
+</section>
+{% endblock %}

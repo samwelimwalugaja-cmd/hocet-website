@@ -1,0 +1,516 @@
+{% extends "base.html" %}
+{% load static i18n content_tags %}
+
+{% block title %}{{ page.title }} | HOCET — {% translate "Hananasif Orphanage Centre" %}{% endblock %}
+{% block meta_description %}{{ page.subtitle }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+{% if page.intro %}
+<section data-pb-section="intro" class="relative isolate overflow-hidden bg-white py-16 sm:py-20 lg:py-24">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-hocet-soft blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+            <div class="relative order-2 lg:order-1">
+                <div class="absolute -right-4 -top-4 h-28 w-28 rounded-3xl bg-grid" aria-hidden="true"></div>
+                <figure class="relative overflow-hidden rounded-[2rem] border border-white bg-white shadow-[0_30px_80px_rgba(5,128,199,0.15)]">
+                    <img
+                        src="{{ page.intro.image|page_image }}"
+                        alt="{{ page.intro.image_alt }}"
+                        width="1920"
+                        height="1280"
+                        loading="lazy"
+                        decoding="async"
+                        class="h-[300px] w-full object-cover sm:h-[400px] lg:h-[500px]"
+                    >
+                    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-hocet/25 via-transparent to-transparent" aria-hidden="true"></div>
+                </figure>
+                {% if page.intro.caption %}
+                <figcaption class="absolute -bottom-6 left-5 max-w-[260px] rounded-2xl border border-slate-100 bg-white p-4 shadow-xl shadow-hocet/15 sm:left-8">
+                    <span class="grid h-8 w-8 place-items-center rounded-full bg-hocet-soft text-hocet">
+                        {% include "partials/icon.html" with name="heart" icon_class="h-4 w-4" %}
+                    </span>
+                    <p class="mt-2.5 text-xs font-semibold leading-relaxed text-ink/70">{{ page.intro.caption }}</p>
+                </figcaption>
+                {% endif %}
+            </div>
+
+            <div class="order-1 lg:order-2">
+                {% if page.intro.eyebrow %}
+                <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                    <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                    {{ page.intro.eyebrow }}
+                </p>
+                {% endif %}
+                <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                    {{ page.intro.heading }}
+                </h2>
+                <div class="mt-5 space-y-4">
+                    {% for paragraph in page.intro.paragraphs %}
+                    <p class="text-pretty text-[15px] leading-relaxed text-ink/70 sm:text-base">{{ paragraph }}</p>
+                    {% endfor %}
+                </div>
+                {% if page.intro.highlights %}
+                <ul class="mt-7 grid gap-3 sm:grid-cols-2">
+                    {% for highlight in page.intro.highlights %}
+                    <li class="flex items-center gap-3 rounded-xl border border-slate-100 bg-white/80 px-3.5 py-3 text-sm font-medium text-ink/75 backdrop-blur">
+                        <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">
+                            {% include "partials/icon.html" with name="check" icon_class="h-3.5 w-3.5" %}
+                        </span>
+                        {{ highlight }}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                {% if page.intro.donate %}
+                <div class="mt-8">
+                    <a href="{% url 'core:donate' %}" class="group inline-flex h-11 items-center gap-2.5 rounded-full bg-hocet px-6 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark hover:shadow-xl hover:shadow-hocet/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                        {% include "partials/icon.html" with name="heart" icon_class="h-4 w-4" %}
+                        {{ ui.support_hocet }}
+                        {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if page.cards %}
+<section data-pb-section="cards" class="relative isolate overflow-hidden bg-hocet-soft/40 py-16 sm:py-20">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-white/70 blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            {% if page.cards.eyebrow %}
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {{ page.cards.eyebrow }}
+            </p>
+            {% endif %}
+            <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                {{ page.cards.heading }}
+            </h2>
+            {% if page.cards.lead %}
+            <p class="mt-4 text-[15px] leading-relaxed text-ink/65">{{ page.cards.lead }}</p>
+            {% endif %}
+        </div>
+
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 {% if page.cards.items|length == 2 %}lg:grid-cols-2{% elif page.cards.items|length == 3 %}lg:grid-cols-3{% else %}lg:grid-cols-4{% endif %}">
+            {% for item in page.cards.items %}
+            {% if item.url %}
+            <a href="{% url item.url %}" class="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white bg-white p-6 shadow-[0_15px_40px_rgba(5,128,199,0.06)] transition-all duration-300 hover:-translate-y-1.5 hover:border-hocet/20 hover:shadow-[0_25px_60px_rgba(5,128,199,0.14)] focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+            {% else %}
+            <article class="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white bg-white p-6 shadow-[0_15px_40px_rgba(5,128,199,0.06)] transition-all duration-300 hover:-translate-y-1.5 hover:border-hocet/20 hover:shadow-[0_25px_60px_rgba(5,128,199,0.14)]">
+            {% endif %}
+                {% if item.image %}
+                <img src="{{ item.image|page_image }}" alt="{{ item.image_alt|default:item.title }}" class="h-12 w-12 rounded-2xl object-cover" loading="lazy">
+                {% else %}
+                <span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet-soft text-hocet transition-colors duration-300 group-hover:bg-hocet group-hover:text-white">
+                    {% include "partials/icon.html" with name=item.icon icon_class="h-6 w-6" %}
+                </span>
+                {% endif %}
+                <h3 class="mt-5 font-display text-lg font-bold text-ink">{{ item.title }}</h3>
+                <p class="mt-3 flex-1 text-sm leading-relaxed text-ink/65">{{ item.body }}</p>
+                {% if item.url %}
+                <span class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-hocet">
+                    {{ ui.read_more }}
+                    {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+                </span>
+                {% endif %}
+            {% if item.url %}
+            </a>
+            {% else %}
+            </article>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if page.timeline %}
+<section data-pb-section="timeline" class="relative overflow-hidden bg-white py-16 sm:py-20">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            {% if page.timeline.eyebrow %}
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {{ page.timeline.eyebrow }}
+            </p>
+            {% endif %}
+            <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                {{ page.timeline.heading }}
+            </h2>
+            {% if page.timeline.donate %}
+            <a href="{% url 'core:donate' %}" class="mt-5 inline-flex h-10 items-center gap-2 rounded-full border-2 border-hocet/20 px-5 font-display text-xs font-bold text-hocet transition-colors hover:border-hocet hover:bg-hocet hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">
+                {% include "partials/icon.html" with name="heart" icon_class="h-3.5 w-3.5" %}
+                {{ ui.support_hocet }}
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="relative mt-10">
+            <div class="absolute bottom-0 left-[7.5rem] top-0 hidden w-px bg-hocet/20 sm:block" aria-hidden="true"></div>
+            <ol class="space-y-6 sm:space-y-8">
+                {% for item in page.timeline.items %}
+                <li class="relative grid gap-3 sm:grid-cols-[7rem_1fr] sm:gap-10">
+                    <div class="flex items-start sm:justify-end sm:pt-4">
+                        <span class="inline-flex items-center rounded-full border border-hocet/15 bg-hocet-soft px-3.5 py-1.5 font-display text-sm font-bold tabular-nums text-hocet">{{ item.year }}</span>
+                    </div>
+                    <div class="relative rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-shadow duration-300 hover:shadow-lg hover:shadow-hocet/10 sm:ml-6 sm:p-6">
+                        <span class="absolute -left-[2.35rem] top-7 hidden h-3 w-3 rounded-full bg-hocet ring-4 ring-white sm:block" aria-hidden="true"></span>
+                        <h3 class="font-display text-base font-bold text-ink sm:text-lg">{{ item.title }}</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-ink/65">{{ item.body }}</p>
+                    </div>
+                </li>
+                {% endfor %}
+            </ol>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if page.features %}
+<section data-pb-section="features" class="relative isolate overflow-hidden bg-hocet-soft/40 py-16 sm:py-20">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+            {% if page.features.eyebrow %}
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {{ page.features.eyebrow }}
+            </p>
+            {% endif %}
+            <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ page.features.heading }}</h2>
+            {% if page.features.lead %}
+            <p class="mt-4 text-[15px] leading-relaxed text-ink/65">{{ page.features.lead }}</p>
+            {% endif %}
+            {% if page.features.donate %}
+            <a href="{% url 'core:donate' %}" class="group mt-6 inline-flex h-11 items-center gap-2.5 rounded-full bg-hocet px-6 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark hover:shadow-xl hover:shadow-hocet/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                {% include "partials/icon.html" with name="heart" icon_class="h-4 w-4" %}
+                {{ ui.support_hocet }}
+                {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="mt-12 space-y-10">
+            {% for feature in page.features.items %}
+            <article class="grid items-center gap-8 overflow-hidden rounded-[2rem] border border-white bg-white p-5 shadow-[0_20px_60px_rgba(5,128,199,0.08)] sm:p-7 lg:grid-cols-2 lg:gap-12">
+                <figure class="relative order-1 overflow-hidden rounded-[1.5rem] bg-hocet-soft">
+                    <img src="{{ feature.image|page_image }}" alt="{{ feature.image_alt|default:feature.title }}" width="1200" height="800" loading="lazy" decoding="async" class="h-[260px] w-full object-cover transition-transform duration-700 hover:scale-105 sm:h-[340px]">
+                </figure>
+                <div class="order-2">
+                    <span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet-soft text-hocet">
+                        {% include "partials/icon.html" with name=feature.icon icon_class="h-6 w-6" %}
+                    </span>
+                    {% if feature.eyebrow %}
+                    <p class="mt-4 text-[11px] font-bold uppercase tracking-[0.18em] text-hocet">{{ feature.eyebrow }}</p>
+                    {% endif %}
+                    <h3 class="mt-1 font-display text-2xl font-extrabold tracking-tight text-ink">{{ feature.title }}</h3>
+                    <div class="mt-4 space-y-3">
+                        {% for paragraph in feature.paragraphs %}
+                        <p class="text-sm leading-relaxed text-ink/70">{{ paragraph }}</p>
+                        {% endfor %}
+                    </div>
+                    {% if feature.highlights %}
+                    <ul class="mt-5 space-y-2">
+                        {% for highlight in feature.highlights %}
+                        <li class="flex items-center gap-2.5 text-sm font-medium text-ink/75">
+                            <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">
+                                {% include "partials/icon.html" with name="check" icon_class="h-3 w-3" %}
+                            </span>
+                            {{ highlight }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                    {% if page.features.donate %}
+                    <a href="{% url 'core:donate' %}" class="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-hocet px-5 font-display text-xs font-bold text-white shadow-md shadow-hocet/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                        {{ ui.support_hocet }}
+                        {% include "partials/icon.html" with name="arrow-right" icon_class="h-3.5 w-3.5" %}
+                    </a>
+                    {% endif %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if page.values %}
+<section data-pb-section="values" class="relative overflow-hidden bg-white py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            {% if page.values.eyebrow %}
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {{ page.values.eyebrow }}
+            </p>
+            {% endif %}
+            <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                {{ page.values.heading }}
+            </h2>
+        </div>
+        <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {% for value in page.values.items %}
+            <article class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-hocet/20 hover:shadow-lg hover:shadow-hocet/10">
+                {% if value.image %}
+                <img src="{{ value.image|page_image }}" alt="{{ value.image_alt|default:value.title }}" class="h-10 w-10 rounded-xl object-cover" loading="lazy">
+                {% else %}
+                <span class="grid h-10 w-10 place-items-center rounded-xl bg-hocet-soft text-hocet">
+                    {% include "partials/icon.html" with name=value.icon icon_class="h-5 w-5" %}
+                </span>
+                {% endif %}
+                <h3 class="mt-4 font-display text-base font-bold text-ink">{{ value.title }}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-ink/65">{{ value.body }}</p>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if page.stats %}
+<section data-pb-section="stats" class="relative isolate overflow-hidden bg-hocet py-16 sm:py-20">
+    <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-60" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-20 top-0 h-72 w-72 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -bottom-24 left-0 h-72 w-72 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-end lg:justify-between">
+            <div>
+                {% if page.stats.eyebrow %}
+                <p class="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/70">
+                    <span class="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true"></span>
+                    {{ page.stats.eyebrow }}
+                </p>
+                {% endif %}
+                <h2 class="mt-3 max-w-2xl font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">
+                    {{ page.stats.heading }}
+                </h2>
+                {% if page.stats.donate %}
+                <a href="{% url 'core:donate' %}" class="group mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 font-display text-xs font-bold text-hocet shadow-lg shadow-hocet-dark/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                    {% include "partials/icon.html" with name="heart" icon_class="h-3.5 w-3.5" %}
+                    {{ ui.support_hocet }}
+                </a>
+                {% endif %}
+            </div>
+            {% if page.stats.lead %}
+            <p class="max-w-md text-sm leading-relaxed text-white/70 lg:justify-self-end">{{ page.stats.lead }}</p>
+            {% endif %}
+        </div>
+
+        <dl class="mt-10 grid gap-px overflow-hidden rounded-3xl border border-white/15 bg-white/15 {% if page.stats.items|length == 3 %}sm:grid-cols-3{% else %}grid-cols-2 lg:grid-cols-4{% endif %}">
+            {% for stat in page.stats.items %}
+            <div class="bg-hocet/75 px-5 py-7 backdrop-blur-sm sm:px-7 sm:py-8">
+                <dd class="flex items-baseline font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+                    <span class="tabular-nums">{{ stat.value }}</span><span class="text-white/70">{{ stat.suffix }}</span>
+                </dd>
+                <dt class="mt-2 font-display text-sm font-semibold text-white">{{ stat.label }}</dt>
+                {% if stat.note %}<p class="mt-1 text-xs text-white/60">{{ stat.note }}</p>{% endif %}
+            </div>
+            {% endfor %}
+        </dl>
+    </div>
+</section>
+{% endif %}
+
+{% if page.steps %}
+<section data-pb-section="steps" class="relative overflow-hidden bg-hocet-soft/40 py-16 sm:py-20">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-50" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div class="max-w-2xl">
+                {% if page.steps.eyebrow %}
+                <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                    <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                    {{ page.steps.eyebrow }}
+                </p>
+                {% endif %}
+                <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                    {{ page.steps.heading }}
+                </h2>
+            </div>
+            <a href="{% url 'team:teachers' %}" class="group inline-flex h-11 shrink-0 items-center gap-2 rounded-full border-2 border-hocet/20 bg-white px-5 font-display text-xs font-bold text-hocet transition-colors hover:border-hocet hover:bg-hocet hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">
+                {% include "partials/icon.html" with name="book" icon_class="h-3.5 w-3.5" %}
+                {{ ui.our_teachers }}
+                {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+            </a>
+        </div>
+        {% if school_leaders or school_teachers %}
+        {% if page.steps.lead %}<p class="mt-4 max-w-2xl text-sm leading-relaxed text-ink/65">{{ page.steps.lead }}</p>{% endif %}
+        {% if school_leaders %}
+        <h3 class="mt-8 font-display text-lg font-bold text-ink">{{ home_text.school_leadership_heading|default:'School Leadership' }}</h3>
+        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {% for leader in school_leaders %}
+            {% include "partials/team_card.html" with member=leader %}
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% if school_teachers %}
+        <div class="mt-10 border-t border-slate-100 pt-8">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h3 class="font-display text-lg font-bold text-ink">{{ ui.our_teachers }}</h3>
+                <a href="{% url 'team:teachers' %}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-hocet transition-colors hover:text-hocet-dark">
+                    {% st "content.view_all" "View all" %}
+                    {% include "partials/icon.html" with name="arrow-right" icon_class="h-3.5 w-3.5" %}
+                </a>
+            </div>
+            <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {% for teacher in school_teachers %}
+                {% include "partials/team_card.html" with member=teacher %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 {% if page.steps.items|length == 4 %}lg:grid-cols-4{% else %}lg:grid-cols-3{% endif %}">
+            {% for step in page.steps.items %}
+            <article class="relative overflow-hidden rounded-3xl border border-white bg-white p-6 shadow-[0_15px_40px_rgba(5,128,199,0.06)]">
+                <span class="font-display text-4xl font-extrabold tracking-tight text-hocet/15" aria-hidden="true">{{ step.number }}</span>
+                <h3 class="mt-3 font-display text-lg font-bold text-ink">{{ step.title }}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-ink/65">{{ step.body }}</p>
+            </article>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+{% if page.accordion %}
+<section data-pb-section="accordion" class="relative overflow-hidden bg-white py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            {% if page.accordion.eyebrow %}
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {{ page.accordion.eyebrow }}
+            </p>
+            {% endif %}
+            <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ page.accordion.heading }}</h2>
+            {% if page.accordion.lead %}
+            <p class="mt-4 text-[15px] leading-relaxed text-ink/65">{{ page.accordion.lead }}</p>
+            {% endif %}
+        </div>
+        <div class="mt-9 space-y-3">
+            {% for item in page.accordion.items %}
+            <details class="faq-item group rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-shadow duration-300 hover:shadow-md sm:p-6">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-sm font-bold text-ink [&::-webkit-details-marker]:hidden sm:text-base">
+                    {{ item.title }}
+                    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet transition-colors duration-300 group-hover:bg-hocet group-hover:text-white">
+                        <svg class="faq-icon h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" d="M12 5v14M5 12h14"/>
+                        </svg>
+                    </span>
+                </summary>
+                {% for paragraph in item.paragraphs %}
+                <p class="mt-3 text-sm leading-relaxed text-ink/70">{{ paragraph }}</p>
+                {% endfor %}
+                {% if item.list %}
+                <ul class="mt-4 space-y-2.5">
+                    {% for entry in item.list %}
+                    <li class="flex items-start gap-3 text-sm leading-relaxed text-ink/70">
+                        <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">
+                            {% include "partials/icon.html" with name="check" icon_class="h-3 w-3" %}
+                        </span>
+                        {{ entry }}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </details>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if page.gallery %}
+<section data-pb-section="gallery" class="relative overflow-hidden bg-white py-16 sm:py-20">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            {% if page.gallery.eyebrow %}
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {{ page.gallery.eyebrow }}
+            </p>
+            {% endif %}
+            <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                {{ page.gallery.heading }}
+            </h2>
+        </div>
+        <div class="mt-10 grid gap-4 {% if page.gallery.items|length == 3 %}sm:grid-cols-3{% else %}sm:grid-cols-2{% endif %}">
+            {% for item in page.gallery.items %}
+            <figure class="group relative overflow-hidden rounded-3xl bg-hocet-soft">
+                <img
+                    src="{{ item.image|page_image }}"
+                    alt="{{ item.image_alt|default:item.title }}"
+                    width="1920"
+                    height="1280"
+                    loading="lazy"
+                    decoding="async"
+                    class="aspect-[4/3] h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                >
+                <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-hocet/95 via-hocet/45 to-transparent p-5 text-white sm:p-6">
+                    <p class="font-display text-base font-bold sm:text-lg">{{ item.title }}</p>
+                    <p class="mt-1 text-xs leading-relaxed text-white/75">{{ item.caption }}</p>
+                </figcaption>
+            </figure>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if page.cta %}
+<section data-pb-section="cta" class="relative isolate overflow-hidden bg-white pb-20 pt-4 sm:pb-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="relative isolate overflow-hidden rounded-[2.5rem] bg-hocet px-6 py-12 shadow-[0_30px_80px_rgba(5,128,199,0.25)] sm:px-10 sm:py-14 lg:px-16 lg:py-16">
+            <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-50" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -bottom-28 -left-16 h-80 w-80 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+
+            <div class="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+                <div class="max-w-2xl">
+                    <h2 class="text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">{{ page.cta.title }}</h2>
+                    <p class="mt-4 max-w-xl text-[15px] leading-relaxed text-white/75">{{ page.cta.body }}</p>
+                </div>
+                <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
+                    <a href="{% url page.cta.primary_url %}" class="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-white px-7 font-display text-sm font-semibold text-hocet shadow-xl shadow-hocet-dark/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-hocet">
+                        {{ page.cta.primary_label }}
+                        {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+                    </a>
+                    {% if page.cta.secondary_url %}
+                    <a href="{% url page.cta.secondary_url %}" class="inline-flex h-12 items-center justify-center rounded-full border-2 border-white/50 px-7 font-display text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-hocet">
+                        {{ page.cta.secondary_label }}
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% for extra in page.sections %}
+<section data-pb-section="extra-{{ forloop.counter }}" class="relative isolate overflow-hidden {% if forloop.counter|divisibleby:2 %}bg-hocet-soft/40{% else %}bg-white{% endif %} py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {% if extra.heading %}<h2 class="mb-6 font-display text-2xl font-extrabold text-ink sm:text-3xl">{{ extra.heading }}</h2>{% endif %}
+        <ul class="list-disc space-y-2 pl-6 text-[15px] leading-relaxed text-ink/70">
+            {% for paragraph in extra.paragraphs %}<li>{{ paragraph }}</li>{% endfor %}
+        </ul>
+    </div>
+</section>
+{% endfor %}
+{% endblock %}

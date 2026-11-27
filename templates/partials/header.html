@@ -1,0 +1,209 @@
+{% load static i18n content_tags %}
+<div class="site-header relative z-[60] bg-hocet text-white">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 text-[11px] sm:px-6 lg:px-8">
+        <div class="flex items-center gap-4">
+            <a href="{% if site_settings.phone %}tel:{{ site_settings.phone|cut:' '|cut:'-' }}{% else %}{{ home_text.contact_phone_href|default:'tel:+255784396560' }}{% endif %}" class="inline-flex items-center gap-1.5 transition-opacity hover:opacity-80">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.5 5.5A2.5 2.5 0 0 1 5 3h1.4c.6 0 1.1.4 1.2 1l.8 3a1.3 1.3 0 0 1-.4 1.3L6.7 9.6a14.5 14.5 0 0 0 7.7 7.7l1.3-1.3a1.3 1.3 0 0 1 1.3-.4l3 .8c.6.1 1 .6 1 1.2V19a2.5 2.5 0 0 1-2.5 2.5C10.1 21.5 2.5 13.9 2.5 5.5Z"/></svg>
+                <span>{{ site_settings.phone|default:home_text.contact_phone|default:'+255 784 396 560' }}</span>
+            </a>
+            <span class="hidden h-3 w-px bg-white/25 sm:block" aria-hidden="true"></span>
+            <a href="mailto:{{ site_settings.email|default:home_text.contact_email|default:'info@hocet.or.tz' }}" class="hidden items-center gap-1.5 transition-opacity hover:opacity-80 sm:inline-flex">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="m4 7 8 6 8-6"/></svg>
+                {{ site_settings.email|default:home_text.contact_email|default:'info@hocet.or.tz' }}
+            </a>
+        </div>
+        <div class="flex items-center gap-4">
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-2.5 py-0.5 font-semibold">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9S14.5 18.5 12 21c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3Z"/></svg>
+                {{ home_text.nav_language|default:'English' }}
+            </span>
+            <span class="hidden font-semibold uppercase tracking-wider text-white/70 lg:inline">{{ home_text.nav_follow|default:'Follow Us' }}</span>
+            <div class="flex items-center gap-3">
+                <a href="{{ site_settings.facebook_url|default:home_text.social_facebook_url|default:'#' }}" aria-label="Facebook" class="transition-opacity hover:opacity-70"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.3-1.5 1.6-1.5H17V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.6V13h2.7v8h3.2Z"/></svg></a>
+                <a href="{{ site_settings.instagram_url|default:home_text.social_instagram_url|default:'#' }}" aria-label="Instagram" class="transition-opacity hover:opacity-70"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="3.5"/><circle cx="17.3" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></a>
+                <a href="{{ site_settings.youtube_url|default:home_text.social_youtube_url|default:'#' }}" aria-label="YouTube" class="transition-opacity hover:opacity-70"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8ZM10 15V9l5.2 3-5.2 3Z"/></svg></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<header
+    x-data="siteHeader"
+    x-on:scroll.window.passive="onScroll"
+    x-on:resize.window="handleResize"
+    x-on:keydown.escape.window="closeAll"
+    class="sticky top-0 z-50 border-b border-slate-100 bg-white/95 backdrop-blur-md transition-shadow duration-300"
+    x-bind:class="scrolled ? 'shadow-[0_10px_35px_rgba(5,128,199,0.10)]' : 'shadow-none'"
+>
+    <div class="mx-auto flex h-[4.25rem] max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+        <a href="{% url 'core:home' %}" class="flex shrink-0 items-center gap-2.5" aria-label="HOCET — Home">
+            <img src="{{ home_image.logo_blue|default:'' }}" alt="HOCET" class="h-9 w-9 object-contain" width="36" height="36">
+            <span class="flex flex-col leading-none">
+                <span class="font-display text-lg font-extrabold tracking-tight text-ink">HOCET<span class="text-hocet">.</span></span>
+                <span class="mt-1 hidden text-[9px] font-semibold uppercase tracking-widest text-ink/50 sm:block">{{ home_text.nav_tagline|default:'Hananasif Orphanage Centre' }}</span>
+            </span>
+        </a>
+
+        <nav class="hidden flex-1 items-center justify-center lg:flex" aria-label="{% translate 'Main navigation' %}">
+            <ul class="flex items-center gap-1">
+                <li>
+                    <a href="{% url 'core:home' %}" class="rounded-full px-3 py-2 text-[13px] font-semibold transition-colors hover:bg-hocet-soft hover:text-hocet {% if is_home %}text-hocet{% else %}text-ink/75{% endif %}">{{ home_text.nav_home|default:'Home' }}</a>
+                </li>
+
+                <li class="relative" x-data="navDropdown" x-on:click.outside="close" x-on:keydown.escape.window="close">
+                    <button type="button" x-on:click="toggle" x-bind:aria-expanded="open" aria-haspopup="true" class="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-semibold text-ink/75 transition-colors hover:bg-hocet-soft hover:text-hocet" x-bind:class="open ? 'bg-hocet-soft text-hocet' : ''">
+                        {{ home_text.nav_about|default:'About Us' }}
+                        <svg class="h-3.5 w-3.5 shrink-0 transition-transform duration-200" x-bind:class="open ? 'rotate-180 text-hocet' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div x-show="open" x-cloak x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-1" class="absolute left-0 top-full z-50 mt-2 w-[38rem] max-w-[85vw] rounded-2xl border border-slate-100 bg-white p-4 shadow-xl shadow-hocet/10 ring-1 ring-black/5">
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <p class="px-3 pb-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-hocet">{{ home_text.nav_group_about|default:'About HOCET' }}</p>
+                                <a href="{% url 'core:about_history' %}" x-on:click="close" class="block rounded-xl px-3 py-2 text-sm font-medium text-ink/75 hover:bg-hocet-soft hover:text-hocet">{{ home_text.nav_our_history|default:'Our History' }}</a>
+                                <a href="{% url 'core:about_who' %}" x-on:click="close" class="block rounded-xl px-3 py-2 text-sm font-medium text-ink/75 hover:bg-hocet-soft hover:text-hocet">{{ home_text.nav_who_we_are|default:'Who We Are' }}</a>
+                                <a href="{% url 'core:about_mission' %}" x-on:click="close" class="block rounded-xl px-3 py-2 text-sm font-medium text-ink/75 hover:bg-hocet-soft hover:text-hocet">{{ home_text.nav_mission_vision|default:'Mission & Vision' }}</a>
+                                <a href="{% url 'core:about_leadership' %}" x-on:click="close" class="block rounded-xl px-3 py-2 text-sm font-medium text-ink/75 hover:bg-hocet-soft hover:text-hocet">{{ home_text.nav_leadership|default:'Our Leadership' }}</a>
+                                {% for item in dynamic_nav.about %}<a href="{{ item.link }}" x-on:click="close" class="block rounded-xl px-3 py-2 text-sm font-medium text-ink/75 hover:bg-hocet-soft hover:text-hocet">{{ item.label }}</a>{% endfor %}
+                            </div>
+                            <div>
+                                <p class="px-3 pb-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-hocet">{{ home_text.nav_group_governance|default:'Governance & Impact' }}</p>
+                                <a href="{% url 'core:about_board' %}" x-on:click="close" class="block rounded-xl px-3 py-2 text-sm font-medium text-ink/75 hover:bg-hocet-soft hover:text-hocet">{{ home_text.nav_board|default:'Board of Trustees' }}</a>
+                                <a href="{% url 'core:about_legal' %}" x-on:click="close" class="block rounded-xl px-3 py-2 text-sm font-medium text-ink/75 hover:bg-hocet-soft hover:text-hocet">{{ home_text.nav_legal|default:'Legal & Registration' }}</a>
+                                <a href="{% url 'core:transparency' %}" x-on:click="close" class="block rounded-xl px-3 py-2 text-sm font-medium text-ink/75 hover:bg-hocet-soft hover:text-hocet">{{ home_text.nav_transparency|default:'Transparency' }}</a>
+                                <a href="{% url 'core:safeguarding' %}" x-on:click="close" class="block rounded-xl px-3 py-2 text-sm font-medium text-ink/75 hover:bg-hocet-soft hover:text-hocet">{{ home_text.nav_child_protection|default:'Child Protection' }}</a>
+                                <a href="{% url 'core:impact' %}" x-on:click="close" class="block rounded-xl px-3 py-2 text-sm font-medium text-ink/75 hover:bg-hocet-soft hover:text-hocet">{{ home_text.nav_impact|default:'Our Impact' }}</a>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="relative" x-data="navDropdown" x-on:click.outside="close" x-on:keydown.escape.window="close">
+                    <button type="button" x-on:click="toggle" x-bind:aria-expanded="open" aria-haspopup="true" class="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-semibold text-ink/75 transition-colors hover:bg-hocet-soft hover:text-hocet" x-bind:class="open ? 'bg-hocet-soft text-hocet' : ''">
+                        {{ home_text.nav_programs|default:'Programs & Projects' }}
+                        <svg class="h-3.5 w-3.5 shrink-0 transition-transform duration-200" x-bind:class="open ? 'rotate-180 text-hocet' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div x-show="open" x-cloak x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-1" class="absolute left-0 top-full z-50 mt-2 w-64 rounded-2xl border border-slate-100 bg-white p-2 shadow-xl shadow-hocet/10 ring-1 ring-black/5">
+                        <a href="{% url 'core:program_child_welfare' %}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="heart" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ home_text.nav_program_child_welfare|default:'Child Welfare & Care' }}</a>
+                        <a href="{% url 'core:program_education_support' %}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="graduation" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ home_text.nav_program_education|default:'Education Support' }}</a>
+                        <a href="{% url 'core:program_health_nutrition' %}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="health" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ home_text.nav_program_health|default:'Health & Nutrition' }}</a>
+                        <a href="{% url 'core:program_community' %}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="users" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ home_text.nav_program_outreach|default:'Community Outreach' }}</a>
+                        <a href="{% url 'core:program_detail' slug='development-projects' %}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="chart" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ home_text.nav_program_development|default:'Development Projects' }}</a>
+                        {% for item in dynamic_nav.programs %}<a href="{{ item.link }}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ item.label }}</a>{% endfor %}
+                        {% for item in dynamic_nav.projects %}<a href="{{ item.link }}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ item.label }}</a>{% endfor %}
+                    </div>
+                </li>
+
+                <li class="relative" x-data="navDropdown" x-on:click.outside="close" x-on:keydown.escape.window="close">
+                    <button type="button" x-on:click="toggle" x-bind:aria-expanded="open" aria-haspopup="true" class="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-semibold text-ink/75 transition-colors hover:bg-hocet-soft hover:text-hocet" x-bind:class="open ? 'bg-hocet-soft text-hocet' : ''">
+                        {{ home_text.nav_news|default:'News & Events' }}
+                        <svg class="h-3.5 w-3.5 shrink-0 transition-transform duration-200" x-bind:class="open ? 'rotate-180 text-hocet' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div x-show="open" x-cloak x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-1" class="absolute left-0 top-full z-50 mt-2 w-60 rounded-2xl border border-slate-100 bg-white p-2 shadow-xl shadow-hocet/10 ring-1 ring-black/5">
+                        <a href="{% url 'news:list' %}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="edit" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ home_text.nav_latest_news|default:'Latest News' }}</a>
+                        <a href="{% url 'core:announcements' %}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="mail" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ home_text.nav_announcements|default:'Announcements' }}</a>
+                        <a href="{% url 'core:success_stories' %}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="trophy" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ home_text.nav_success_stories|default:'Success Stories' }}</a>
+                        <a href="{% url 'core:gallery_events' %}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="calendar" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ home_text.nav_events|default:'Events' }}</a>
+                        <a href="{% url 'core:video_gallery' %}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="image" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ home_text.nav_video_gallery|default:'Video Gallery' }}</a>
+                        {% for item in dynamic_nav.news %}<a href="{{ item.link }}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ item.label }}</a>{% endfor %}
+                        {% for item in dynamic_nav.gallery %}<a href="{{ item.link }}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ item.label }}</a>{% endfor %}
+                    </div>
+                </li>
+
+                <li class="relative" x-data="navDropdown" x-on:click.outside="close" x-on:keydown.escape.window="close">
+                    <button type="button" x-on:click="toggle" x-bind:aria-expanded="open" aria-haspopup="true" class="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-semibold text-ink/75 transition-colors hover:bg-hocet-soft hover:text-hocet" x-bind:class="open ? 'bg-hocet-soft text-hocet' : ''">
+                        {{ home_text.nav_involved|default:'Get Involved' }}
+                        <svg class="h-3.5 w-3.5 shrink-0 transition-transform duration-200" x-bind:class="open ? 'rotate-180 text-hocet' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div x-show="open" x-cloak x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-1" class="absolute left-1/2 top-full z-50 mt-2 w-[34rem] max-w-[90vw] transform -translate-x-1/2 rounded-2xl border border-slate-100 bg-white p-2 shadow-xl shadow-hocet/10 ring-1 ring-black/5">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <p class="px-3 pb-1.5 pt-1 text-[10px] font-extrabold uppercase tracking-[0.18em] text-gray-400">{{ home_text.nav_group_school|default:'HOCET SECONDARY' }}</p>
+                                <a href="{% url 'core:involved' %}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="home" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ home_text.nav_school_overview|default:'School Overview' }}</a>
+                                <a href="{% url 'core:school_academics' %}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="book" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ home_text.nav_academic_programs|default:'Academic Programs' }}</a>
+                                <a href="{% url 'core:school_teaching' %}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="graduation" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ home_text.nav_teaching_learning|default:'Teaching & Learning' }}</a>
+                                <a href="{% url 'school:projects' %}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="briefcase" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ home_text.nav_school_projects|default:'School Projects' }}</a>
+                            </div>
+                            <div>
+                                <p class="px-3 pb-1.5 pt-1 text-[10px] font-extrabold uppercase tracking-[0.18em] text-gray-400">{{ home_text.nav_group_involved|default:'Support Us' }}</p>
+                                <a href="{% url 'core:volunteer' %}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="hands" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ home_text.nav_volunteer|default:'Volunteer' }}</a>
+                                <a href="{% url 'core:partner' %}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="heart" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ home_text.nav_partner|default:'Become a Partner' }}</a>
+                                <a href="{% url 'core:fundraising' %}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="chart" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ home_text.nav_fundraising|default:'Fundraising' }}</a>
+                                {% for item in dynamic_nav.involved %}<a href="{{ item.link }}" x-on:click="close" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">{% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 shrink-0 text-hocet" %}{{ item.label }}</a>{% endfor %}
+                                <a href="{% url 'dashboard:login' %}" x-on:click="close" class="mt-2 flex items-center gap-2 rounded-lg border border-hocet/20 bg-hocet-soft/60 px-3 py-2 text-sm font-semibold text-hocet transition-colors duration-200 hover:bg-hocet hover:text-white">{% include "partials/icon.html" with name="lock" icon_class="h-4 w-4 shrink-0" %}{{ home_text.nav_staff_login|default:'Staff Login' }} <span aria-hidden="true">→</span></a>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li>
+                    <a href="{% url 'core:contact' %}" class="rounded-full px-3 py-2 text-[13px] font-semibold text-ink/75 transition-colors hover:bg-hocet-soft hover:text-hocet">{{ home_text.nav_contact|default:'Contact' }}</a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="ml-auto flex items-center gap-2 lg:ml-0">
+            <a href="{% url 'core:donate' %}" class="hidden h-10 items-center rounded-full bg-hocet px-5 font-display text-[13px] font-semibold text-white shadow-md shadow-hocet/20 transition-all hover:-translate-y-0.5 hover:bg-hocet-dark md:inline-flex">{{ home_text.nav_donate|default:'Donate Now' }}</a>
+            <button type="button" x-on:click="toggleMobile" x-bind:aria-expanded="mobileOpen" aria-controls="mobile-menu" class="grid h-10 w-10 place-items-center rounded-full border border-slate-200 text-ink transition-colors hover:border-hocet hover:text-hocet lg:hidden" aria-label="Open menu">
+                <svg x-show="!mobileOpen" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <svg x-show="mobileOpen" x-cloak class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <div id="mobile-menu" x-show="mobileOpen" x-cloak class="absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-4.25rem)] overflow-y-auto border-b border-slate-100 bg-white px-4 pb-8 pt-2 shadow-xl sm:px-6 lg:hidden">
+        <div class="space-y-1">
+            <a href="{% url 'core:home' %}" x-on:click="closeAll" class="block rounded-xl px-3 py-2.5 text-sm font-semibold text-ink hover:bg-hocet-soft hover:text-hocet">{% st "nav.home" "Home" %}</a>
+
+            <button type="button" x-on:click="toggleSection('about')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink hover:bg-hocet-soft">{{ home_text.nav_about|default:'About Us' }} <span x-bind:class="section === 'about' ? 'rotate-180' : ''" class="transition-transform">▾</span></button>
+            <div x-show="section === 'about'" x-cloak class="space-y-0.5 pb-2 pl-4">
+                <a href="{% url 'core:about_history' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70">{{ home_text.nav_our_history|default:'Our History' }}</a>
+                <a href="{% url 'core:about_who' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70">{{ home_text.nav_who_we_are|default:'Who We Are' }}</a>
+                <a href="{% url 'core:about_mission' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70">{{ home_text.nav_mission_vision|default:'Mission & Vision' }}</a>
+                <a href="{% url 'core:about_leadership' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70">{{ home_text.nav_leadership|default:'Our Leadership' }}</a>
+                <a href="{% url 'core:about_board' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70">{{ home_text.nav_board|default:'Board of Trustees' }}</a>
+                <a href="{% url 'core:about_legal' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70">{{ home_text.nav_legal|default:'Legal & Registration' }}</a>
+                {% for item in dynamic_nav.about %}<a href="{{ item.link }}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70">{{ item.label }}</a>{% endfor %}
+            </div>
+
+            <button type="button" x-on:click="toggleSection('programs')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink hover:bg-hocet-soft">{{ home_text.nav_programs|default:'Programs & Projects' }} <span x-bind:class="section === 'programs' ? 'rotate-180' : ''" class="transition-transform">▾</span></button>
+            <div x-show="section === 'programs'" x-cloak class="space-y-0.5 pb-2 pl-4">
+                <a href="{% url 'core:program_child_welfare' %}" x-on:click="closeAll" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink/70 transition-colors hover:bg-gray-50 hover:text-[#0580c7]">{{ home_text.nav_program_child_welfare|default:'Child Welfare & Care' }}</a>
+                <a href="{% url 'core:program_education_support' %}" x-on:click="closeAll" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink/70 transition-colors hover:bg-gray-50 hover:text-[#0580c7]">{{ home_text.nav_program_education|default:'Education Support' }}</a>
+                <a href="{% url 'core:program_health_nutrition' %}" x-on:click="closeAll" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink/70 transition-colors hover:bg-gray-50 hover:text-[#0580c7]">{{ home_text.nav_program_health|default:'Health & Nutrition' }}</a>
+                <a href="{% url 'core:program_community' %}" x-on:click="closeAll" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink/70 transition-colors hover:bg-gray-50 hover:text-[#0580c7]">{{ home_text.nav_program_outreach|default:'Community Outreach' }}</a>
+                <a href="{% url 'core:program_detail' slug='development-projects' %}" x-on:click="closeAll" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink/70 transition-colors hover:bg-gray-50 hover:text-[#0580c7]">{{ home_text.nav_program_development|default:'Development Projects' }}</a>
+                {% for item in dynamic_nav.programs %}<a href="{{ item.link }}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70">{{ item.label }}</a>{% endfor %}
+                {% for item in dynamic_nav.projects %}<a href="{{ item.link }}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70">{{ item.label }}</a>{% endfor %}
+            </div>
+
+            <button type="button" x-on:click="toggleSection('news')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink hover:bg-hocet-soft">{{ home_text.nav_news|default:'News & Events' }} <span x-bind:class="section === 'news' ? 'rotate-180' : ''" class="transition-transform">▾</span></button>
+            <div x-show="section === 'news'" x-cloak class="space-y-0.5 pb-2 pl-4">
+                <a href="{% url 'news:list' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70 transition-colors hover:bg-gray-50 hover:text-[#0580c7]">{{ home_text.nav_latest_news|default:'Latest News' }}</a>
+                <a href="{% url 'core:announcements' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70 transition-colors hover:bg-gray-50 hover:text-[#0580c7]">{{ home_text.nav_announcements|default:'Announcements' }}</a>
+                <a href="{% url 'core:success_stories' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70 transition-colors hover:bg-gray-50 hover:text-[#0580c7]">{{ home_text.nav_success_stories|default:'Success Stories' }}</a>
+                <a href="{% url 'core:gallery_events' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70 transition-colors hover:bg-gray-50 hover:text-[#0580c7]">{{ home_text.nav_events|default:'Events' }}</a>
+                <a href="{% url 'core:video_gallery' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70 transition-colors hover:bg-gray-50 hover:text-[#0580c7]">{{ home_text.nav_video_gallery|default:'Video Gallery' }}</a>
+                {% for item in dynamic_nav.news %}<a href="{{ item.link }}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70">{{ item.label }}</a>{% endfor %}
+                {% for item in dynamic_nav.gallery %}<a href="{{ item.link }}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70">{{ item.label }}</a>{% endfor %}
+            </div>
+
+            <button type="button" x-on:click="toggleSection('involved')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink hover:bg-hocet-soft">{{ home_text.nav_involved|default:'Get Involved' }} <span x-bind:class="section === 'involved' ? 'rotate-180' : ''" class="transition-transform">▾</span></button>
+            <div x-show="section === 'involved'" x-cloak class="space-y-0.5 pb-2 pl-4">
+                <p class="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-widest text-gray-400">{{ home_text.nav_group_school|default:'HOCET SECONDARY' }}</p>
+                <a href="{% url 'core:involved' %}" x-on:click="closeAll" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink/70 transition-colors hover:bg-gray-50 hover:text-[#0580c7]">{{ home_text.nav_school_overview|default:'School Overview' }}</a>
+                <a href="{% url 'core:school_academics' %}" x-on:click="closeAll" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink/70 transition-colors hover:bg-gray-50 hover:text-[#0580c7]">{{ home_text.nav_academic_programs|default:'Academic Programs' }}</a>
+                <a href="{% url 'core:school_teaching' %}" x-on:click="closeAll" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink/70 transition-colors hover:bg-gray-50 hover:text-[#0580c7]">{{ home_text.nav_teaching_learning|default:'Teaching & Learning' }}</a>
+                <a href="{% url 'school:projects' %}" x-on:click="closeAll" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink/70 transition-colors hover:bg-gray-50 hover:text-[#0580c7]">{{ home_text.nav_school_projects|default:'School Projects' }}</a>
+                <p class="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-widest text-gray-400">{{ home_text.nav_group_involved|default:'Support Us' }}</p>
+                <a href="{% url 'core:volunteer' %}" x-on:click="closeAll" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink/70 transition-colors hover:bg-gray-50 hover:text-[#0580c7]">{{ home_text.nav_volunteer|default:'Volunteer' }}</a>
+                <a href="{% url 'core:partner' %}" x-on:click="closeAll" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink/70 transition-colors hover:bg-gray-50 hover:text-[#0580c7]">{{ home_text.nav_partner|default:'Become a Partner' }}</a>
+                <a href="{% url 'core:fundraising' %}" x-on:click="closeAll" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink/70 transition-colors hover:bg-gray-50 hover:text-[#0580c7]">{{ home_text.nav_fundraising|default:'Fundraising' }}</a>
+                {% for item in dynamic_nav.involved %}<a href="{{ item.link }}" x-on:click="closeAll" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink/70 transition-colors hover:bg-gray-50 hover:text-[#0580c7]">{{ item.label }}</a>{% endfor %}
+                <a href="{% url 'dashboard:login' %}" x-on:click="closeAll" class="mt-2 block rounded-lg bg-hocet-soft px-3 py-2 text-sm font-semibold text-hocet">{{ home_text.nav_staff_login|default:'Staff Login' }}</a>
+            </div>
+
+            <a href="{% url 'core:contact' %}" x-on:click="closeAll" class="block rounded-xl px-3 py-2.5 text-sm font-semibold text-ink hover:bg-hocet-soft hover:text-hocet">{{ home_text.nav_contact|default:'Contact' }}</a>
+            <a href="{% url 'core:donate' %}" x-on:click="closeAll" class="mt-2 flex h-11 items-center justify-center rounded-full bg-hocet px-6 font-display text-sm font-semibold text-white">{{ home_text.nav_donate|default:'Donate Now' }}</a>
+        </div>
+    </div>
+</header>

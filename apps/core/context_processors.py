@@ -1,0 +1,122 @@
+from django.core.cache import cache
+
+from .content import UI, PAGES
+from .home_content import get_core_values, get_images, get_texts, image_alt, text_value
+from .models import CustomPage, NavItem, SiteSettings
+from .site_content import DONATION_DETAILS, HOME_VALUES
+
+
+def navigation(request):
+    path = request.path
+    section = ""
+
+    if path.startswith("/about/"):
+        section = "about"
+    elif path.startswith("/programs/"):
+        section = "programs"
+    elif path.startswith("/gallery/"):
+        section = "gallery"
+    elif path.startswith("/get-involved/") or path.startswith("/projects/") or path.startswith("/dashboard/"):
+        section = "involved"
+    elif path.startswith("/news/"):
+        section = "news"
+    elif path.startswith("/shop/"):
+        section = "shop"
+    elif path.startswith("/contact/"):
+        section = "contact"
+
+    return {
+        "active_section": section,
+        "is_home": path == "/",
+    }
+
+
+def ui_labels(request):
+    return {"ui": UI, "pages": PAGES}
+
+
+def site_settings(request):
+    settings_obj = cache.get("hocet_site_settings")
+    if settings_obj is None:
+        settings_obj = SiteSettings.load()
+        cache.set("hocet_site_settings", settings_obj, 300)
+    return {"site_settings": settings_obj, "legal_settings": settings_obj}
+
+
+def dynamic_navigation(request):
+    grouped = {}
+    for item in NavItem.objects.filter(is_active=True):
+        link = item.link
+        if not link:
+            continue
+        grouped.setdefault(item.menu, []).append(
+            {"label": item.label, "link": link, "order": item.order}
+        )
+
+    for page in CustomPage.objects.filter(status=CustomPage.Status.PUBLISHED, show_in_nav=True):
+        if page.nav_menu == "none":
+            continue
+        grouped.setdefault(page.nav_menu, []).append(
+            {
+                "label": page.nav_label or page.title,
+                "link": page.get_absolute_url(),
+                "order": page.order,
+            }
+        )
+
+    for key in grouped:
+        grouped[key].sort(key=lambda item: (item["order"], item["label"]))
+    return {"dynamic_nav": grouped}
+
+
+def site_copy(request):
+    details = {
+        "why_heading": text_value("donate_why_heading", DONATION_DETAILS["why_heading"]),
+        "why_paragraphs": [
+            text_value(f"donate_why{index}", value)
+            for index, value in enumerate(DONATION_DETAILS["why_paragraphs"], start=1)
+        ],
+        "supports_heading": text_value(
+            "donate_supports_heading", DONATION_DETAILS["supports_heading"]
+        ),
+        "supports": [
+            text_value(f"donate_support{index}", value)
+            for index, value in enumerate(DONATION_DETAILS["supports"], start=1)
+        ],
+        "methods_heading": text_value(
+            "donate_methods_heading", DONATION_DETAILS["methods_heading"]
+        ),
+        "methods": [
+            text_value(f"donate_method{index}", value)
+            for index, value in enumerate(DONATION_DETAILS["methods"], start=1)
+        ],
+        "accounting_heading": text_value(
+            "donate_accounting_heading", DONATION_DETAILS["accounting_heading"]
+        ),
+        "accounting_paragraphs": [
+            text_value(f"donate_accounting{index}", value)
+            for index, value in enumerate(DONATION_DETAILS["accounting_paragraphs"], start=1)
+        ],
+    }
+    values = [
+        {
+            "title": text_value(f"homevalue{index}_title", item["title"]),
+            "body": text_value(f"homevalue{index}_body", item["body"]),
+        }
+        for index, item in enumerate(HOME_VALUES, start=1)
+    ]
+    return {
+        "home_values": values,
+        "donation_details": details,
+    }
+
+
+def homepage_content(request):
+    texts = get_texts()
+    images = get_images()
+    return {
+        "home_text": {key: text_value(key) for key in texts},
+        "home_image": {key: value["url"] for key, value in images.items()},
+        "home_image_alt": {key: image_alt(key) for key in images},
+        "core_values": get_core_values(),
+    }

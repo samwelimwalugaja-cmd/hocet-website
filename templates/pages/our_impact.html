@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load static i18n content_tags %}
+
+{% block title %}{{ page.title }} | HOCET — {% translate "Hananasif Orphanage Centre" %}{% endblock %}
+{% block meta_description %}{{ page.subtitle }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+<section class="relative isolate overflow-hidden bg-hocet py-16 sm:py-20" aria-labelledby="impact-stats-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-50" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -left-20 top-0 h-72 w-72 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -bottom-24 right-0 h-72 w-72 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/70"><span class="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true"></span>{% translate "Impact Stats" %}</p>
+            <h2 id="impact-stats-title" class="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">{% translate "Our impact in numbers" %}</h2>
+        </div>
+        <dl class="mt-10 grid gap-px overflow-hidden rounded-3xl border border-white/15 bg-white/15 sm:grid-cols-2 lg:grid-cols-4">
+            {% for stat in stats %}
+            <div class="bg-hocet/75 px-5 py-8 backdrop-blur-sm sm:px-7">
+                <span class="grid h-10 w-10 place-items-center rounded-xl bg-white/15 text-white">{% include "partials/icon.html" with name=stat.icon icon_class="h-5 w-5" %}</span>
+                <dd class="mt-5 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">{{ stat.value|default:"—" }}</dd>
+                <dt class="mt-2 font-display text-sm font-semibold text-white">{{ stat.display_label }}</dt>
+                {% if stat.display_description %}<p class="mt-1 text-xs leading-relaxed text-white/60">{{ stat.display_description }}</p>{% endif %}
+            </div>
+            {% empty %}
+            <div class="col-span-full bg-hocet/75 px-5 py-8 text-center text-sm text-white/70">{% translate "Impact figures will be published here soon." %}</div>
+            {% endfor %}
+        </dl>
+        <p class="mt-4 text-xs text-white/55">{% translate "Figures are updated by HOCET staff as verified records become available." %}</p>
+    </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-white py-16 sm:py-20" aria-labelledby="areas-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Areas of Impact" %}
+            </p>
+            <h2 id="areas-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                {% translate "Where our work makes a difference" %}
+            </h2>
+        </div>
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <article class="group rounded-3xl border border-slate-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-hocet/20 hover:shadow-lg hover:shadow-hocet/10"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet-soft text-hocet transition-colors group-hover:bg-hocet group-hover:text-white">{% include "partials/icon.html" with name="graduation" icon_class="h-6 w-6" %}</span><h3 class="mt-5 font-display text-lg font-bold text-ink">{% translate "Education & Learning" %}</h3><p class="mt-2 text-sm leading-relaxed text-ink/65">{% translate "Opening doors through quality education and learning support." %}</p></article>
+            <article class="group rounded-3xl border border-slate-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-hocet/20 hover:shadow-lg hover:shadow-hocet/10"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet-soft text-hocet transition-colors group-hover:bg-hocet group-hover:text-white">{% include "partials/icon.html" with name="heart" icon_class="h-6 w-6" %}</span><h3 class="mt-5 font-display text-lg font-bold text-ink">{% translate "Care & Well-being" %}</h3><p class="mt-2 text-sm leading-relaxed text-ink/65">{% translate "Providing a caring and supportive environment for children." %}</p></article>
+            <article class="group rounded-3xl border border-slate-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-hocet/20 hover:shadow-lg hover:shadow-hocet/10"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet-soft text-hocet transition-colors group-hover:bg-hocet group-hover:text-white">{% include "partials/icon.html" with name="lightbulb" icon_class="h-6 w-6" %}</span><h3 class="mt-5 font-display text-lg font-bold text-ink">{% translate "Personal Development" %}</h3><p class="mt-2 text-sm leading-relaxed text-ink/65">{% translate "Nurturing confidence, character and self-reliance." %}</p></article>
+            <article class="group rounded-3xl border border-slate-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-hocet/20 hover:shadow-lg hover:shadow-hocet/10"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet-soft text-hocet transition-colors group-hover:bg-hocet group-hover:text-white">{% include "partials/icon.html" with name="users" icon_class="h-6 w-6" %}</span><h3 class="mt-5 font-display text-lg font-bold text-ink">{% translate "Community Engagement" %}</h3><p class="mt-2 text-sm leading-relaxed text-ink/65">{% translate "Working with communities to create lasting change." %}</p></article>
+        </div>
+    </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-hocet-soft/40 py-16 sm:py-20" aria-labelledby="approach-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Our Approach" %}
+            </p>
+            <h2 id="approach-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                {% translate "From opportunity to future" %}
+            </h2>
+        </div>
+        <ol class="relative mt-10 space-y-5">
+            <div class="absolute bottom-6 left-6 top-6 hidden w-px bg-hocet/20 sm:block" aria-hidden="true"></div>
+            <li class="relative grid gap-4 rounded-2xl border border-white bg-white p-5 shadow-sm sm:grid-cols-[3rem_1fr] sm:p-6"><span class="grid h-12 w-12 place-items-center rounded-full bg-hocet font-display text-sm font-bold text-white">01</span><div><h3 class="font-display text-lg font-bold text-ink">{% translate "Creating Opportunities" %}</h3><p class="mt-1 text-sm leading-relaxed text-ink/65">{% translate "Opening pathways to education, care and participation." %}</p></div></li>
+            <li class="relative grid gap-4 rounded-2xl border border-white bg-white p-5 shadow-sm sm:grid-cols-[3rem_1fr] sm:p-6"><span class="grid h-12 w-12 place-items-center rounded-full bg-hocet font-display text-sm font-bold text-white">02</span><div><h3 class="font-display text-lg font-bold text-ink">{% translate "Providing Support" %}</h3><p class="mt-1 text-sm leading-relaxed text-ink/65">{% translate "Standing alongside children with guidance and encouragement." %}</p></div></li>
+            <li class="relative grid gap-4 rounded-2xl border border-white bg-white p-5 shadow-sm sm:grid-cols-[3rem_1fr] sm:p-6"><span class="grid h-12 w-12 place-items-center rounded-full bg-hocet font-display text-sm font-bold text-white">03</span><div><h3 class="font-display text-lg font-bold text-ink">{% translate "Building Potential" %}</h3><p class="mt-1 text-sm leading-relaxed text-ink/65">{% translate "Helping each child discover and develop their abilities." %}</p></div></li>
+            <li class="relative grid gap-4 rounded-2xl border border-white bg-white p-5 shadow-sm sm:grid-cols-[3rem_1fr] sm:p-6"><span class="grid h-12 w-12 place-items-center rounded-full bg-hocet font-display text-sm font-bold text-white">04</span><div><h3 class="font-display text-lg font-bold text-ink">{% translate "Inspiring the Future" %}</h3><p class="mt-1 text-sm leading-relaxed text-ink/65">{% translate "Preparing young people for independent and productive futures." %}</p></div></li>
+        </ol>
+    </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-white py-16 sm:py-20" aria-labelledby="stories-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40" aria-hidden="true"></div>
+    <div class="relative mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Stories of Change" %}
+            </p>
+            <h2 id="stories-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{% translate "Every Journey Has a Story." %}</h2>
+            <p class="mt-4 text-[15px] leading-relaxed text-ink/65">{% translate "Read the stories of children whose lives are changing through education, care and opportunity." %}</p>
+        </div>
+        <a href="{% url 'core:success_stories' %}" class="group inline-flex h-12 shrink-0 items-center justify-center gap-2.5 rounded-full bg-hocet px-7 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark">
+            {% translate "Read Success Stories" %}
+            {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+        </a>
+    </div>
+</section>
+
+<section class="relative overflow-hidden bg-hocet-soft/40 py-16 sm:py-20" aria-labelledby="community-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Community Contributions" %}
+            </p>
+            <h2 id="community-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                {% translate "Giving back to the community" %}
+            </h2>
+        </div>
+        <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <article class="rounded-2xl border border-white bg-white p-5 shadow-sm"><span class="grid h-10 w-10 place-items-center rounded-xl bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="graduation" icon_class="h-5 w-5" %}</span><h3 class="mt-4 font-display text-base font-bold text-ink">{% translate "Educational support" %}</h3></article>
+            <article class="rounded-2xl border border-white bg-white p-5 shadow-sm"><span class="grid h-10 w-10 place-items-center rounded-xl bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="book" icon_class="h-5 w-5" %}</span><h3 class="mt-4 font-display text-base font-bold text-ink">{% translate "Learning resources" %}</h3></article>
+            <article class="rounded-2xl border border-white bg-white p-5 shadow-sm"><span class="grid h-10 w-10 place-items-center rounded-xl bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="lightbulb" icon_class="h-5 w-5" %}</span><h3 class="mt-4 font-display text-base font-bold text-ink">{% translate "Skills and development initiatives" %}</h3></article>
+            <article class="rounded-2xl border border-white bg-white p-5 shadow-sm"><span class="grid h-10 w-10 place-items-center rounded-xl bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="hands" icon_class="h-5 w-5" %}</span><h3 class="mt-4 font-display text-base font-bold text-ink">{% translate "Community support" %}</h3></article>
+        </div>
+    </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-white pb-20 pt-4 sm:pb-24" aria-labelledby="impact-cta-title">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="relative isolate overflow-hidden rounded-[2.5rem] bg-hocet px-6 py-12 shadow-[0_30px_80px_rgba(5,128,199,0.25)] sm:px-10 sm:py-14 lg:px-16 lg:py-16">
+            <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-50" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+            <div class="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+                <h2 id="impact-cta-title" class="max-w-2xl text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">{% translate "Be Part of the Change." %}</h2>
+                <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
+                    <a href="{% url 'core:involved' %}" class="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-white px-7 font-display text-sm font-semibold text-hocet shadow-xl shadow-hocet-dark/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-soft">
+                        {% translate "Get Involved" %}
+                        {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+                    </a>
+                    <a href="{% url 'core:partner' %}" class="inline-flex h-12 items-center justify-center rounded-full border-2 border-white/50 px-7 font-display text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white/10">{% translate "Become a Partner" %}</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

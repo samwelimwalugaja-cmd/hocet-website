@@ -1,0 +1,42 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block dash_content %}
+<div class="card">
+  <div class="dash-card-header">
+    <div>
+      <h5 class="dash-card-title">{{ page.title }}</h5>
+      <span class="dash-card-subtitle">{{ page.subtitle }}</span>
+    </div>
+    <a href="{% url 'dashboard:page_list' %}" class="btn btn-outline-secondary">{% translate 'All Pages' %}</a>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>{% translate 'Page' %}</th><th>{% translate 'Group' %}</th><th>{% translate 'Address' %}</th><th>{% translate 'Status' %}</th><th class="text-end">{% translate 'Actions' %}</th></tr></thead>
+        <tbody>
+          {% for item in pages %}
+          <tr>
+            <td><div class="table-user-name">{{ item.label }}</div><div class="table-user-email">/{{ item.key }}</div></td>
+            <td>{{ item.group }}</td>
+            <td>{% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.url }}</a>{% else %}—{% endif %}</td>
+            <td>{% if item.is_deleted %}<span class="badge badge-soft-secondary">{% translate 'Removed' %}</span>{% else %}<span class="badge badge-soft-success">{% translate 'Live' %}</span>{% endif %}</td>
+            <td>
+              <div class="d-flex justify-content-end gap-2">
+                {% if item.is_deleted %}
+                <form method="post" action="{% url 'dashboard:page_visibility_restore' page_key=item.key %}">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-success">{% translate 'Restore' %}</button></form>
+                {% else %}
+                <form method="post" action="{% url 'dashboard:page_visibility_remove' page_key=item.key %}">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger">{% translate 'Remove' %}</button></form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

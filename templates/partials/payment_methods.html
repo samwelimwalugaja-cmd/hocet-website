@@ -1,0 +1,340 @@
+{% load static i18n content_tags %}
+<section id="payment-methods" class="relative isolate scroll-mt-28 overflow-hidden bg-hocet-soft/40 py-16 sm:py-20 lg:py-24" aria-labelledby="payment-methods-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-white/80 blur-3xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-hocet/10 blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" x-data="paymentMethods" x-on:keydown.escape.window="if (modal) closeModal()">
+        <div class="mx-auto max-w-2xl text-center">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {{ ui.choose_payment_method }}
+            </p>
+            <h2 id="payment-methods-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                {{ ui.payment_methods_title }}
+            </h2>
+            <p class="mt-4 text-[15px] leading-relaxed text-ink/65">{{ ui.payment_methods_lead }}</p>
+        </div>
+
+        <div class="mt-10 grid gap-5 lg:grid-cols-2">
+            <article class="relative flex flex-col overflow-hidden rounded-3xl border border-white bg-white p-6 shadow-[0_15px_40px_rgba(5,128,199,0.07)] sm:p-7">
+                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-hocet/0 via-hocet to-hocet/0" aria-hidden="true"></div>
+                <div class="flex items-start gap-4">
+                    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-hocet text-white shadow-lg shadow-hocet/25">
+                        {% include "partials/icon.html" with name="phone" icon_class="h-6 w-6" %}
+                    </span>
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-ink">{{ ui.mobile_money }}</h3>
+                        <p class="mt-1 text-sm leading-relaxed text-ink/60">{{ ui.mobile_money_lead }}</p>
+                    </div>
+                </div>
+
+                <ul class="mt-6 space-y-2.5">
+                    <li class="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 px-3.5 py-3">
+                        <div class="flex min-w-0 items-center gap-3">
+                            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white p-1.5 shadow-sm">
+                                <img src="{% static 'images/payments/mpesa.svg' %}" alt="M-PESA" class="h-full w-full object-contain">
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-ink">{% st "payment.mpesa_network" "M-PESA · Vodacom" %}</p>
+                                <a href="tel:+255754123456" class="block truncate text-sm font-semibold tabular-nums text-hocet transition-colors hover:text-hocet-dark">{% st "payment.mpesa_number" "+255 754 123 456" %}</a>
+                            </div>
+                        </div>
+                        <button type="button" x-on:click="copy('{% st "payment.mpesa_number" "+255 754 123 456" %}', 'mpesa')" class="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-500 transition-colors hover:border-hocet/30 hover:text-hocet focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">
+                            <span aria-live="polite" x-text="copied === 'mpesa' ? '{{ ui.copied }}' : '{{ ui.copy }}'">{{ ui.copy }}</span>
+                        </button>
+                    </li>
+                    <li class="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 px-3.5 py-3">
+                        <div class="flex min-w-0 items-center gap-3">
+                            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white p-1.5 shadow-sm">
+                                <img src="{% static 'images/payments/mixx-by-yas.png' %}" alt="Mixx by Yas" class="h-full w-full object-contain">
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-ink">{{ home_text.payment_mixx_by_yas|default:'Mixx by Yas' }}</p>
+                                <a href="tel:{{ home_text.payment_mixx_number|default:'+255753123456' }}" class="block truncate text-sm font-semibold tabular-nums text-hocet transition-colors hover:text-hocet-dark">{{ home_text.payment_mixx_number|default:'+255 753 123 456' }}</a>
+                            </div>
+                        </div>
+                        <button type="button" x-on:click="copy('{{ home_text.payment_mixx_number|default:'+255 753 123 456' }}', 'mixx')" class="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-500 transition-colors hover:border-hocet/30 hover:text-hocet focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">
+                            <span aria-live="polite" x-text="copied === 'mixx' ? '{{ ui.copied }}' : '{{ ui.copy }}'">{{ ui.copy }}</span>
+                        </button>
+                    </li>
+                </ul>
+
+                <p class="mt-5 rounded-xl bg-hocet-soft px-4 py-3 text-xs leading-relaxed text-hocet">
+                    {{ ui.mobile_money_note }}
+                </p>
+            </article>
+
+            <article class="relative flex flex-col overflow-hidden rounded-3xl border border-white bg-white p-6 shadow-[0_15px_40px_rgba(5,128,199,0.07)] sm:p-7">
+                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-hocet/0 via-hocet to-hocet/0" aria-hidden="true"></div>
+                <div class="flex items-start gap-4">
+                    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-hocet text-white shadow-lg shadow-hocet/25">
+                        {% include "partials/icon.html" with name="home" icon_class="h-6 w-6" %}
+                    </span>
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-ink">{{ ui.bank_transfer }}</h3>
+                        <p class="mt-1 text-sm leading-relaxed text-ink/60">{{ ui.bank_transfer_lead }}</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 space-y-3">
+                    <div class="rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <img src="{% static 'images/payments/crdb.png' %}" alt="CRDB Bank" class="h-8 w-auto object-contain">
+                                <p class="font-display text-sm font-bold text-ink">{{ home_text.payment_crdb_bank|default:'CRDB Bank' }}</p>
+                            </div>
+                        </div>
+                        <dl class="mt-3 space-y-1.5 text-xs leading-relaxed">
+                            <div class="flex items-start justify-between gap-4">
+                                <dt class="shrink-0 text-slate-400">{{ ui.account_name }}</dt>
+                                <dd class="text-right font-semibold text-ink">{{ home_text.payment_account_holder|default:'HOCET — Hananasif Orphanage Centre' }}</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4">
+                                <dt class="shrink-0 text-slate-400">{{ ui.account_number }}</dt>
+                                <dd class="flex items-center gap-2 font-semibold tabular-nums text-ink">
+                                    {{ home_text.payment_crdb_account|default:'0150 1234 5678 00' }}
+                                    <button type="button" x-on:click="copy('{{ home_text.payment_crdb_account|default:'0150 1234 5678 00' }}', 'crdb')" class="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-500 transition-colors hover:border-hocet/30 hover:text-hocet focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">
+                                        <span aria-live="polite" x-text="copied === 'crdb' ? '{{ ui.copied }}' : '{{ ui.copy }}'">{{ ui.copy }}</span>
+                                    </button>
+                                </dd>
+                            </div>
+                            <div class="flex items-start justify-between gap-4">
+                                <dt class="shrink-0 text-slate-400">{{ ui.branch }}</dt>
+                                <dd class="text-right font-semibold text-ink">{{ home_text.payment_branch_kinondoni|default:'Kinondoni' }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <img src="{% static 'images/payments/nmb.png' %}" alt="NMB Bank" class="h-8 w-auto object-contain">
+                                <p class="font-display text-sm font-bold text-ink">{{ home_text.payment_nmb_bank|default:'NMB Bank' }}</p>
+                            </div>
+                        </div>
+                        <dl class="mt-3 space-y-1.5 text-xs leading-relaxed">
+                            <div class="flex items-start justify-between gap-4">
+                                <dt class="shrink-0 text-slate-400">{{ ui.account_name }}</dt>
+                                <dd class="text-right font-semibold text-ink">{{ home_text.payment_account_holder|default:'HOCET — Hananasif Orphanage Centre' }}</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4">
+                                <dt class="shrink-0 text-slate-400">{{ ui.account_number }}</dt>
+                                <dd class="flex items-center gap-2 font-semibold tabular-nums text-ink">
+                                    {{ home_text.payment_nmb_account|default:'2010 1234 5678 90' }}
+                                    <button type="button" x-on:click="copy('{{ home_text.payment_nmb_account|default:'2010 1234 5678 90' }}', 'nmb')" class="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-500 transition-colors hover:border-hocet/30 hover:text-hocet focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">
+                                        <span aria-live="polite" x-text="copied === 'nmb' ? '{{ ui.copied }}' : '{{ ui.copy }}'">{{ ui.copy }}</span>
+                                    </button>
+                                </dd>
+                            </div>
+                            <div class="flex items-start justify-between gap-4">
+                                <dt class="shrink-0 text-slate-400">{{ ui.branch }}</dt>
+                                <dd class="text-right font-semibold text-ink">{{ home_text.payment_branch_mwananyamala|default:'Mwananyamala' }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <img src="{% static 'images/payments/maendeleo.png' %}" alt="Maendeleo Bank" class="h-8 w-8 rounded-lg object-contain">
+                                <p class="font-display text-sm font-bold text-ink">{{ home_text.payment_maendeleo_bank|default:'Maendeleo Bank' }}</p>
+                            </div>
+                        </div>
+                        <dl class="mt-3 space-y-1.5 text-xs leading-relaxed">
+                            <div class="flex items-start justify-between gap-4">
+                                <dt class="shrink-0 text-slate-400">{{ ui.account_name }}</dt>
+                                <dd class="text-right font-semibold text-ink">{{ home_text.payment_account_holder|default:'HOCET — Hananasif Orphanage Centre' }}</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4">
+                                <dt class="shrink-0 text-slate-400">{{ ui.account_number }}</dt>
+                                <dd class="flex items-center gap-2 font-semibold tabular-nums text-ink">
+                                    {{ home_text.payment_maendeleo_account|default:'0123 4567 8901 23' }}
+                                    <button type="button" x-on:click="copy('{{ home_text.payment_maendeleo_account|default:'0123 4567 8901 23' }}', 'maendeleo')" class="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-500 transition-colors hover:border-hocet/30 hover:text-hocet focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">
+                                        <span aria-live="polite" x-text="copied === 'maendeleo' ? '{{ ui.copied }}' : '{{ ui.copy }}'">{{ ui.copy }}</span>
+                                    </button>
+                                </dd>
+                            </div>
+                            <div class="flex items-start justify-between gap-4">
+                                <dt class="shrink-0 text-slate-400">{{ ui.branch }}</dt>
+                                <dd class="text-right font-semibold text-ink">{{ home_text.payment_branch_kinondoni|default:'Kinondoni' }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+
+                <p class="mt-5 rounded-xl bg-hocet-soft px-4 py-3 text-xs leading-relaxed text-hocet">
+                    {{ ui.bank_transfer_note }}
+                </p>
+            </article>
+
+            <article class="relative flex flex-col overflow-hidden rounded-3xl border border-white bg-white p-6 shadow-[0_15px_40px_rgba(5,128,199,0.07)] sm:p-7">
+                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-hocet/0 via-hocet to-hocet/0" aria-hidden="true"></div>
+                <div class="flex items-start gap-4">
+                    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-hocet text-white shadow-lg shadow-hocet/25">
+                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <rect x="2.5" y="5" width="19" height="14" rx="2.5"/>
+                            <path stroke-linecap="round" d="M2.5 10h19"/>
+                            <path stroke-linecap="round" d="M6 15h3"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-ink">{{ ui.international_cards }}</h3>
+                        <p class="mt-1 text-sm leading-relaxed text-ink/60">{{ ui.international_cards_lead }}</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-wrap items-center gap-2" aria-label="Visa, MasterCard, American Express">
+                    <span class="rounded-md bg-[#1a1f71] px-3 py-1.5 font-display text-[11px] font-extrabold italic tracking-wide text-white">{% st "payment.visa" "VISA" %}</span>
+                    <span class="rounded-md bg-[#eb001b] px-3 py-1.5 font-display text-[11px] font-bold tracking-tight text-white">{{ home_text.payment_mastercard|default:'MasterCard' }}</span>
+                    <span class="rounded-md bg-[#006fcf] px-3 py-1.5 font-display text-[11px] font-extrabold tracking-tight text-white">{% st "payment.amex" "AMEX" %}</span>
+                </div>
+
+                <button type="button" x-on:click="openCard" class="group mt-6 inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-hocet px-7 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                    {% include "partials/icon.html" with name="lock" icon_class="h-4 w-4" %}
+                    {{ ui.pay_with_card }}
+                    {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+                </button>
+
+                <p class="mt-5 rounded-xl bg-hocet-soft px-4 py-3 text-xs leading-relaxed text-hocet">
+                    {{ ui.international_cards_note }}
+                </p>
+            </article>
+
+            <article class="relative flex flex-col overflow-hidden rounded-3xl border border-white bg-white p-6 shadow-[0_15px_40px_rgba(5,128,199,0.07)] sm:p-7">
+                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-hocet/0 via-hocet to-hocet/0" aria-hidden="true"></div>
+                <div class="flex items-start gap-4">
+                    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#003087] text-white shadow-lg shadow-[#003087]/25">
+                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M7.7 6.5h5.1c2.4 0 3.9 1.2 3.5 3.3-.4 2.4-2.2 3.6-4.7 3.6h-1.9l-.8 4.1H6l1.7-11Zm2.4 2.1-.4 2.7h1.5c1.1 0 1.8-.5 2-1.4.2-.9-.4-1.3-1.4-1.3h-1.7Z"/>
+                            <path d="M15.6 12.7h2.2l.2-1.1h-2c-.7 0-1.1-.2-1-.7.1-.4.5-.5 1.1-.5h1.8l.3-1.9h-2.1c-2 0-3.2.9-3.5 2.4-.3 1.6.7 2 2.2 2.1h.7c.4 0 .7.1.6.5-.1.4-.5.5-1 .5h-1.8l-.3 1.9h2.1c2 0 3.3-.8 3.6-2.4.1-.4.1-.7 0-.9-.3-.3-.8-.4-1.4-.4h-.7Z"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-ink">{% st "payment.paypal" "PayPal" %}</h3>
+                        <p class="mt-1 text-sm leading-relaxed text-ink/60">{{ ui.paypal_lead }}</p>
+                    </div>
+                </div>
+
+                <button type="button" x-on:click="openPaypal" class="group mt-6 inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-[#0070ba] px-7 font-display text-sm font-semibold text-white shadow-lg shadow-[#0070ba]/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#005ea6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0070ba] focus-visible:ring-offset-2">
+                    {{ ui.donate_paypal }}
+                    {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+                </button>
+
+                <p class="mt-5 rounded-xl bg-hocet-soft px-4 py-3 text-xs leading-relaxed text-hocet">
+                    {{ ui.paypal_note }}
+                </p>
+            </article>
+        </div>
+
+        <div class="mt-8 rounded-3xl border border-hocet/15 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-start gap-3">
+                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">
+                        {% include "partials/icon.html" with name="lock" icon_class="h-5 w-5" %}
+                    </span>
+                    <div>
+                        <p class="font-display text-sm font-bold text-ink">{{ ui.send_proof }}</p>
+                        <p class="mt-1 text-xs leading-relaxed text-slate-500">{{ ui.payment_secure }}</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ home_text.payment_whatsapp_url|default:'https://wa.me/255784396560' }}" target="_blank" rel="noopener noreferrer" class="inline-flex h-10 items-center justify-center gap-2 rounded-full border-2 border-hocet/25 px-4 text-xs font-semibold text-hocet transition-colors hover:border-hocet hover:bg-hocet-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">
+                        {{ home_text.payment_whatsapp_label|default:'WhatsApp' }}
+                    </a>
+                    <a href="mailto:{{ home_text.contact_email|default:'info@hocet.or.tz' }}?subject=Uthibitisho%20wa%20mchango" class="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-hocet px-4 text-xs font-semibold text-white transition-colors hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                        {{ home_text.contact_email|default:'info@hocet.or.tz' }}
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div x-cloak x-show="modal === 'card'" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm" x-on:click.self="closeModal()" role="dialog" aria-modal="true" aria-label="{% translate 'Pay with card' %}">
+            <div class="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl">
+                <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-ink">{% translate 'Pay with Card' %}</h3>
+                        <p class="mt-0.5 text-xs text-slate-500">{% translate 'Enter your card details to continue.' %}</p>
+                    </div>
+                    <button type="button" x-on:click="closeModal()" class="grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-hocet hover:text-white" aria-label="{% translate 'Close' %}">&times;</button>
+                </div>
+                <div class="px-6 py-5">
+                    <template x-if="!cardDone">
+                        <form x-on:submit.prevent="submitCard" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600" for="card-name">{% translate 'Name on card' %}</label>
+                                <input id="card-name" type="text" x-model="card.name" required autocomplete="cc-name" placeholder="{% translate 'e.g. Jina Kamili' %}" class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-hocet focus:ring-2 focus:ring-hocet/15">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600" for="card-number">{% translate 'Card number' %}</label>
+                                <input id="card-number" type="text" x-model="card.number" required inputmode="numeric" autocomplete="cc-number" maxlength="19" placeholder="{% st 'payment.card_placeholder' '0000 0000 0000 0000' %}" class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm tabular-nums outline-none transition focus:border-hocet focus:ring-2 focus:ring-hocet/15">
+                            </div>
+                            <div class="grid gap-4 sm:grid-cols-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600" for="card-month">{% translate 'Exp. month' %}</label>
+                                    <select id="card-month" x-model="card.month" required class="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-hocet focus:ring-2 focus:ring-hocet/15">
+                                        <option value="">MM</option>
+                                        <template x-for="m in 12" :key="m"><option :value="m" x-text="String(m).padStart(2, '0')"></option></template>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600" for="card-year">{% translate 'Exp. year' %}</label>
+                                    <select id="card-year" x-model="card.year" required class="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-hocet focus:ring-2 focus:ring-hocet/15">
+                                        <option value="">{% st "payment.year_placeholder" "YYYY" %}</option>
+                                        <template x-for="y in 10" :key="y"><option :value="2026 + y - 1" x-text="2026 + y - 1"></option></template>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600" for="card-cvv">{% st "payment.cvv_label" "CVV" %}</label>
+                                    <input id="card-cvv" type="password" x-model="card.cvv" required inputmode="numeric" autocomplete="cc-csc" maxlength="4" placeholder="{% st 'payment.cvv_placeholder' '123' %}" class="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm tabular-nums outline-none transition focus:border-hocet focus:ring-2 focus:ring-hocet/15">
+                                </div>
+                            </div>
+                            <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-hocet px-6 text-sm font-semibold text-white transition-colors hover:bg-hocet-dark">{% translate 'Pay now' %}</button>
+                            <p class="text-center text-[11px] leading-relaxed text-slate-400">{% translate 'You will be redirected to our secure payment partner to complete the payment.' %}</p>
+                        </form>
+                    </template>
+                    <template x-if="cardDone">
+                        <div class="py-6 text-center">
+                            <span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-emerald-50 text-emerald-600">&#10003;</span>
+                            <p class="mt-4 font-display text-base font-bold text-ink">{% translate 'Card details verified' %}</p>
+                            <p class="mt-2 text-sm leading-relaxed text-slate-500">{% translate 'Opening the secure payment partner to finish your donation.' %}</p>
+                            <button type="button" x-on:click="closeModal()" class="mt-5 inline-flex h-10 items-center rounded-full bg-hocet px-6 text-sm font-semibold text-white">{% translate 'Close' %}</button>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <div x-cloak x-show="modal === 'paypal'" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm" x-on:click.self="closeModal()" role="dialog" aria-modal="true" aria-label="{% translate 'Donate with PayPal' %}">
+            <div class="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl">
+                <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-ink">{% translate 'Donate with PayPal' %}</h3>
+                        <p class="mt-0.5 text-xs text-slate-500">{% translate 'Sign in with your PayPal account to complete the donation.' %}</p>
+                    </div>
+                    <button type="button" x-on:click="closeModal()" class="grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-hocet hover:text-white" aria-label="{% translate 'Close' %}">&times;</button>
+                </div>
+                <div class="px-6 py-5">
+                    <template x-if="!paypalDone">
+                        <form x-on:submit.prevent="submitPaypal" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600" for="paypal-email">{% translate 'PayPal email' %}</label>
+                                <input id="paypal-email" type="email" x-model="paypal.email" required autocomplete="email" placeholder="{% st 'payment.email_placeholder' 'name@example.com' %}" class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-hocet focus:ring-2 focus:ring-hocet/15">
+                            </div>
+                            <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0070ba] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#005ea6]">{% translate 'Continue to PayPal' %}</button>
+                            <p class="text-center text-[11px] leading-relaxed text-slate-400">{% translate 'You will be redirected to PayPal to approve and complete the payment.' %}</p>
+                        </form>
+                    </template>
+                    <template x-if="paypalDone">
+                        <div class="py-6 text-center">
+                            <span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-emerald-50 text-emerald-600">&#10003;</span>
+                            <p class="mt-4 font-display text-base font-bold text-ink">{% translate 'Redirecting to PayPal' %}</p>
+                            <p class="mt-2 text-sm leading-relaxed text-slate-500">{% translate 'Approve the donation on the PayPal page that opens.' %}</p>
+                            <button type="button" x-on:click="closeModal()" class="mt-5 inline-flex h-10 items-center rounded-full bg-hocet px-6 text-sm font-semibold text-white">{% translate 'Close' %}</button>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

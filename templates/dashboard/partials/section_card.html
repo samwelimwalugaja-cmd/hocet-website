@@ -1,0 +1,29 @@
+{% load i18n %}
+<div class="ce-card-slot" data-card-slot data-index="{{ index }}">
+  <p class="ce-rail-title">{% translate 'Card' %} {{ index }}</p>
+  <div class="ce-grid">
+    <div class="ce-field ce-field-full">
+      <label class="form-label" for="{{ title_field.id_for_label }}">{% translate 'Card title' %}</label>
+      {{ title_field }}
+    </div>
+    <div class="ce-field ce-field-full">
+      <label class="form-label" for="{{ body_field.id_for_label }}">{% translate 'Card text' %}</label>
+      {{ body_field }}
+    </div>
+    <div class="ce-field ce-field-full">
+      <label class="form-label" for="{{ image_field.id_for_label }}">{% translate 'Card image' %}</label>
+      <div class="ce-preview" data-preview-for="{{ image_field.id_for_label }}">{% if image_field.value %}<img src="{{ image_field.value.url }}" alt="">{% endif %}</div>
+      {{ image_field }}
+      {% include "dashboard/partials/field_tools.html" with field=image_field %}
+    </div>
+    <div class="ce-field ce-card-button-field">
+      <label class="form-label" for="{{ label_field.id_for_label }}">{% translate 'Card button name' %}</label>
+      {{ label_field }}
+    </div>
+    <div class="ce-field ce-card-button-field">
+      <label class="form-label" for="{{ url_field.id_for_label }}">{% translate 'Card button link' %}</label>
+      {{ url_field }}
+    </div>
+    {% include "dashboard/partials/icon_picker.html" with icon_field=icon_field label_suffix=label_suffix context_suffix=context_suffix %}
+  </div>
+</div>

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% load static i18n content_tags %}
+
+{% block title %}{{ page.title }} | HOCET — {% translate "Hananasif Orphanage Centre" %}{% endblock %}
+{% block meta_description %}{{ page.subtitle }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+{% if featured %}
+<section class="relative isolate overflow-hidden bg-white py-16 sm:py-20" aria-labelledby="featured-story-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+            <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+            {% translate "Featured Success Story" %}
+        </p>
+        <div class="mt-8 grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
+            <figure class="overflow-hidden rounded-[2rem] border border-white bg-white shadow-[0_30px_80px_rgba(5,128,199,0.15)]">
+                <img src="{{ featured.image_url }}" alt="{{ featured.title }}" width="1920" height="1280" fetchpriority="high" decoding="async" class="h-[300px] w-full object-cover sm:h-[420px]">
+            </figure>
+            <div>
+                <span class="inline-flex items-center rounded-full bg-hocet-soft px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-hocet">{{ featured.get_category_display }}</span>
+                <h2 id="featured-story-title" class="mt-4 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ featured.title }}</h2>
+                <p class="mt-5 text-pretty text-[15px] leading-relaxed text-ink/70 sm:text-base">{{ featured.excerpt }}</p>
+                <a href="{{ featured.get_absolute_url }}" class="group mt-7 inline-flex h-12 items-center gap-2.5 rounded-full bg-hocet px-7 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark">
+                    {% translate "Read Full Story" %}
+                    {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="relative isolate overflow-hidden bg-hocet-soft/40 py-16 sm:py-20" aria-labelledby="more-stories-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "More Success Stories" %}
+            </p>
+            <h2 id="more-stories-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                {% translate "Stories from our community" %}
+            </h2>
+        </div>
+        <div class="mt-10 grid gap-5 md:grid-cols-3">
+            {% for story in stories %}
+            <article class="group overflow-hidden rounded-3xl border border-white bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-hocet/20 hover:shadow-lg hover:shadow-hocet/10">
+                <div class="relative aspect-[4/3] overflow-hidden bg-hocet-soft">
+                    <img src="{{ story.image_url }}" alt="{{ story.title }}" width="1200" height="900" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    <span class="absolute left-4 top-4 rounded-full bg-hocet px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-white">{{ story.get_category_display }}</span>
+                </div>
+                <div class="p-6">
+                    <h3 class="font-display text-lg font-bold text-ink">{{ story.title }}</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-ink/65">{{ story.excerpt|truncatechars:150 }}</p>
+                    <a href="{{ story.get_absolute_url }}" class="group/button mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-hocet px-5 font-display text-xs font-bold text-white shadow-md shadow-hocet/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark">
+                        {% translate "Read More" %}
+                        {% include "partials/icon.html" with name="arrow-right" icon_class="h-3.5 w-3.5 transition-transform duration-300 group-hover/button:translate-x-0.5" %}
+                    </a>
+                </div>
+            </article>
+        {% empty %}
+        <p class="col-span-full rounded-3xl border border-dashed border-hocet/25 bg-white p-10 text-center text-ink/60">{% translate "More stories will be shared soon." %}</p>
+        {% endfor %}
+    </div>
+    {% include "partials/pagination.html" %}
+    </div>
+</section>
+
+<section class="relative overflow-hidden bg-white py-16 sm:py-20" aria-labelledby="importance-title">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "What Makes Every Story Important" %}
+            </p>
+            <h2 id="importance-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                {% translate "More than a story — a life changing" %}
+            </h2>
+        </div>
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <article class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="book" icon_class="h-6 w-6" %}</span><h3 class="mt-5 font-display text-lg font-bold text-ink">{% translate "Learning & Growth" %}</h3><p class="mt-2 text-sm leading-relaxed text-ink/65">{% translate "Every new skill opens another door." %}</p></article>
+            <article class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="shield" icon_class="h-6 w-6" %}</span><h3 class="mt-5 font-display text-lg font-bold text-ink">{% translate "Character Development" %}</h3><p class="mt-2 text-sm leading-relaxed text-ink/65">{% translate "Values that guide young people forward." %}</p></article>
+            <article class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="trophy" icon_class="h-6 w-6" %}</span><h3 class="mt-5 font-display text-lg font-bold text-ink">{% translate "Personal Achievement" %}</h3><p class="mt-2 text-sm leading-relaxed text-ink/65">{% translate "Celebrating progress, big and small." %}</p></article>
+            <article class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="users" icon_class="h-6 w-6" %}</span><h3 class="mt-5 font-display text-lg font-bold text-ink">{% translate "Community Impact" %}</h3><p class="mt-2 text-sm leading-relaxed text-ink/65">{% translate "One journey can inspire a whole community." %}</p></article>
+        </div>
+    </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-hocet-soft/40 py-16 sm:py-20" aria-labelledby="gallery-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Photo Storytelling" %}
+            </p>
+            <h2 id="gallery-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                {% translate "Moments worth remembering" %}
+            </h2>
+        </div>
+        <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <figure class="group relative overflow-hidden rounded-3xl bg-hocet-soft"><img src="{% static 'img/hero/hero-1.jpg' %}" alt="{% translate 'Children learning together' %}" loading="lazy" class="aspect-[4/3] h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"><figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-hocet/95 via-hocet/45 to-transparent p-5 text-sm font-semibold text-white">{% translate "Learning together" %}</figcaption></figure>
+            <figure class="group relative overflow-hidden rounded-3xl bg-hocet-soft"><img src="{% static 'img/hero/hero-2.jpg' %}" alt="{% translate 'Students in class' %}" loading="lazy" class="aspect-[4/3] h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"><figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-hocet/95 via-hocet/45 to-transparent p-5 text-sm font-semibold text-white">{% translate "In the classroom" %}</figcaption></figure>
+            <figure class="group relative overflow-hidden rounded-3xl bg-hocet-soft"><img src="{% static 'img/hero/hero-3.jpg' %}" alt="{% translate 'HOCET community' %}" loading="lazy" class="aspect-[4/3] h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"><figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-hocet/95 via-hocet/45 to-transparent p-5 text-sm font-semibold text-white">{% translate "Our community" %}</figcaption></figure>
+            <figure class="group relative overflow-hidden rounded-3xl bg-hocet-soft"><img src="{% static 'img/hero/hero-4.jpg' %}" alt="{% translate 'Children growing with HOCET' %}" loading="lazy" class="aspect-[4/3] h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"><figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-hocet/95 via-hocet/45 to-transparent p-5 text-sm font-semibold text-white">{% translate "Growing with HOCET" %}</figcaption></figure>
+            <figure class="group relative overflow-hidden rounded-3xl bg-hocet-soft"><img src="{% static 'img/hero/hero-1.jpg' %}" alt="{% translate 'School life' %}" loading="lazy" class="aspect-[4/3] h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"><figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-hocet/95 via-hocet/45 to-transparent p-5 text-sm font-semibold text-white">{% translate "School life" %}</figcaption></figure>
+            <figure class="group relative overflow-hidden rounded-3xl bg-hocet-soft"><img src="{% static 'img/hero/hero-2.jpg' %}" alt="{% translate 'A brighter future' %}" loading="lazy" class="aspect-[4/3] h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"><figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-hocet/95 via-hocet/45 to-transparent p-5 text-sm font-semibold text-white">{% translate "A brighter future" %}</figcaption></figure>
+        </div>
+    </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-white pb-20 pt-4 sm:pb-24" aria-labelledby="stories-cta-title">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="relative isolate overflow-hidden rounded-[2.5rem] bg-hocet px-6 py-12 shadow-[0_30px_80px_rgba(5,128,199,0.25)] sm:px-10 sm:py-14 lg:px-16 lg:py-16">
+            <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-50" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+            <div class="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+                <h2 id="stories-cta-title" class="max-w-2xl text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">{% translate "Every Child Deserves a Brighter Future." %}</h2>
+                <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
+                    <a href="{% url 'core:involved' %}" class="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-white px-7 font-display text-sm font-semibold text-hocet shadow-xl shadow-hocet-dark/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-soft">
+                        {% translate "Get Involved" %}
+                        {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+                    </a>
+                    <a href="{% url 'core:donate' %}" class="inline-flex h-12 items-center justify-center rounded-full border-2 border-white/50 px-7 font-display text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white/10">{% translate "Donate" %}</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% load i18n dashboard_tags %}
+{% if page_obj %}
+{% with params=request.GET|without_page %}
+<nav class="pb-paginator d-flex flex-wrap align-items-center justify-content-center gap-2 py-3" aria-label="{% translate 'Pagination' %}">
+  {% if page_obj.has_previous %}
+  <a class="btn btn-sm btn-outline-secondary" href="?{% if params %}{{ params }}&{% endif %}page={{ page_obj.previous_page_number }}"><i class="ph ph-caret-left me-1"></i>{% translate 'Previous' %}</a>
+  {% else %}
+  <span class="btn btn-sm btn-outline-secondary disabled opacity-50"><i class="ph ph-caret-left me-1"></i>{% translate 'Previous' %}</span>
+  {% endif %}
+
+  <span class="pb-paginator-count">{% blocktranslate with current=page_obj.number total=page_obj.paginator.num_pages %}{{ current }} of {{ total }}{% endblocktranslate %}</span>
+
+  {% if page_obj.has_next %}
+  <a class="btn btn-sm btn-outline-secondary" href="?{% if params %}{{ params }}&{% endif %}page={{ page_obj.next_page_number }}">{% translate 'Next' %}<i class="ph ph-caret-right ms-1"></i></a>
+  {% else %}
+  <span class="btn btn-sm btn-outline-secondary disabled opacity-50">{% translate 'Next' %}<i class="ph ph-caret-right ms-1"></i></span>
+  {% endif %}
+</nav>
+{% endwith %}
+{% endif %}

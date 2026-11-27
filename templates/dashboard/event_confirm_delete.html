@@ -1,0 +1,24 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block dash_content %}
+<div class="card">
+  <div class="dash-card-header">
+    <div>
+      <h5 class="dash-card-title">Confirm Delete</h5>
+      <span class="dash-card-subtitle">{{ page.title }}</span>
+    </div>
+  </div>
+  <div class="card-body">
+    <p class="mb-2">Are you sure you want to move this item to the Trash? <strong>{{ object }}</strong></p>
+    <div class="alert alert-info">This item will be moved to the Trash and can be restored later. It will not be deleted permanently.</div>
+    <form method="post">{% csrf_token %}
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-danger"><i class="ph ph-trash me-1"></i> Move to Trash</button>
+        <a href="{{ cancel_url }}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

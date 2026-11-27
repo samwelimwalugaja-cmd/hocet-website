@@ -1,0 +1,4 @@
+<div>
+    {% if section.heading_side != 'image' or section.layout == 'text' %}{% include "partials/section_heading.html" with section=section %}{% endif %}
+    {% include "partials/section_text.html" with section=section %}
+</div>

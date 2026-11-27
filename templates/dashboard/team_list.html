@@ -1,0 +1,71 @@
+{% extends "dashboard/base.html" %}
+{% load static i18n %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block dash_content %}
+<div class="card">
+  <div class="dash-card-header">
+    <div>
+      <h5 class="dash-card-title">{{ page.title }} — {{ group_label }}</h5>
+      <span class="dash-card-subtitle">{{ page.subtitle }}</span>
+    </div>
+    <a href="{% url 'dashboard:team_create' %}?group={{ current_group }}" class="btn btn-primary">
+      <i class="ph ph-plus me-1"></i> {{ ui.add_team_member }}
+    </a>
+  </div>
+  <div class="card-body border-bottom">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      {% for team in teams %}
+      <a href="{% url 'dashboard:team_list' %}?group={{ team.key }}" class="btn btn-sm {% if current_group == team.key %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+        {{ team.label }} <span class="badge bg-light text-dark ms-1">{{ team.count }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    <form class="search-form" method="get" action="">
+      <button type="submit"><i class="ph ph-magnifying-glass"></i></button>
+      <input type="hidden" name="group" value="{{ current_group }}">
+      <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="{% translate 'Search staff...' %}">
+    </form>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>{{ ui.full_name }}</th>
+            <th>{{ ui.role }}</th>
+            <th>{% translate 'Status' %}</th>
+            <th class="text-end">{{ ui.news_actions }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for member in members %}
+          <tr>
+            <td>
+              <div class="table-user">
+                <img src="{{ member.photo_url|default:'/static/img/team/sample-default.jpg' }}" alt="" class="table-user-avatar">
+                <div><div class="table-user-name">{{ member.full_name }}</div><div class="table-user-email">{{ member.email|default:"—" }}</div></div>
+              </div>
+            </td>
+            <td><span class="badge badge-soft-primary">{{ member.portal_role }}</span></td>
+            <td>
+              {% if member.is_active %}<span class="badge badge-soft-success">{% translate 'Active' %}</span>{% else %}<span class="badge badge-soft-secondary">{% translate 'Inactive' %}</span>{% endif %}
+            </td>
+            <td>
+              <div class="d-flex justify-content-end gap-2">
+                <a href="{% url 'dashboard:team_edit' pk=member.pk %}" class="btn btn-sm btn-outline-primary" title="{% translate 'Edit' %}"><i class="ph ph-pencil-simple"></i></a>
+                <a href="{% if member.group == 'teacher' %}{% url 'team:teachers' %}{% else %}{% url 'team:list' %}{% endif %}" class="btn btn-sm btn-outline-secondary" title="{% translate 'View' %}"><i class="ph ph-eye"></i></a>
+                <a href="{% url 'dashboard:team_delete' pk=member.pk %}" class="btn btn-sm btn-outline-danger" title="{% translate 'Delete' %}"><i class="ph ph-trash"></i></a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-center text-muted py-5">{{ ui.team_manage_empty }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

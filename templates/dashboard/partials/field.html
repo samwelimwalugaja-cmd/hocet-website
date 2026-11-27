@@ -1,0 +1,8 @@
+{% load i18n %}
+<div class="mb-3">
+  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {{ field }}
+  {% if field.help_text %}<div class="form-text text-muted small mt-1">{{ field.help_text }}</div>{% endif %}
+  {% include "dashboard/partials/field_tools.html" with field=field %}
+  {% for error in field.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+</div>

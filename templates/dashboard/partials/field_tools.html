@@ -1,0 +1,37 @@
+{% load i18n dashboard_tags %}
+{% if field.field.widget.input_type == 'file' %}
+{% with crop_size=field.field.widget.attrs|get_item:'data-crop-size' accept=field.field.widget.attrs|get_item:'accept' %}
+{% if 'video' in accept %}
+<div class="media-tools mt-2 flex flex-wrap items-center gap-2" data-file-tools>
+  <label for="{{ field.id_for_label }}" class="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-hocet px-3 py-2 text-xs font-semibold text-white transition-colors duration-200 hover:bg-hocet-dark">
+    <i class="ph ph-video-camera"></i> {% translate 'Choose Video' %}
+  </label>
+  <span class="w-full text-[11px] text-ink/50" data-file-name>{% if field.value %}{{ field.value }}{% else %}{% translate 'No video selected' %}{% endif %}</span>
+  <span class="w-full text-[11px] text-ink/50">{% translate 'Upload an MP4, WebM, MOV or OGG video from your computer (max 100MB). Only needed when you are not using an online link.' %}</span>
+</div>
+{% else %}
+<div class="media-tools mt-2 flex flex-wrap items-center gap-2" data-image-tools data-field-label="{{ field.label }}" data-field-id="{{ field.id_for_label }}" data-existing-image="{% if field.value %}{{ field.value|image_url }}{% endif %}" data-crop-size="{{ crop_size }}">
+  <label for="{{ field.id_for_label }}" class="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-hocet px-3 py-2 text-xs font-semibold text-white transition-colors duration-200 hover:bg-[#04609a]">
+    <i class="ph ph-upload-simple"></i> {% translate 'Choose Image' %}
+  </label>
+  <button type="button" class="inline-flex items-center gap-1.5 rounded-md bg-hocet px-3 py-2 text-xs font-semibold text-white transition-colors duration-200 hover:bg-[#04609a]" data-compress-button>
+    <i class="ph ph-arrows-in"></i> {% translate 'Compress Image' %}
+  </button>
+  <button type="button" class="inline-flex items-center gap-1.5 rounded-md bg-hocet px-3 py-2 text-xs font-semibold text-white transition-colors duration-200 hover:bg-[#04609a]" data-crop-button>
+    <i class="ph ph-crop"></i> {% translate 'Crop Image' %}
+  </button>
+  <span class="w-full text-[11px] text-ink/50" data-file-name>{% translate 'No image selected' %}</span>
+  <span class="w-full text-[11px] text-ink/50" data-media-hint>{% if crop_size %}{% translate 'Recommended crop size' %}: {{ crop_size }} {% translate 'pixels.' %} {% endif %}{% translate 'Compress to under 1MB. Crop the current image or a new upload. Preview updates before saving.' %}</span>
+  <span class="hidden w-full rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-700" data-size-warning>{% translate 'This image is larger than 2MB. Please compress or crop it before saving.' %}</span>
+  <img alt="{% translate 'Image preview' %}" class="hidden mt-2 h-28 w-28 rounded-lg border border-gray-100 object-cover" data-media-preview>
+</div>
+{% endif %}
+{% endwith %}
+{% else %}
+<div class="ai-tools mt-2 hidden items-center gap-2 rounded-lg border border-hocet/15 bg-hocet-soft/40 px-3 py-2" data-ai-field data-field-label="{{ field.label }}">
+  <span class="flex-1 text-xs font-medium text-ink/65" data-ai-hint>{% translate 'This text is too long for this field. Reduce it with AI?' %}</span>
+  <button type="button" class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-hocet px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-200 hover:bg-hocet-dark" data-ai-button>
+    <i class="ph ph-sparkle"></i> {% translate 'Convert with AI' %}
+  </button>
+</div>
+{% endif %}

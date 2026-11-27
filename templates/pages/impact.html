@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load i18n content_tags %}
+
+{% block title %}{{ page.title }} | HOCET — {% translate "Hananasif Orphanage Centre" %}{% endblock %}
+{% block meta_description %}{{ page.subtitle }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+<section data-pb-section="sections" class="relative isolate overflow-hidden bg-white py-16 sm:py-20">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-50" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+            {% for section in page.sections %}
+            <h2 class="text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ section.heading }}</h2>
+            {% for paragraph in section.paragraphs %}
+            <p class="mt-4 text-[15px] leading-relaxed text-ink/70 sm:text-base">{{ paragraph }}</p>
+            {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-hocet py-16 sm:py-20">
+    <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-30" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-5 sm:grid-cols-3">
+            {% for stat in stats %}
+            <article class="rounded-[2rem] border border-white/15 bg-white/10 p-8 text-center backdrop-blur-sm transition-transform duration-300 hover:-translate-y-1">
+                <span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-white/15 text-white">
+                    {% include "partials/icon.html" with name=stat.icon icon_class="h-7 w-7" %}
+                </span>
+                <p class="mt-6 font-display text-5xl font-extrabold tracking-tight text-white">{{ stat.value }}</p>
+                <h3 class="mt-3 font-display text-lg font-bold text-white">{{ stat.display_label }}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-white/70">{{ stat.display_description }}</p>
+            </article>
+            {% empty %}
+            <p class="col-span-full text-center text-white/80">{{ home_text.impact_empty|default:'Impact figures will be published here soon.' }}</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="relative overflow-hidden bg-hocet-soft/40 py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <article class="rounded-3xl border border-white bg-white p-6 shadow-sm">
+                <span class="grid h-11 w-11 place-items-center rounded-2xl bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="graduation" icon_class="h-5 w-5" %}</span>
+                <h3 class="mt-4 font-display text-lg font-bold text-ink">{{ home_text.impact_area1_title|default:'Educational Development' }}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-ink/65">{{ home_text.impact_area1_body|default:'Ordinary Level Secondary Education from Form One to Form Four at HOCET Secondary School.' }}</p>
+            </article>
+            <article class="rounded-3xl border border-white bg-white p-6 shadow-sm">
+                <span class="grid h-11 w-11 place-items-center rounded-2xl bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="heart" icon_class="h-5 w-5" %}</span>
+                <h3 class="mt-4 font-display text-lg font-bold text-ink">{{ home_text.impact_area2_title|default:'Child Development' }}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-ink/65">{{ home_text.impact_area2_body|default:'Confidence, discipline, responsibility and positive values for future opportunities.' }}</p>
+            </article>
+            <article class="rounded-3xl border border-white bg-white p-6 shadow-sm">
+                <span class="grid h-11 w-11 place-items-center rounded-2xl bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="users" icon_class="h-5 w-5" %}</span>
+                <h3 class="mt-4 font-display text-lg font-bold text-ink">{{ home_text.impact_area3_title|default:'Community Engagement' }}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-ink/65">{{ home_text.impact_area3_body|default:'Cooperation and collective responsibility so vulnerable children can access opportunities.' }}</p>
+            </article>
+            <article class="rounded-3xl border border-white bg-white p-6 shadow-sm">
+                <span class="grid h-11 w-11 place-items-center rounded-2xl bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="chart" icon_class="h-5 w-5" %}</span>
+                <h3 class="mt-4 font-display text-lg font-bold text-ink">{{ home_text.impact_area4_title|default:'Institutional Growth' }}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-ink/65">{{ home_text.impact_area4_body|default:'Stronger institutional capacity, better education and sustainable stakeholder relationships.' }}</p>
+            </article>
+        </div>
+        <div class="mt-10 text-center">
+            <a href="{% url 'core:transparency' %}" class="inline-flex h-12 items-center rounded-full bg-hocet px-7 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/20 transition-colors hover:bg-hocet-dark">{{ home_text.impact_reports_label|default:'See Annual & Financial Reports' }}</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

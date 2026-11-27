@@ -1,0 +1,54 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}{{ form_heading }}{% endblock %}
+{% block page_class %}page-content-editor{% endblock %}
+
+{% block dash_content %}
+<div class="ce-page">
+  <header class="ce-hero">
+    <div class="ce-hero-main">
+      <a href="{{ cancel_url }}" class="ce-back"><i class="ph ph-arrow-left me-1"></i> Events & Gallery</a>
+      <span class="ce-eyebrow">Event category</span>
+      <h1>{{ form_heading }}</h1>
+      <p>A category groups events of the same kind, for example all graduation years.</p>
+    </div>
+  </header>
+
+  <form method="post" enctype="multipart/form-data" data-live-form>
+    {% csrf_token %}
+    <div class="ce-savebar">
+      <div class="ce-save-note"><i class="ph ph-info"></i> The cover image is used on the category page and on event cards.</div>
+      <div class="ce-actions"><button type="submit" class="btn btn-primary ce-btn"><i class="ph ph-floppy-disk me-1"></i> Save Category</button></div>
+    </div>
+    {% if form.non_field_errors %}<div class="alert alert-danger">{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>{% endif %}
+    <div class="ce-card">
+      <div class="ce-card-head"><h2 class="ce-card-title"><i class="ph ph-folder-open me-1"></i> Category Details</h2></div>
+      <div class="ce-card-body">
+        <div class="ce-grid">
+          {% for field in form %}
+          <div class="ce-field {% if field.name == 'description' or field.name == 'description_en' or field.name == 'cover_image' %}ce-field-full{% endif %}">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {% if field.name == 'cover_image' %}
+            <div class="ce-preview">{% if form.instance.cover_image %}<img src="{{ form.instance.cover_url }}" alt="">{% endif %}</div>
+            {% endif %}
+            {{ field }}
+            {% if field.field.widget.input_type == 'file' %}{% include "dashboard/partials/field_tools.html" with field=field %}{% endif %}
+            {% if field.help_text %}<div class="form-text text-muted small mt-1">{{ field.help_text }}</div>{% endif %}
+            {% for error in field.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="ce-savebar ce-savebar-bottom">
+      <a href="{{ cancel_url }}" class="btn btn-outline-secondary ce-btn">Cancel</a>
+      <button type="submit" class="btn btn-primary ce-btn"><i class="ph ph-floppy-disk me-1"></i> Save Category</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/trendyadmin/js/form-validation.js' %}"></script>
+{% endblock %}

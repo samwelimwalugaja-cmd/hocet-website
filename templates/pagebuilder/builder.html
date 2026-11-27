@@ -1,0 +1,129 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{{ builder_label }} — HOCET Page Builder</title>
+  <link rel="icon" href="{% static 'images/logos/hocet_blue_logo.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'vendor/trendyadmin/css/phosphor.css' %}">
+  <link rel="stylesheet" href="{% static 'pagebuilder/builder.css' %}">
+  {{ builder_draft|json_script:"pb-draft" }}
+  {{ save_url|json_script:"pb-save-url" }}
+  {{ publish_url|json_script:"pb-publish-url" }}
+  {{ upload_url|json_script:"pb-upload-url" }}
+</head>
+<body class="pb-body">
+
+  <div class="pb-intro" id="pb-intro">
+    <div class="pb-intro-card">
+      <div class="pb-intro-mark">H</div>
+      <div class="pb-intro-brand">HOCET Builder</div>
+      <div class="pb-intro-welcome" id="pb-intro-welcome">Welcome to HOCET Page Builder</div>
+      <div class="pb-intro-loader" id="pb-intro-loader">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+  <script nonce="{{ csp_nonce }}">
+    setTimeout(function () {
+      var overlay = document.getElementById("pb-intro");
+      if (overlay) overlay.classList.add("done");
+    }, 3500);
+  </script>
+
+  <header class="pb-topbar">
+    <div class="pb-brand">
+      <span class="pb-brand-mark">H</span>
+      <span class="pb-brand-text"><strong>HOCET</strong><small>Page Builder</small></span>
+    </div>
+    <div class="pb-topbar-page">
+      <span class="pb-topbar-eyebrow">{% if builder_type == 'home' %}Homepage{% elif builder_type == 'custom' %}Custom page{% else %}Page{% endif %}</span>
+      <span class="pb-topbar-title" id="pb-page-title">{{ builder_label }}</span>
+    </div>
+    <div class="pb-topbar-center">
+      <button type="button" class="pb-icon-btn" id="pb-undo" title="Undo"><i class="ph ph-arrow-counter-clockwise"></i></button>
+      <button type="button" class="pb-icon-btn" id="pb-redo" title="Redo"><i class="ph ph-arrow-clockwise"></i></button>
+      <span class="pb-divider"></span>
+      <div class="pb-devices" role="group" aria-label="Preview size">
+        <button type="button" class="pb-device active" data-device="desktop" title="Desktop"><i class="ph ph-monitor"></i></button>
+        <button type="button" class="pb-device" data-device="tablet" title="Tablet"><i class="ph ph-tablet"></i></button>
+        <button type="button" class="pb-device" data-device="mobile" title="Mobile"><i class="ph ph-device-mobile"></i></button>
+      </div>
+    </div>
+    <div class="pb-topbar-actions">
+      <span class="pb-save-state" id="pb-save-state"><i class="ph ph-info"></i> Changes go live when you publish</span>
+      {% if builder_preview_url %}<a href="{{ builder_preview_url }}" target="_blank" rel="noopener" class="pb-btn pb-btn-ghost"><i class="ph ph-globe-hemisphere-west"></i> View page</a>{% endif %}
+      <button type="button" class="pb-btn pb-btn-primary" id="pb-publish"><i class="ph ph-rocket-launch"></i> Publish</button>
+      <a href="{% url 'dashboard:home' %}" class="pb-icon-btn" title="Back to dashboard"><i class="ph ph-x"></i></a>
+    </div>
+  </header>
+
+  <div class="pb-shell">
+    <aside class="pb-panel pb-panel-left">
+      <div class="pb-panel-tabs">
+        <button type="button" class="pb-panel-tab active" data-panel-tab="sections"><i class="ph ph-squares-four"></i> Sections</button>
+        <button type="button" class="pb-panel-tab" data-panel-tab="widgets"><i class="ph ph-lego"></i> Widgets</button>
+      </div>
+
+      <div class="pb-panel-body" id="pb-sections-panel">
+        <div class="pb-panel-heading">
+          <span>Page structure</span>
+          <button type="button" class="pb-mini-btn" id="pb-add-section"><i class="ph ph-plus"></i> Add</button>
+        </div>
+        <p class="pb-hint">Select a section to edit its content and design. Drag is not needed — use the arrows.</p>
+        <div class="pb-section-list" id="pb-section-list"></div>
+      </div>
+
+      <div class="pb-panel-body hidden" id="pb-widgets-panel">
+        <div class="pb-panel-heading"><span>Add widget</span></div>
+        <p class="pb-hint">Widgets are added to the selected section.</p>
+        <div class="pb-widget-grid">
+          <button type="button" class="pb-widget" data-widget="heading"><i class="ph ph-text-h-one"></i><span>Heading</span></button>
+          <button type="button" class="pb-widget" data-widget="text"><i class="ph ph-paragraph"></i><span>Text</span></button>
+          <button type="button" class="pb-widget" data-widget="image"><i class="ph ph-image"></i><span>Image</span></button>
+          <button type="button" class="pb-widget" data-widget="button"><i class="ph ph-mouse-pointer-click"></i><span>Button</span></button>
+          <button type="button" class="pb-widget" data-widget="spacer"><i class="ph ph-arrows-vertical"></i><span>Spacer</span></button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="pb-stage">
+      <div class="pb-stage-bar">
+        <span class="pb-stage-label"><i class="ph ph-canvas"></i> Live canvas</span>
+        <span class="pb-stage-size" id="pb-stage-size">Desktop · 1280 px</span>
+      </div>
+      <div class="pb-stage-scroll">
+        <div class="pb-canvas" id="pb-canvas">
+          {% if builder_frame_url %}
+          <iframe id="pb-frame" class="pb-frame" src="{{ builder_frame_url }}" title="Live page preview"></iframe>
+          {% else %}
+          <div class="pb-stage-empty">This page has no public preview URL. Use the form editors to manage its content.</div>
+          {% endif %}
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <div class="pb-toast" id="pb-toast" role="status" aria-live="polite"></div>
+
+  <div class="pb-modal" id="pb-modal" hidden>
+    <div class="pb-modal-backdrop" data-modal-close></div>
+    <div class="pb-modal-card" id="pb-modal-card">
+      <div class="pb-modal-head"><h3 id="pb-modal-title">Edit</h3><button type="button" class="pb-icon-btn" data-modal-close><i class="ph ph-x"></i></button></div>
+      <div class="pb-modal-body" id="pb-modal-body"></div>
+      <div class="pb-modal-foot">
+        <button type="button" class="pb-btn pb-btn-ghost" data-modal-close>Cancel</button>
+        <button type="button" class="pb-btn pb-btn-primary" id="pb-modal-save">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{% static 'pagebuilder/builder.js' %}"></script>
+</body>
+</html>

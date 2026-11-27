@@ -1,0 +1,136 @@
+{% extends "dashboard/base.html" %}
+{% load static i18n dashboard_tags %}
+
+{% block title %}{{ form_heading }}{% endblock %}
+
+{% block dash_content %}
+<div class="card">
+  <div class="dash-card-header">
+    <div>
+      <h5 class="dash-card-title">{{ form_heading|default:page.title }}</h5>
+      <span class="dash-card-subtitle">{{ group_label }} &middot; {{ page.subtitle }}</span>
+    </div>
+    <a href="{{ cancel_url }}" class="btn btn-outline-secondary"><i class="ph ph-arrow-left me-1"></i> {{ ui.cancel_action }}</a>
+  </div>
+  <div class="card-body">
+    <form method="post" enctype="multipart/form-data" novalidate data-live-form>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+      <div class="alert alert-danger">{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+      {% endif %}
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="{{ form.group.id_for_label }}">{{ form.group.label }}</label>
+          {{ form.group }}
+          {% for error in form.group.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="{{ form.order.id_for_label }}">{{ form.order.label }}</label>
+          {{ form.order }}
+          {% for error in form.order.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
+          {{ form.full_name }}
+          {% for error in form.full_name.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="{{ form.role.id_for_label }}">{{ form.role.label }}</label>
+          {{ form.role }}
+          {% for error in form.role.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="{{ form.photo.id_for_label }}">{{ form.photo.label }}</label>
+          {{ form.photo }}
+          <div class="form-text">{{ ui.image_help }}</div>
+          <div class="image-preview-wrap" data-preview-for="{{ form.photo.id_for_label }}">
+            {% if form.instance.photo %}<img src="{{ form.instance.photo_url }}" alt="{% translate 'Current image' %}" class="image-preview-img">{% endif %}
+          </div>
+          {% include "dashboard/partials/field_tools.html" with field=form.photo %}
+          {% for error in form.photo.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+          {{ form.phone }}
+          {% for error in form.phone.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+          {{ form.email }}
+          {% for error in form.email.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="{{ form.subject.id_for_label }}">{{ form.subject.label }}</label>
+          {{ form.subject }}
+          {% for error in form.subject.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="{{ form.since_year.id_for_label }}">{{ form.since_year.label }}</label>
+          {{ form.since_year }}
+          {% for error in form.since_year.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="{{ form.bio.id_for_label }}">{{ form.bio.label }}</label>
+          {{ form.bio }}
+          {% for error in form.bio.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-12">
+          <div class="form-check">
+            {{ form.is_active }}
+            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">{{ form.is_active.label }}</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-top">
+        <h6 class="mb-1">{% translate 'Social media' %}</h6>
+        <p class="text-muted small mb-3">{% translate 'Tick only the accounts this person actually has. A link field appears for each ticked account, and only ticked accounts are shown on the website team card.' %}</p>
+        <div class="row g-3">
+          {% for social in social_fields %}
+          <div class="col-md-6">
+            <div class="form-check form-switch mb-2">
+              {{ social.checkbox }}
+              <label class="form-check-label d-flex align-items-center gap-2" for="{{ social.checkbox.id_for_label }}">
+                <i class="ph {{ social.icon }} text-hocet" aria-hidden="true"></i> {{ social.label }}
+              </label>
+            </div>
+            <div class="social-link-field" data-social-target="{{ social.url.name }}"{% if not social.checkbox.value %} style="display:none"{% endif %}>
+              <label class="form-label" for="{{ social.url.id_for_label }}">{{ social.label }} {% translate 'link' %}</label>
+              {{ social.url }}
+              {% for error in social.url.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 mt-4 pt-3 border-top">
+        <button type="submit" class="btn btn-primary"><i class="ph ph-floppy-disk me-1"></i> {{ ui.save_changes }}</button>
+        <a href="{{ cancel_url }}" class="btn btn-outline-secondary">{{ ui.cancel_action }}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/trendyadmin/js/form-validation.js' %}"></script>
+<script>
+(function () {
+    document.querySelectorAll(".social-toggle").forEach(function (input) {
+        var target = document.querySelector('[data-social-target="' + input.dataset.social + '"]');
+        if (!target) { return; }
+        function update() {
+            target.style.display = input.checked ? "" : "none";
+            if (!input.checked) {
+                var field = target.querySelector("input");
+                if (field) { field.value = ""; }
+            }
+        }
+        input.addEventListener("change", update);
+        update();
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% load static content_tags %}
+<article class="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
+    <div class="aspect-square w-full overflow-hidden bg-hocet-soft">
+        {% if member.photo_url %}
+        <img src="{{ member.photo_url }}" alt="{{ member.full_name }}" width="600" height="600" loading="lazy" decoding="async" class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]">
+        {% else %}
+        <img src="{% static 'img/team/sample-default.jpg' %}" alt="{{ member.full_name }}" width="600" height="600" loading="lazy" decoding="async" class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]">
+        {% endif %}
+    </div>
+
+    <div class="flex flex-1 flex-col p-4">
+        <h3 class="font-display text-lg font-bold leading-snug text-slate-900">{{ member.full_name }}</h3>
+        <p class="mt-1 text-sm text-gray-500">{{ member.display_role }}</p>
+        <p class="mt-2 text-xs font-semibold text-hocet">{{ member.get_group_display }}</p>
+        {% if member.subject %}
+        <p class="mt-2 text-xs leading-relaxed text-gray-500"><span class="font-semibold text-slate-700">{{ home_text.team_subject_label|default:'Subject:' }}</span> {{ member.subject }}</p>
+        {% endif %}
+        {% if member.since_year %}
+        <p class="mt-2 text-[11px] font-medium text-gray-400">{% st "team.since" "Since" %} {{ member.since_year }}</p>
+        {% endif %}
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 border-t border-slate-100 px-4 py-3">
+        {% if member.facebook or member.instagram or member.linkedin %}
+        <span class="flex flex-wrap items-center gap-2">
+            {% if member.facebook %}
+            <a href="{{ member.facebook }}" target="_blank" rel="noopener noreferrer" class="grid h-8 w-8 place-items-center rounded-full bg-slate-100 text-slate-600 transition-colors hover:bg-hocet hover:text-white" aria-label="Facebook"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3h-3.1V8.2c0-.9.3-1.5 1.6-1.5H17V4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.6v3h2.7v8h3.2Z"/></svg></a>
+            {% endif %}
+            {% if member.instagram %}
+            <a href="{{ member.instagram }}" target="_blank" rel="noopener noreferrer" class="grid h-8 w-8 place-items-center rounded-full bg-slate-100 text-slate-600 transition-colors hover:bg-hocet hover:text-white" aria-label="Instagram"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+            {% endif %}
+            {% if member.linkedin %}
+            <a href="{{ member.linkedin }}" target="_blank" rel="noopener noreferrer" class="grid h-8 w-8 place-items-center rounded-full bg-slate-100 text-slate-600 transition-colors hover:bg-hocet hover:text-white" aria-label="LinkedIn"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 8.5H4V20h2.5V8.5ZM5.25 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3ZM20 13.4c0-3.2-1.7-4.7-4-4.7-1.8 0-2.6 1-3.1 1.7V8.5H10.5V20H13v-6.1c0-1.6.4-2.6 1.8-2.6 1.3 0 1.9 1 1.9 2.6V20H20v-6.6Z"/></svg></a>
+            {% endif %}
+        </span>
+        {% endif %}
+        {% if member.email or member.phone %}
+        <span class="ml-auto flex flex-wrap items-center gap-2">
+            {% if member.email %}
+            <a href="mailto:{{ member.email }}" class="grid h-8 w-8 place-items-center rounded-full bg-slate-100 text-slate-600 transition-colors hover:bg-hocet hover:text-white" aria-label="Email {{ member.full_name }}">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="m4 7 8 6 8-6"/></svg>
+            </a>
+            {% endif %}
+            {% if member.phone %}
+            <a href="tel:{{ member.phone }}" class="grid h-8 w-8 place-items-center rounded-full bg-slate-100 text-slate-600 transition-colors hover:bg-hocet hover:text-white" aria-label="Call {{ member.full_name }}">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.6 3h1.9l1.4 3.6-1.8 1.3a12 12 0 0 0 5 5l1.3-1.8 3.6 1.4v1.9a2.5 2.5 0 0 1-2.7 2.5C9.4 17.5 3 11.1 3 5.7A2.5 2.5 0 0 1 6.6 3Z"/></svg>
+            </a>
+            {% endif %}
+        </span>
+        {% endif %}
+    </div>
+</article>

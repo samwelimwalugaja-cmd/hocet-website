@@ -1,0 +1,52 @@
+{% load i18n content_tags %}
+<section data-pb-section="hero" class="relative isolate flex min-h-[300px] items-center overflow-hidden bg-[#02263c] lg:min-h-[320px]" aria-labelledby="page-hero-title">
+    <img
+        src="{{ page.image|page_image }}"
+        alt="{{ page.image_alt }}"
+        width="1920"
+        height="1280"
+        fetchpriority="high"
+        decoding="async"
+        class="absolute inset-0 h-full w-full object-cover object-center"
+    >
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#02263c]/95 via-[#033a5c]/85 to-[#0580c7]/40" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#02263c]/65 via-transparent to-[#02263c]/20" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-25 [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-hocet/30 blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative z-10 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+        <nav class="flex flex-wrap items-center gap-2 text-[11px] font-medium text-white/70" aria-label="{% translate 'Breadcrumb' %}">
+            <a href="{% url 'core:home' %}" class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 backdrop-blur transition-colors hover:bg-white/20 hover:text-white">
+                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 10.5 12 3l8.5 7.5M5.5 9.5V20h13V9.5"/>
+                </svg>
+                {% translate "Home" %}
+            </a>
+            <span class="text-white/40" aria-hidden="true">/</span>
+            {% if page.parent %}
+            <a href="{% url page.parent_url %}" class="rounded-full px-1.5 py-1 transition-colors hover:text-white">{{ page.parent }}</a>
+            <span class="text-white/40" aria-hidden="true">/</span>
+            {% endif %}
+            <span class="rounded-full bg-white/15 px-3 py-1.5 text-white backdrop-blur" aria-current="page">{{ page.title }}</span>
+        </nav>
+
+        <div class="mt-7 max-w-3xl">
+            {% if page.eyebrow %}
+            <p class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-white/85 backdrop-blur">
+                <span class="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true"></span>
+                {{ page.eyebrow }}
+            </p>
+            {% endif %}
+            <h1 id="page-hero-title" class="mt-5 text-balance font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-6xl">
+                {{ page.title }}
+            </h1>
+            {% if page.subtitle %}
+            <p class="mt-5 max-w-2xl text-pretty text-sm leading-relaxed text-white/80 sm:text-base lg:text-lg">
+                {{ page.subtitle }}
+            </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-hocet via-sky-300 to-hocet" aria-hidden="true"></div>
+</section>

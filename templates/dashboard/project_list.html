@@ -1,0 +1,70 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block dash_content %}
+<div class="card">
+  <div class="dash-card-header">
+    <div>
+      <h5 class="dash-card-title">{{ page.title }}</h5>
+      <span class="dash-card-subtitle">{{ page.subtitle }}</span>
+    </div>
+    <a href="{% url 'dashboard:project_create' %}" class="btn btn-primary">
+      <i class="ph ph-plus me-1"></i> {{ ui.add_project }}
+    </a>
+  </div>
+  <div class="card-body border-bottom">
+    <form class="search-form" method="get" action="">
+      <button type="submit"><i class="ph ph-magnifying-glass"></i></button>
+      <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="{% translate 'Search projects...' %}">
+    </form>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>{% translate 'Image' %}</th>
+            <th>{% translate 'Project' %}</th>
+            <th>{% translate 'Status' %}</th>
+            <th>{{ ui.target }}</th>
+            <th>{{ ui.raised }}</th>
+            <th>{% translate 'Progress' %}</th>
+            <th class="text-end">{{ ui.news_actions }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for project in projects %}
+          <tr>
+            <td>
+              <img src="{{ project.cover_image_url }}" alt="{{ project.display_title }}" width="64" height="48" loading="lazy" class="rounded" style="width:64px;height:48px;object-fit:cover;">
+            </td>
+            <td><div class="table-user-name">{{ project.title }}</div><div class="table-user-email">{{ project.slug }}</div></td>
+            <td>
+              {% if project.status == 'active' %}<span class="badge badge-soft-success">{% translate 'Ongoing' %}</span>{% else %}<span class="badge badge-soft-primary">{% translate 'Completed' %}</span>{% endif %}
+            </td>
+            <td class="tabular-nums">{{ project.target_display }}</td>
+            <td class="tabular-nums">{{ project.raised_display }}</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="progress flex-grow-1" style="height:6px"><div class="progress-bar" role="progressbar" style="width: {{ project.progress_percent }}%"></div></div>
+                <span class="small">{{ project.progress_percent }}%</span>
+              </div>
+            </td>
+            <td>
+              <div class="d-flex justify-content-end gap-2">
+                <a href="{% url 'dashboard:project_edit' pk=project.pk %}" class="btn btn-sm btn-outline-primary" title="{% translate 'Edit' %}"><i class="ph ph-pencil-simple"></i></a>
+                <a href="{% url 'dashboard:project_delete' pk=project.pk %}" class="btn btn-sm btn-outline-danger" title="{% translate 'Delete' %}"><i class="ph ph-trash"></i></a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-center text-muted py-5">{% translate 'No projects yet.' %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

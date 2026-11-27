@@ -1,0 +1,222 @@
+{% extends "dashboard/base.html" %}
+{% load static i18n %}
+
+{% block title %}{% translate 'Homepage Editor' %}{% endblock %}
+{% block page_class %}page-content-editor{% endblock %}
+
+{% block dash_content %}
+<div class="ce-page">
+  <header class="ce-hero">
+    <div class="ce-hero-main">
+      <span class="ce-eyebrow">{% translate 'Content management' %}</span>
+      <h1>{% translate 'Homepage Editor' %}</h1>
+      <p>{% translate 'Edit every word and image on the homepage and in the site-wide header and footer. Changes are published to the website as soon as you save.' %}</p>
+    </div>
+    <div class="ce-hero-side">
+      <span class="ce-live"><i class="ph ph-circle-fill"></i> {% translate 'Live website' %}</span>
+      <a href="{% url 'pagebuilder:edit' 'home' 'home' %}" target="_blank" rel="noopener" class="btn btn-primary ce-hero-btn pb-launch"><i class="ph ph-magic-wand me-1"></i> {% translate 'Edit with page builder' %}</a>
+      <a href="{% url 'core:home' %}" target="_blank" rel="noopener" class="btn btn-light ce-hero-btn"><i class="ph ph-globe-hemisphere-west me-1"></i> {% translate 'View Website' %}</a>
+    </div>
+  </header>
+
+  <div class="ce-toolbar">
+    <div class="ce-quicklinks">
+      <a href="{% url 'dashboard:page_list' %}" class="ce-quick">
+        <span class="ce-quick-icon"><i class="ph ph-files"></i></span>
+        <span class="ce-quick-text"><strong>{% translate 'Other Page Editors' %}</strong><small>{% translate 'Our School, Our Story, Donate, Contact and more' %}</small></span>
+        <i class="ph ph-caret-right"></i>
+      </a>
+      <a href="{% url 'dashboard:hero_list' %}" class="ce-quick">
+        <span class="ce-quick-icon"><i class="ph ph-images"></i></span>
+        <span class="ce-quick-text"><strong>{% translate 'Hero Slides' %}</strong><small>{% translate 'Manage the large homepage slider images' %}</small></span>
+        <i class="ph ph-caret-right"></i>
+      </a>
+    </div>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" data-live-form>
+    {% csrf_token %}
+
+    <div class="ce-savebar">
+      <div class="ce-save-note"><i class="ph ph-info"></i> {% translate 'Image changes are previewed before saving and published immediately afterwards.' %}</div>
+      <div class="ce-actions">
+        <button type="submit" class="btn btn-primary ce-btn"><i class="ph ph-floppy-disk me-1"></i> {% translate 'Save All Changes' %}</button>
+      </div>
+    </div>
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger">{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+    {% endif %}
+
+    <div class="ce-layout">
+      <aside class="ce-rail">
+        <div class="ce-rail-card">
+          <p class="ce-rail-title">{% translate 'Sections' %}</p>
+          <nav class="ce-rail-nav">
+            {% for section in sections %}
+            <a href="#home-section-{{ forloop.counter }}" class="ce-rail-link" data-accordion-jump="home-trigger-{{ forloop.counter }}">
+              <span>{{ section.title }}</span><span class="ce-rail-count">{{ section.items|length }}</span>
+            </a>
+            {% endfor %}
+          </nav>
+        </div>
+        <div class="ce-rail-hint">{% translate 'Click a section header to open it. Only one section stays open at a time.' %}</div>
+      </aside>
+
+      <div class="ce-content">
+        {% for section in sections %}
+        <section class="ce-card" id="home-section-{{ forloop.counter }}">
+          <div class="ce-card-head">
+            <button type="button" id="home-trigger-{{ forloop.counter }}" class="ce-card-toggle" data-accordion-trigger aria-controls="home-body-{{ forloop.counter }}" aria-expanded="false">
+              <i class="ph ph-folder-open"></i>
+              <span class="ce-card-title">{{ section.title }}</span>
+              <svg class="ce-card-chevron h-4 w-4 shrink-0 text-hocet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <span class="ce-card-meta">{{ section.items|length }} {% translate 'fields' %}</span>
+          </div>
+          <div class="ce-accordion-panel" id="home-body-{{ forloop.counter }}" data-accordion-panel>
+            <div class="ce-card-body">
+              <div class="ce-grid">
+                {% for item in section.items %}
+                <div class="ce-field {% if item.kind == 'image' %}ce-field-full{% endif %}">
+                  <label class="form-label" for="{{ item.main.id_for_label }}">{{ item.label }}</label>
+                  {% if item.preview %}
+                  <div class="ce-preview" data-preview-for="{{ item.main.id_for_label }}">
+                    <img src="{{ item.preview }}" alt="">
+                  </div>
+                  {% elif item.kind == 'image' %}
+                  <div class="ce-preview" data-preview-for="{{ item.main.id_for_label }}"></div>
+                  {% endif %}
+                  {{ item.main }}
+                  {% if item.kind == 'image' %}{% include "dashboard/partials/field_tools.html" with field=item.main %}{% endif %}
+                  {% if item.main.help_text %}<div class="form-text text-muted small mt-1">{{ item.main.help_text }}</div>{% endif %}
+                  {% for error in item.main.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                  {% for extra in item.extras %}
+                  <label class="form-label mt-3" for="{{ extra.field.id_for_label }}">{{ extra.label }}</label>
+                  {{ extra.field }}
+                  {% if extra.field.help_text %}<div class="form-text text-muted small mt-1">{{ extra.field.help_text }}</div>{% endif %}
+                  {% for error in extra.field.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                  {% endfor %}
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </section>
+        {% endfor %}
+
+        <div class="ce-card" id="home-section-order">
+          <div class="ce-card-head"><h2 class="ce-card-title"><i class="ph ph-arrows-down-up me-1"></i> {% translate 'Section order' %}</h2></div>
+          <div class="ce-card-body">
+            <p class="ce-save-note mb-3"><i class="ph ph-info"></i> {% translate 'Move any homepage section up or down. Tick “after footer” to place it below the site footer. Use Delete to remove a section from the website and Restore to bring it back.' %}</p>
+            <div id="home-section-rows">
+              {% for row in home_section_rows %}
+              <div class="home-section-row" data-home-section-row>
+                <input type="hidden" name="section-row-pk" value="{{ row.pk }}">
+                <input type="hidden" name="section-order-{{ row.pk }}" value="{{ row.order }}">
+                <span class="home-section-row-label">{{ row.label }}</span>
+                <div class="ce-actions">
+                  <button type="button" class="btn btn-sm btn-outline-secondary" data-row-up title="{% translate 'Move up' %}"><i class="ph ph-arrow-up"></i></button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" data-row-down title="{% translate 'Move down' %}"><i class="ph ph-arrow-down"></i></button>
+                  <label class="ce-remove-label mb-0"><input type="checkbox" name="section-after-{{ row.pk }}" {% if row.after_footer %}checked{% endif %}> {% translate 'After footer' %}</label>
+                  <button type="submit" name="action" value="delete_section:{{ row.pk }}" class="btn btn-sm btn-outline-danger" title="{% translate 'Delete section' %}"><i class="ph ph-trash me-1"></i>{% translate 'Delete' %}</button>
+                </div>
+              </div>
+              {% empty %}
+              <p class="text-muted small mb-0">{% translate 'No sections are currently shown on the homepage.' %}</p>
+              {% endfor %}
+            </div>
+
+            {% if hidden_section_rows %}
+            <div class="ce-hidden-sections">
+              <p class="ce-rail-title mt-3">{% translate 'Removed sections' %}</p>
+              {% for row in hidden_section_rows %}
+              <div class="home-section-row is-hidden" data-hidden-section-row>
+                <span class="home-section-row-label">{{ row.label }} <small class="text-muted">({% translate 'hidden' %})</small></span>
+                <button type="submit" name="action" value="restore_section:{{ row.pk }}" class="btn btn-sm btn-outline-success"><i class="ph ph-arrow-counter-clockwise me-1"></i>{% translate 'Restore' %}</button>
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="ce-add-section">
+              <p class="ce-rail-title mt-3">{% translate 'Add section' %}</p>
+              <div class="ce-add-section-grid">
+                <select name="add-section-key" class="form-select" aria-label="{% translate 'Section to add' %}">
+                  {% for key, label in add_section_choices %}
+                  <option value="{{ key }}">{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <select name="add-section-position" class="form-select" aria-label="{% translate 'Position' %}">
+                  <option value="above">{% translate 'Above' %}</option>
+                  <option value="below">{% translate 'Below' %}</option>
+                </select>
+                <select name="add-section-target" class="form-select" aria-label="{% translate 'Relative to section' %}">
+                  {% for row in home_section_rows %}
+                  <option value="{{ row.pk }}">{{ row.label }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" name="action" value="add_section" class="btn btn-primary ce-btn" {% if not add_section_choices %}disabled{% endif %}><i class="ph ph-plus me-1"></i>{% translate 'Add section' %}</button>
+              </div>
+              {% if not add_section_choices %}<p class="form-text text-muted small mt-2">{% translate 'All homepage sections are already shown. Delete one first to add it again.' %}</p>{% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="ce-savebar ce-savebar-bottom">
+          <a href="{% url 'dashboard:page_list' %}" class="btn btn-outline-secondary ce-btn">{% translate 'Back to pages' %}</a>
+          <button type="submit" class="btn btn-primary ce-btn"><i class="ph ph-floppy-disk me-1"></i> {% translate 'Save All Changes' %}</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/trendyadmin/js/form-validation.js' %}"></script>
+<script src="{% static 'js/dashboard_sections.js' %}" defer></script>
+<script>
+(function () {
+  var triggers = Array.prototype.slice.call(document.querySelectorAll("[data-accordion-trigger]"));
+
+  function setOpen(trigger, open) {
+    var panel = document.getElementById(trigger.getAttribute("aria-controls"));
+    if (!panel) return;
+    trigger.setAttribute("aria-expanded", String(open));
+    panel.classList.toggle("is-open", open);
+  }
+
+  triggers.forEach(function (trigger) {
+    trigger.addEventListener("click", function () {
+      var shouldOpen = trigger.getAttribute("aria-expanded") !== "true";
+      triggers.forEach(function (other) { setOpen(other, false); });
+      if (shouldOpen) setOpen(trigger, true);
+    });
+  });
+
+  document.querySelectorAll("[data-accordion-jump]").forEach(function (link) {
+    link.addEventListener("click", function () {
+      var trigger = document.getElementById(link.dataset.accordionJump);
+      if (!trigger) return;
+      if (trigger.getAttribute("aria-expanded") !== "true") trigger.click();
+      document.querySelectorAll("[data-accordion-jump]").forEach(function (item) {
+        item.classList.remove("active");
+      });
+      link.classList.add("active");
+    });
+  });
+
+  function openFromHash() {
+    if (!window.location.hash) return;
+    var section = document.getElementById(window.location.hash.substring(1));
+    if (!section) return;
+    var trigger = section.querySelector("[data-accordion-trigger]");
+    if (trigger && trigger.getAttribute("aria-expanded") !== "true") trigger.click();
+  }
+
+  openFromHash();
+  window.addEventListener("hashchange", openFromHash);
+})();
+</script>
+{% endblock %}

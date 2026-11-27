@@ -1,0 +1,32 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block dash_content %}
+<div class="card">
+  <div class="dash-card-header">
+    <div>
+      <h5 class="dash-card-title">{{ application.full_name }}</h5>
+      <span class="dash-card-subtitle">{{ application.email }}</span>
+    </div>
+    <a href="{{ cancel_url }}" class="btn btn-outline-secondary"><i class="ph ph-arrow-left me-1"></i> {% translate 'Back to Applications' %}</a>
+  </div>
+  <div class="card-body">
+    <dl class="row">
+      <dt class="col-sm-3">{% translate 'Full Name' %}</dt><dd class="col-sm-9">{{ application.full_name }}</dd>
+      <dt class="col-sm-3">{% translate 'Email' %}</dt><dd class="col-sm-9"><a href="mailto:{{ application.email }}">{{ application.email }}</a></dd>
+      <dt class="col-sm-3">{% translate 'Phone' %}</dt><dd class="col-sm-9">{{ application.phone|default:'—' }}</dd>
+      <dt class="col-sm-3">{% translate 'Area of Interest' %}</dt><dd class="col-sm-9">{{ application.get_area_of_interest_display }}</dd>
+      <dt class="col-sm-3">{% translate 'Skills / Experience' %}</dt><dd class="col-sm-9">{{ application.skills_experience|default:'—'|linebreaks }}</dd>
+      <dt class="col-sm-3">{% translate 'Why Would You Like to Volunteer?' %}</dt><dd class="col-sm-9">{{ application.motivation|linebreaks }}</dd>
+      <dt class="col-sm-3">{% translate 'Submitted' %}</dt><dd class="col-sm-9">{{ application.created_at|date:"F j, Y, H:i" }}</dd>
+      <dt class="col-sm-3">{% translate 'Status' %}</dt><dd class="col-sm-9">{% if application.is_read %}<span class="badge badge-soft-success">{% translate 'Read' %}</span>{% else %}<span class="badge badge-soft-warning">{% translate 'New' %}</span>{% endif %}</dd>
+    </dl>
+    <div class="d-flex gap-2">
+      <form method="post">{% csrf_token %}<button type="submit" class="btn btn-primary"><i class="ph ph-check me-1"></i> {% translate 'Mark as Read' %}</button></form>
+      <a href="{% url 'dashboard:volunteer_delete' pk=application.pk %}" class="btn btn-outline-danger">{% translate 'Delete' %}</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

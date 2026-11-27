@@ -1,0 +1,51 @@
+{% extends "dashboard/base.html" %}
+{% load i18n dashboard_tags %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block dash_content %}
+<div class="card">
+  <div class="dash-card-header">
+    <div>
+      <h5 class="dash-card-title">{{ page.title }}</h5>
+      <span class="dash-card-subtitle">{{ page.subtitle }}</span>
+    </div>
+    <a href="{% url 'dashboard:program_create' %}" class="btn btn-primary"><i class="ph ph-plus me-1"></i> {% translate 'Add Program' %}</a>
+  </div>
+  <div class="card-body border-bottom">
+    <form class="search-form" method="get" action="">
+      <button type="submit"><i class="ph ph-magnifying-glass"></i></button>
+      <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="{% translate 'Search programs...' %}">
+    </form>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>{% translate 'Image' %}</th><th>{% translate 'Program' %}</th><th>{% translate 'Slug' %}</th><th>{% translate 'Status' %}</th><th class="text-end">{% translate 'Actions' %}</th></tr></thead>
+        <tbody>
+          {% for program in programs %}
+          <tr>
+            <td><img src="{{ program.image_url }}" alt="" width="64" height="48" loading="lazy" class="rounded" style="width:64px;height:48px;object-fit:cover;"></td>
+            <td>
+              <div class="table-user-name">{{ program.title }}</div>
+              <div class="table-user-email">{{ program.title_en }}</div>
+            </td>
+            <td><code>{{ program.slug }}</code></td>
+            <td>{% if program.is_active %}<span class="badge badge-soft-success">{% translate 'Active' %}</span>{% else %}<span class="badge badge-soft-secondary">{% translate 'Inactive' %}</span>{% endif %}</td>
+            <td>
+              <div class="d-flex justify-content-end gap-2">
+                <a href="{{ program.get_absolute_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-info" title="{% translate 'View' %}"><i class="ph ph-eye"></i></a>
+                <a href="{% url 'dashboard:program_edit' pk=program.pk %}" class="btn btn-sm btn-outline-primary" title="{% translate 'Edit' %}"><i class="ph ph-pencil-simple"></i></a>
+                <a href="{% url 'dashboard:program_delete' pk=program.pk %}" class="btn btn-sm btn-outline-danger" title="{% translate 'Delete' %}"><i class="ph ph-trash"></i></a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-5">{% translate 'No programs yet.' %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

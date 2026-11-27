@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{{ page.title }} | HOCET â€” {% translate "Hananasif Orphanage Centre" %}{% endblock %}
+{% block meta_description %}{{ page.subtitle }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+<section id="donate-form" class="relative isolate scroll-mt-28 overflow-hidden bg-white py-16 sm:py-20 lg:py-24">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -left-24 top-1/4 h-72 w-72 rounded-full bg-hocet-soft blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {% if sponsor_child %}
+        {% include "partials/sponsor_child_profile.html" with child=sponsor_child %}
+        {% endif %}
+
+        <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-14">
+            <div class="rounded-[2rem] border border-white bg-white p-5 shadow-[0_35px_90px_rgba(5,128,199,0.12)] sm:p-7 lg:p-8" x-data="pledgeForm('{{ form.amount.value|default:50000 }}', '{{ form.payment_method.value|default:'mobile_money' }}', '{{ form.mobile_network.value|default:'' }}', {{ form.is_recurring.value|yesno:'true,false' }}, '{{ form.recurring_interval.value|default:'monthly' }}')">
+                <div class="flex flex-col gap-4 border-b border-slate-100 pb-8 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-hocet text-white shadow-lg shadow-hocet/25">
+                            {% include "partials/icon.html" with name="heart" icon_class="h-6 w-6" %}
+                        </span>
+                        <div>
+                            <p class="font-display text-base font-bold text-ink">{{ ui.pledge_title }}</p>
+                            <p class="mt-0.5 text-xs text-slate-500">{{ ui.choose_amount }}</p>
+                        </div>
+                    </div>
+                    <span class="inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-50 px-3.5 py-1.5 text-[11px] font-semibold text-emerald-700">
+                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                        {% if project %}{{ project.status_label }}{% else %}{{ page.eyebrow }}{% endif %}
+                    </span>
+                </div>
+
+                {% if project %}
+                <form method="post" action="{% url 'core:donation_form' %}{% if sponsor_child %}?child={{ sponsor_child.slug }}{% endif %}" class="mt-6 space-y-6" novalidate>
+                    {% csrf_token %}
+                    {% include "partials/donation_form_fields.html" %}
+                </form>
+                {% else %}
+                <div class="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center">
+                    <span class="mx-auto grid h-11 w-11 place-items-center rounded-full bg-white text-amber-600 shadow-sm">
+                        {% include "partials/icon.html" with name="heart" icon_class="h-5 w-5" %}
+                    </span>
+                    <p class="mt-4 text-sm leading-relaxed text-amber-800">{{ ui.donation_unavailable }}</p>
+                    <a href="{% url 'core:contact' %}" class="mt-4 inline-flex h-11 items-center justify-center rounded-full bg-amber-600 px-6 font-display text-sm font-semibold text-white transition-colors hover:bg-amber-700">
+                        {% translate "Contact Us" %}
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <aside class="space-y-5 lg:self-start">
+                {% if project %}
+                <div class="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
+                    <div class="relative h-36 overflow-hidden bg-hocet-soft">
+                        <img src="{{ project.cover_image_url }}" alt="{{ project.display_title }}" width="800" height="450" loading="lazy" decoding="async" class="h-full w-full object-cover">
+                        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#02263c]/80 to-transparent" aria-hidden="true"></div>
+                        <span class="absolute bottom-3 left-4 right-4 text-[10px] font-bold uppercase tracking-[0.16em] text-white/75">{{ ui.donation_supports_project }}</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-display text-base font-bold leading-snug text-ink">{{ project.display_title }}</h3>
+                        <p class="mt-2 text-xs leading-relaxed text-ink/60">{{ project.display_summary }}</p>
+                        <div class="mt-4 flex items-center justify-between text-[11px] font-semibold text-slate-400">
+                            <span>{{ ui.raised }}</span>
+                            <span class="tabular-nums">{{ project.progress_percent }}%</span>
+                        </div>
+                        <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow="{{ project.progress_percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ project.display_title }}">
+                            <div class="h-full rounded-full bg-gradient-to-r from-hocet to-sky-300" style="width: {{ project.progress_percent }}%"></div>
+                        </div>
+                        <a href="{% url 'core:donate' %}" class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-hocet transition-colors hover:text-hocet-dark">
+                            {{ ui.change_project }}
+                            {% include "partials/icon.html" with name="arrow-right" icon_class="h-3.5 w-3.5" %}
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
+                    <p class="flex items-center gap-2 text-xs font-semibold text-slate-500">
+                        {% include "partials/icon.html" with name="lock" icon_class="h-4 w-4 text-hocet" %}
+                        {{ ui.secure_giving }}
+                    </p>
+                    <ul class="mt-4 space-y-3">
+                        <li class="flex items-start gap-2.5 text-xs leading-relaxed text-ink/65">
+                            <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+                                {% include "partials/icon.html" with name="check" icon_class="h-3 w-3" %}
+                            </span>
+                            {{ ui.gift_education }}
+                        </li>
+                        <li class="flex items-start gap-2.5 text-xs leading-relaxed text-ink/65">
+                            <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+                                {% include "partials/icon.html" with name="check" icon_class="h-3 w-3" %}
+                            </span>
+                            {{ ui.gift_food }}
+                        </li>
+                        <li class="flex items-start gap-2.5 text-xs leading-relaxed text-ink/65">
+                            <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+                                {% include "partials/icon.html" with name="check" icon_class="h-3 w-3" %}
+                            </span>
+                            {{ ui.gift_care }}
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="relative overflow-hidden rounded-3xl bg-hocet p-6 text-white shadow-[0_25px_70px_rgba(5,128,199,0.25)]">
+                    <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-40" aria-hidden="true"></div>
+                    <div class="relative">
+                        <h3 class="font-display text-lg font-bold">{{ ui.other_ways }}</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-white/75">{{ ui.other_ways_help }}</p>
+                        <a href="{% url 'core:contact' %}" class="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-6 font-display text-sm font-semibold text-hocet transition-colors hover:bg-hocet-soft">
+                            {% translate "Contact Us" %}
+                        </a>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+{% include "partials/payment_methods.html" %}
+{% endblock %}

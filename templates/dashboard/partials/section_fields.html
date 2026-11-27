@@ -1,0 +1,164 @@
+{% load i18n %}
+<div class="ce-layout-row">
+  <div class="ce-field">
+    <label class="form-label" for="{{ section_form.layout.id_for_label }}">{% translate 'Layout' %}</label>
+    {{ section_form.layout }}
+    <div class="form-text text-muted small mt-1">{% translate 'Choose Text only or an image position. This field always stays visible so you can change your mind.' %}</div>
+  </div>
+</div>
+<div class="ce-section-editor" data-layout-editor data-layout="{{ section_form.layout.value|default:'text' }}">
+  <div class="ce-section-text">
+    <div class="ce-heading-block" data-heading-block>
+      <div class="ce-field">
+        <label class="form-label" for="{{ section_form.eyebrow.id_for_label }}">{% translate 'Eyebrow badge' %}</label>
+        {{ section_form.eyebrow }}
+      </div>
+      <div class="ce-field">
+        <label class="form-label" for="{{ section_form.title.id_for_label }}">{% translate 'Section title' %}</label>
+        {{ section_form.title }}
+        {% for error in section_form.title.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="ce-grid">
+        <div class="ce-field">
+          <label class="form-label" for="{{ section_form.heading_side.id_for_label }}">{% translate 'Show heading beside' %}</label>
+          {{ section_form.heading_side }}
+        </div>
+        <div class="ce-field">
+          <label class="form-label" for="{{ section_form.title_align.id_for_label }}">{% translate 'Title alignment' %}</label>
+          {{ section_form.title_align }}
+        </div>
+        <div class="ce-field">
+          <label class="form-label" for="{{ section_form.title_color.id_for_label }}">{% translate 'Title colour' %}</label>
+          {{ section_form.title_color }}
+        </div>
+      </div>
+    </div>
+    <div class="ce-field">
+      <label class="form-label" for="{{ section_form.text_align.id_for_label }}">{% translate 'Paragraph alignment' %}</label>
+      {{ section_form.text_align }}
+    </div>
+    <div class="ce-field">
+      <label class="form-label" for="{{ section_form.body.id_for_label }}">{% translate 'Body paragraphs' %}</label>
+      {{ section_form.body }}
+      {% for error in section_form.body.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="ce-grid">
+      <div class="ce-field">
+        <label class="form-label" for="{{ section_form.button_count.id_for_label }}">{% translate 'Number of buttons' %}</label>
+        {{ section_form.button_count }}
+      </div>
+      <div class="ce-field">
+        <label class="form-label" for="{{ section_form.button_style.id_for_label }}">{% translate 'Button shape' %}</label>
+        {{ section_form.button_style }}
+      </div>
+      <div class="ce-field">
+        <label class="form-label" for="{{ section_form.button_color.id_for_label }}">{% translate 'Button colour' %}</label>
+        {{ section_form.button_color }}
+      </div>
+    </div>
+    <div class="ce-grid">
+      <div class="ce-field">
+        <label class="form-label" for="{{ section_form.button_label.id_for_label }}">{% translate 'First button label' %}</label>
+        {{ section_form.button_label }}
+      </div>
+      <div class="ce-field">
+        <label class="form-label" for="{{ section_form.button_url.id_for_label }}">{% translate 'First button url' %}</label>
+        {{ section_form.button_url }}
+      </div>
+      <div class="ce-field">
+        <label class="form-label" for="{{ section_form.button2_label.id_for_label }}">{% translate 'Second button label' %}</label>
+        {{ section_form.button2_label }}
+      </div>
+      <div class="ce-field">
+        <label class="form-label" for="{{ section_form.button2_url.id_for_label }}">{% translate 'Second button url' %}</label>
+        {{ section_form.button2_url }}
+      </div>
+      {% include "dashboard/partials/icon_picker.html" with icon_field=section_form.button_icon label_suffix="button_label" context_suffix="body" %}
+      {% include "dashboard/partials/icon_picker.html" with icon_field=section_form.button2_icon label_suffix="button2_label" context_suffix="body" %}
+    </div>
+    <div class="ce-field">
+      <label class="ce-switcher mb-0">{{ section_form.tiles_enabled }} {% translate 'Show small tiles under the paragraph' %}</label>
+    </div>
+    <div class="ce-field">
+      <label class="form-label" for="{{ section_form.tiles_text.id_for_label }}">{% translate 'Tile names (one per line)' %}</label>
+      {{ section_form.tiles_text }}
+    </div>
+    <div class="ce-spacing-block">
+      <p class="ce-rail-title">{% translate 'Section spacing in pixels' %}</p>
+      <div class="ce-grid">
+        <div class="ce-field"><label class="form-label" for="{{ section_form.padding_top.id_for_label }}">{% translate 'Padding top' %}</label>{{ section_form.padding_top }}</div>
+        <div class="ce-field"><label class="form-label" for="{{ section_form.padding_bottom.id_for_label }}">{% translate 'Padding bottom' %}</label>{{ section_form.padding_bottom }}</div>
+        <div class="ce-field"><label class="form-label" for="{{ section_form.padding_left.id_for_label }}">{% translate 'Padding left' %}</label>{{ section_form.padding_left }}</div>
+        <div class="ce-field"><label class="form-label" for="{{ section_form.padding_right.id_for_label }}">{% translate 'Padding right' %}</label>{{ section_form.padding_right }}</div>
+        <div class="ce-field"><label class="form-label" for="{{ section_form.margin_top.id_for_label }}">{% translate 'Margin top' %}</label>{{ section_form.margin_top }}</div>
+        <div class="ce-field"><label class="form-label" for="{{ section_form.margin_bottom.id_for_label }}">{% translate 'Margin bottom' %}</label>{{ section_form.margin_bottom }}</div>
+        <div class="ce-field"><label class="form-label" for="{{ section_form.margin_left.id_for_label }}">{% translate 'Margin left' %}</label>{{ section_form.margin_left }}</div>
+        <div class="ce-field"><label class="form-label" for="{{ section_form.margin_right.id_for_label }}">{% translate 'Margin right' %}</label>{{ section_form.margin_right }}</div>
+      </div>
+    </div>
+    <div class="ce-field">
+      <label class="form-label" for="{{ section_form.display_mode.id_for_label }}">{% translate 'Display this section as' %}</label>
+      {{ section_form.display_mode }}
+    </div>
+    <div class="ce-cards-block" data-cards-block>
+      <div class="ce-grid">
+        <div class="ce-field">
+          <label class="form-label" for="{{ section_form.card_count.id_for_label }}">{% translate 'Number of cards' %}</label>
+          {{ section_form.card_count }}
+        </div>
+        <div class="ce-field">
+          <label class="form-label" for="{{ section_form.card_design.id_for_label }}">{% translate 'Card design' %}</label>
+          {{ section_form.card_design }}
+        </div>
+        <div class="ce-field">
+          <label class="form-label" for="{{ section_form.card_size.id_for_label }}">{% translate 'Card height' %}</label>
+          {{ section_form.card_size }}
+        </div>
+      </div>
+      <div class="ce-field">
+        <label class="ce-switcher mb-0">{{ section_form.card_button_enabled }} {% translate 'Show a button on each card' %}</label>
+      </div>
+      {% include "dashboard/partials/section_card.html" with index=1 title_field=section_form.card_title_1 body_field=section_form.card_body_1 image_field=section_form.card_image_1 label_field=section_form.card_button_label_1 url_field=section_form.card_button_url_1 icon_field=section_form.card_button_icon_1 label_suffix="card_button_label_1" context_suffix="card_body_1" %}
+      {% include "dashboard/partials/section_card.html" with index=2 title_field=section_form.card_title_2 body_field=section_form.card_body_2 image_field=section_form.card_image_2 label_field=section_form.card_button_label_2 url_field=section_form.card_button_url_2 icon_field=section_form.card_button_icon_2 label_suffix="card_button_label_2" context_suffix="card_body_2" %}
+      {% include "dashboard/partials/section_card.html" with index=3 title_field=section_form.card_title_3 body_field=section_form.card_body_3 image_field=section_form.card_image_3 label_field=section_form.card_button_label_3 url_field=section_form.card_button_url_3 icon_field=section_form.card_button_icon_3 label_suffix="card_button_label_3" context_suffix="card_body_3" %}
+      {% include "dashboard/partials/section_card.html" with index=4 title_field=section_form.card_title_4 body_field=section_form.card_body_4 image_field=section_form.card_image_4 label_field=section_form.card_button_label_4 url_field=section_form.card_button_url_4 icon_field=section_form.card_button_icon_4 label_suffix="card_button_label_4" context_suffix="card_body_4" %}
+      {% include "dashboard/partials/section_card.html" with index=5 title_field=section_form.card_title_5 body_field=section_form.card_body_5 image_field=section_form.card_image_5 label_field=section_form.card_button_label_5 url_field=section_form.card_button_url_5 icon_field=section_form.card_button_icon_5 label_suffix="card_button_label_5" context_suffix="card_body_5" %}
+      {% include "dashboard/partials/section_card.html" with index=6 title_field=section_form.card_title_6 body_field=section_form.card_body_6 image_field=section_form.card_image_6 label_field=section_form.card_button_label_6 url_field=section_form.card_button_url_6 icon_field=section_form.card_button_icon_6 label_suffix="card_button_label_6" context_suffix="card_body_6" %}
+    </div>
+    <div class="ce-grid">
+      <div class="ce-field">
+        <label class="form-label" for="{{ section_form.order.id_for_label }}">{% translate 'Order' %}</label>
+        {{ section_form.order }}
+      </div>
+      <div class="ce-field">
+        <label class="form-label" for="{{ section_form.is_active.id_for_label }}">{% translate 'Is active' %}</label>
+        {{ section_form.is_active }}
+      </div>
+    </div>
+  </div>
+
+  <div class="ce-section-image">
+    <div class="ce-field">
+      <label class="form-label" for="{{ section_form.image.id_for_label }}">{% translate 'Section image' %}</label>
+      <div class="ce-preview" data-preview-for="{{ section_form.image.id_for_label }}">{% if section_form.image.value %}<img src="{{ section_form.image.value.url }}" alt="">{% endif %}</div>
+      {{ section_form.image }}
+      {% include "dashboard/partials/field_tools.html" with field=section_form.image %}
+    </div>
+    <div class="ce-field ce-field-full">
+      <label class="form-label" for="{{ section_form.image_style.id_for_label }}">{% translate 'Image style' %}</label>
+      {% include "dashboard/partials/section_design.html" with section_form=section_form style_field=section_form.image_style %}
+    </div>
+    <div class="ce-field">
+      <label class="form-label" for="{{ section_form.border_width.id_for_label }}">{% translate 'Border size' %}</label>
+      <div class="ce-border-row">{{ section_form.border_width }}<output data-border-value>{{ section_form.border_width.value|default:0 }}px</output></div>
+    </div>
+    <div class="ce-field">
+      <label class="form-label" for="{{ section_form.image_alt.id_for_label }}">{% translate 'Image alt text' %}</label>
+      {{ section_form.image_alt }}
+    </div>
+    <div class="ce-field ce-field-full">
+      <p class="ce-rail-title">{% translate 'Live preview' %}</p>
+      <div class="ce-live-preview" data-live-preview><img alt="{% translate 'Preview' %}" data-preview-tile></div>
+    </div>
+  </div>
+</div>

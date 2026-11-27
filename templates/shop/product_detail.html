@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{{ product.display_title }} | HOCET{% endblock %}
+{% block meta_description %}{{ product.display_summary }}{% endblock %}
+
+{% block content %}
+<section class="relative isolate overflow-hidden bg-[#02263c]">
+    <img src="{{ product.image_url }}" alt="{{ product.display_title }}" width="1920" height="1080" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover object-center opacity-45">
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#02263c]/95 via-[#033a5c]/85 to-[#0580c7]/40" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-20 [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]" aria-hidden="true"></div>
+
+    <div class="relative mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
+        <a href="{% url 'shop:list' %}" class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[11px] font-semibold text-white/85 backdrop-blur transition-colors hover:bg-white/20 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            {% include "partials/icon.html" with name="arrow-right" icon_class="h-3 w-3 rotate-180" %}
+            {{ ui.shop }}
+        </a>
+        <p class="mt-7 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-white/85 backdrop-blur">{{ product.get_category_display }}</p>
+        <h1 class="mt-4 max-w-3xl text-balance font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">{{ product.display_title }}</h1>
+        <p class="mt-5 max-w-2xl text-pretty text-sm leading-relaxed text-white/80 sm:text-base">{{ product.display_summary }}</p>
+    </div>
+    <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-hocet via-sky-300 to-hocet" aria-hidden="true"></div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-white py-14 sm:py-16">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-14">
+            <div>
+                <div class="overflow-hidden rounded-[2rem] border border-white bg-white shadow-[0_30px_80px_rgba(5,128,199,0.15)]">
+                    <img src="{{ product.image_url }}" alt="{{ product.display_title }}" width="1200" height="800" decoding="async" class="aspect-[16/10] w-full object-cover">
+                </div>
+
+                <div class="mt-10">
+                    <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                        <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                        {{ ui.product_about }}
+                    </p>
+                    <div class="mt-5 space-y-4 text-[15px] leading-relaxed text-ink/70">
+                        {{ product.display_description|linebreaks }}
+                    </div>
+                </div>
+
+                <div class="mt-10 rounded-3xl border border-hocet/15 bg-hocet-soft/50 p-6 sm:p-8">
+                    <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                        <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                        {{ ui.product_impact }}
+                    </p>
+                    <div class="mt-4 text-sm leading-relaxed text-ink/75">{{ product.display_impact|linebreaks }}</div>
+                </div>
+            </div>
+
+            <div>
+                <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-lg shadow-slate-900/5 sm:p-8">
+                    <h2 class="font-display text-2xl font-extrabold tracking-tight text-ink">{{ ui.order_product }}</h2>
+                    <p class="mt-2 text-sm text-ink/60">{{ ui.shop_lead }}</p>
+
+                    <form
+                        method="get"
+                        action="{% url 'shop:checkout' pk=product.pk %}"
+                        class="mt-7 space-y-6"
+                        x-data="orderForm"
+                        data-initial-unit="{{ default_unit }}"
+                        data-initial-quantity="1"
+                    >
+                        <fieldset>
+                            <legend class="block text-sm font-semibold text-ink">{{ ui.choose_unit }}</legend>
+                            <p class="mt-1 text-xs leading-relaxed text-ink/50">{{ ui.choose_unit_help }}</p>
+                            <div class="mt-3 grid gap-2 sm:grid-cols-3">
+                                {% for option in unit_options %}
+                                <label
+                                    class="relative flex cursor-pointer items-center justify-between gap-2 rounded-xl border-2 px-3 py-3 transition-all duration-200 focus-within:ring-2 focus-within:ring-hocet focus-within:ring-offset-1"
+                                    x-bind:class="unit === '{{ option.value }}' ? 'border-hocet bg-hocet-soft/70 text-hocet shadow-sm' : 'border-slate-200 bg-white text-ink/70 hover:border-hocet/40 hover:bg-hocet-soft/30'"
+                                >
+                                    <input
+                                        type="radio"
+                                        name="unit"
+                                        value="{{ option.value }}"
+                                        data-unit-option
+                                        data-unit-price="{{ option.price }}"
+                                        x-model="unit"
+                                        class="sr-only"
+                                        {% if default_unit == option.value %}checked{% endif %}
+                                    >
+                                    <span class="min-w-0 text-left">
+                                        <span class="block text-xs font-bold leading-tight">{{ option.label }}</span>
+                                        <span class="mt-1 block text-[10px] font-semibold tabular-nums opacity-70">{{ option.price_label }} TZS</span>
+                                    </span>
+                                    <span class="grid h-4 w-4 shrink-0 place-items-center rounded-full border-2 border-current opacity-60" aria-hidden="true">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                                    </span>
+                                </label>
+                                {% empty %}
+                                <p class="text-sm text-ink/60">—</p>
+                                {% endfor %}
+                            </div>
+                        </fieldset>
+
+                        <div>
+                            <label for="quantity" class="block text-sm font-semibold text-ink">{{ ui.quantity }}</label>
+                            <p class="mt-1 text-xs leading-relaxed text-ink/50">{{ ui.quantity_help }}</p>
+                            <div class="mt-3 flex items-stretch gap-2">
+                                <button
+                                    type="button"
+                                    x-on:click="decrease"
+                                    class="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-lg font-bold text-hocet transition-colors hover:border-hocet/40 hover:bg-hocet-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet"
+                                    aria-label="-"
+                                >−</button>
+                                <input
+                                    type="number"
+                                    id="quantity"
+                                    name="quantity"
+                                    min="1"
+                                    step="1"
+                                    inputmode="numeric"
+                                    value="1"
+                                    x-model.number="quantity"
+                                    x-on:blur="normalize"
+                                    class="block h-12 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-center text-base font-bold tabular-nums text-ink shadow-sm outline-none transition-colors placeholder:text-slate-400 focus:border-hocet focus:ring-2 focus:ring-hocet/20"
+                                >
+                                <button
+                                    type="button"
+                                    x-on:click="increase"
+                                    class="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-lg font-bold text-hocet transition-colors hover:border-hocet/40 hover:bg-hocet-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet"
+                                    aria-label="+"
+                                >+</button>
+                            </div>
+                        </div>
+
+                        <div class="rounded-2xl border border-hocet/20 bg-hocet-soft/70 p-5">
+                            <div class="flex items-end justify-between gap-4">
+                                <div class="min-w-0">
+                                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-hocet/75">{{ ui.total_price }}</p>
+                                    <p class="mt-1.5 text-[11px] font-medium tabular-nums text-ink/55">
+                                        <span x-text="currentQuantity">1</span>
+                                        ×
+                                        <span x-text="currentPriceLabel">0</span>
+                                        TZS
+                                    </p>
+                                </div>
+                                <p class="shrink-0 font-display text-2xl font-extrabold tabular-nums text-hocet sm:text-3xl">
+                                    <span x-text="totalPriceLabel">0</span>
+                                    <span class="ml-0.5 text-xs font-bold">TZS</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <p class="text-xs leading-relaxed text-ink/55">{{ ui.checkout_next_step }}</p>
+
+                        <button type="submit" class="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-hocet px-6 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                            {{ ui.order_product }}
+                            {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4" %}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

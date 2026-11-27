@@ -1,0 +1,78 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block dash_content %}
+<div class="card">
+  <div class="dash-card-header">
+    <div>
+      <h5 class="dash-card-title">{{ page.title }}</h5>
+      <span class="dash-card-subtitle">{{ page.subtitle }}</span>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <form method="post" action="{% url 'dashboard:contact_mark_all_read' %}">{% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-outline-primary"><i class="ph ph-checks me-1"></i> {% translate 'Mark all as read' %}</button>
+      </form>
+      <a href="{% url 'dashboard:contact_list' %}?starred=1" class="btn btn-sm {% if starred_only %}btn-warning{% else %}btn-outline-warning{% endif %}"><i class="ph ph-star me-1"></i> {% translate 'Starred' %} ({{ dash_counts.starred_messages|default:0 }})</a>
+    </div>
+  </div>
+  <div class="card-body border-bottom">
+    <form class="search-form" method="get" action="">
+      {% if request.GET.read %}<input type="hidden" name="read" value="{{ request.GET.read }}">{% endif %}
+      {% if request.GET.starred %}<input type="hidden" name="starred" value="{{ request.GET.starred }}">{% endif %}
+      <button type="submit"><i class="ph ph-magnifying-glass"></i></button>
+      <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="{% translate 'Search messages...' %}">
+    </form>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <a href="{% url 'dashboard:contact_list' %}" class="btn btn-sm {% if not request.GET.read and not request.GET.starred %}btn-primary{% else %}btn-outline-secondary{% endif %}">{% translate 'All' %}</a>
+      <a href="{% url 'dashboard:contact_list' %}?read=0" class="btn btn-sm {% if request.GET.read == '0' %}btn-primary{% else %}btn-outline-secondary{% endif %}">{% translate 'Unread' %}</a>
+      <a href="{% url 'dashboard:contact_list' %}?read=1" class="btn btn-sm {% if request.GET.read == '1' %}btn-primary{% else %}btn-outline-secondary{% endif %}">{% translate 'Read' %}</a>
+      <a href="{% url 'dashboard:contact_list' %}?starred=1" class="btn btn-sm {% if request.GET.starred == '1' %}btn-warning{% else %}btn-outline-warning{% endif %}"><i class="ph ph-star me-1"></i> {% translate 'Starred only' %}</a>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th class="text-center" style="width:44px"><i class="ph ph-star"></i></th>
+            <th>{% translate 'Name' %}</th>
+            <th>{% translate 'Subject' %}</th>
+            <th>{% translate 'Date' %}</th>
+            <th>{% translate 'Status' %}</th>
+            <th class="text-end">{{ ui.news_actions }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for msg in contacts %}
+          <tr>
+            <td class="text-center">
+              <form method="post" action="{% url 'dashboard:contact_star' pk=msg.pk %}?next={{ request.get_full_path|urlencode }}">{% csrf_token %}
+                <button type="submit" class="msg-star {% if msg.is_starred %}active{% endif %}" title="{% if msg.is_starred %}{% translate 'Remove star' %}{% else %}{% translate 'Star this message' %}{% endif %}"><i class="ph ph-star{% if msg.is_starred %} ph-fill{% endif %}"></i></button>
+              </form>
+            </td>
+            <td><div class="table-user-name"><a href="{% url 'dashboard:contact_detail' pk=msg.pk %}">{{ msg.name }}</a></div><div class="table-user-email">{{ msg.email }}</div>{% if msg.phone %}<div class="table-user-email">{{ msg.phone }}</div>{% endif %}</td>
+            <td><a href="{% url 'dashboard:contact_detail' pk=msg.pk %}">{{ msg.subject }}</a></td>
+            <td>{{ msg.created_at|date:"d M Y" }}</td>
+            <td>
+              {% if msg.is_read %}<span class="badge badge-soft-secondary">{% translate 'Read' %}</span>{% else %}<span class="badge badge-soft-warning">{% translate 'New' %}</span>{% endif %}
+            </td>
+            <td class="text-end">
+              <div class="d-flex justify-content-end gap-1">
+                <a href="{% url 'dashboard:contact_detail' pk=msg.pk %}" class="btn btn-sm btn-outline-primary">{% translate 'View' %}</a>
+                <form method="post" action="{% url 'dashboard:contact_delete' pk=msg.pk %}">{% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('{% translate "Move this message to trash?" %}');">{% translate 'Delete' %}</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-5">{% translate 'No messages yet.' %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

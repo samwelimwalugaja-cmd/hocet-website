@@ -1,0 +1,82 @@
+{% extends "dashboard/base.html" %}
+{% load static i18n dashboard_tags %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block dash_content %}
+<div class="card">
+  <div class="dash-card-header">
+    <div>
+      <h5 class="dash-card-title">{{ form_heading|default:page.title }}</h5>
+      <span class="dash-card-subtitle">{{ page.subtitle }}</span>
+    </div>
+    <a href="{{ cancel_url }}" class="btn btn-outline-secondary"><i class="ph ph-arrow-left me-1"></i> {{ ui.cancel_action }}</a>
+  </div>
+  <div class="card-body">
+    <form method="post" enctype="multipart/form-data" novalidate data-live-form>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+      <div class="alert alert-danger">
+        {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="row g-3">
+        {% for field in form %}
+        {% if field.field.widget.input_type == 'checkbox' %}
+        <div class="col-12">
+          <div class="form-check">
+            {{ field }}
+            <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          </div>
+          {% if field.help_text %}<div class="form-text text-muted small mt-1">{{ field.help_text }}</div>{% endif %}
+          <div class="field-error invalid-feedback d-block" data-error-for="{{ field.id_for_label }}">
+            {% for error in field.errors %}<div>{{ error }}</div>{% endfor %}
+          </div>
+        </div>
+        {% else %}
+        <div class="col-md-6">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+
+          {% if field.field.widget.input_type == 'file' %}
+          {% if 'video' in field.field.widget.attrs.accept %}
+          <div class="form-text">{% translate 'Upload a video file (max 100MB). Leave empty if you use an online link.' %}</div>
+          {% if field.value %}<div class="form-text"><a href="{{ field.value|image_url }}" target="_blank" rel="noopener">{% translate 'View current video' %}</a></div>{% endif %}
+          {% elif 'pdf' in field.field.widget.attrs.accept %}
+          <div class="form-text">{% translate 'Upload a PDF document (max 10MB).' %}</div>
+          {% if field.value %}<div class="form-text"><a href="{{ field.value|image_url }}" target="_blank" rel="noopener">{% translate 'View current PDF' %}</a></div>{% endif %}
+          {% else %}
+          <div class="form-text">{{ ui.image_help }}</div>
+          <div class="image-preview-wrap" data-preview-for="{{ field.id_for_label }}">
+            {% if field.value %}
+            <img src="{{ field.value|image_url }}" alt="{% translate 'Current image' %}" class="image-preview-img">
+            {% endif %}
+          </div>
+          {% endif %}
+          {% endif %}
+
+          {% if field.help_text %}<div class="form-text text-muted small mt-1">{{ field.help_text }}</div>{% endif %}
+
+          {% include "dashboard/partials/field_tools.html" with field=field %}
+
+          <div class="field-error invalid-feedback d-block" data-error-for="{{ field.id_for_label }}">
+            {% for error in field.errors %}<div>{{ error }}</div>{% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+
+      <div class="d-flex gap-2 mt-4 pt-3 border-top">
+        <button type="submit" class="btn btn-primary"><i class="ph ph-floppy-disk me-1"></i> {{ ui.save_changes }}</button>
+        <a href="{{ cancel_url }}" class="btn btn-outline-secondary">{{ ui.cancel_action }}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/trendyadmin/js/form-validation.js' %}"></script>
+{% endblock %}

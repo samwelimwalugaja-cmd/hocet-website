@@ -1,0 +1,413 @@
+{% extends "dashboard/base.html" %}
+{% load static i18n content_tags %}
+
+{% block title %}{{ page_label }} - {% translate 'Page Editor' %}{% endblock %}
+{% block page_class %}page-content-editor{% endblock %}
+
+{% block dash_content %}
+<div class="ce-page">
+  <header class="ce-hero">
+    <div class="ce-hero-main">
+      <a href="{% url 'dashboard:page_list' %}" class="ce-back"><i class="ph ph-arrow-left me-1"></i> {% translate 'All pages' %}</a>
+      <span class="ce-eyebrow">{% translate 'Page editor' %} &middot; /{{ page_key }}</span>
+      <h1>{{ page_label }}</h1>
+      <p>{% translate 'Edit the text and images below. Uploads appear on the website as soon as you save.' %}</p>
+    </div>
+    <div class="ce-hero-side">
+      <span class="ce-live"><i class="ph ph-circle-fill"></i> {% translate 'Live website' %}</span>
+      <a href="{% url 'pagebuilder:edit' 'standard' page_key %}" target="_blank" rel="noopener" class="btn btn-primary ce-hero-btn pb-launch"><i class="ph ph-magic-wand me-1"></i> {% translate 'Edit with page builder' %}</a>
+      {% if page_url %}<a href="{{ page_url }}" target="_blank" rel="noopener" class="btn btn-light ce-hero-btn"><i class="ph ph-globe-hemisphere-west me-1"></i> {% translate 'View page' %}</a>{% endif %}
+      <a href="{% url 'dashboard:custom_page_create' %}" class="btn btn-light ce-hero-btn"><i class="ph ph-file-plus me-1"></i> {% translate 'Add Page' %}</a>
+      <a href="{% url 'dashboard:page_list' %}" class="btn btn-danger ce-hero-btn ce-danger-btn" title="{% translate 'Delete a page you created' %}"><i class="ph ph-trash me-1"></i> {% translate 'Delete Pages' %}</a>
+    </div>
+  </header>
+
+  <div class="ce-toolbar">
+    <div class="ce-switcher dropdown">
+      <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" id="ce-page-switch" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="ph ph-swap me-1"></i> {% translate 'Switch page' %}: {{ page_label }}
+      </button>
+      <ul class="dropdown-menu" aria-labelledby="ce-page-switch">
+        {% for key, label, group in all_pages %}
+        <li><a class="dropdown-item {% if key == page_key %}active{% endif %}" href="{% url 'dashboard:page_edit' page_key=key %}">{{ label }} <small class="text-muted">/{{ key }}</small></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="ce-save-note ms-auto"><i class="ph ph-info"></i> {% translate 'All sections are open. Edit the fields below and save when you are done.' %}</div>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" data-live-form>
+    {% csrf_token %}
+
+    <div class="ce-savebar">
+      <div class="ce-save-note"><i class="ph ph-check-circle"></i> {% translate 'Changes are saved to the live website.' %}</div>
+      <div class="ce-actions">
+        <button type="submit" class="btn btn-primary ce-btn"><i class="ph ph-floppy-disk me-1"></i> {% translate 'Save Changes' %}</button>
+      </div>
+    </div>
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger">{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+    {% endif %}
+
+    <div class="ce-layout">
+      <aside class="ce-rail">
+        <div class="ce-rail-card">
+          <p class="ce-rail-title">{% translate 'Sections on this page' %}</p>
+          <nav class="ce-rail-nav">
+            {% for group in groups %}
+            <a href="#page-section-{{ forloop.counter }}" class="ce-rail-link" data-accordion-jump="page-trigger-{{ forloop.counter }}">
+              <span>{{ group.title }}</span><span class="ce-rail-count">{{ group.fields|length }}</span>
+            </a>
+            {% endfor %}
+          </nav>
+        </div>
+        <div class="ce-rail-hint">{% translate 'Click a section header to open it. Only one section stays open at a time. Uploaded images preview instantly.' %}</div>
+      </aside>
+
+      <div class="ce-content">
+        {% if section_rows %}
+        <section class="ce-card">
+          <div class="ce-card-head">
+            <button type="button" class="ce-card-toggle" data-accordion-trigger aria-expanded="false">
+              <i class="ph ph-list-numbers"></i>
+              <span class="ce-card-title">{% translate 'Section order' %}</span>
+            </button>
+            <span class="ce-card-meta">{{ section_rows|length }} {% translate 'sections' %}</span>
+          </div>
+          <div class="ce-accordion-panel" data-accordion-panel>
+            <div class="ce-card-body">
+              <p class="ce-rail-hint">{% translate 'Set the order of sections and hide the ones you do not want on the website.' %}</p>
+              <div class="ce-grid">
+                {% for row in section_rows %}
+                <div class="ce-field">
+                  <label class="form-label" for="{{ row.order_field.id_for_label }}">{{ row.label }}</label>
+                  <div class="d-flex align-items-center gap-3">
+                    {{ row.order_field }}
+                    <label class="form-label mb-0" for="{{ row.visible_field.id_for_label }}">{% translate 'Visible' %}</label>
+                    {{ row.visible_field }}
+                  </div>
+                  {% for error in row.order_field.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </section>
+        {% endif %}
+        {% for group in groups %}
+        <section class="ce-card" id="page-section-{{ forloop.counter }}">
+          <div class="ce-card-head">
+            <button type="button" id="page-trigger-{{ forloop.counter }}" class="ce-card-toggle" data-accordion-trigger aria-controls="page-body-{{ forloop.counter }}" aria-expanded="false">
+              <i class="ph ph-folder-open"></i>
+              <span class="ce-card-title">{{ group.title }}</span>
+              <svg class="ce-card-chevron h-4 w-4 shrink-0 text-hocet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <span class="ce-card-meta">{{ group.fields|length }} {% translate 'fields' %}</span>
+          </div>
+          <div class="ce-accordion-panel" id="page-body-{{ forloop.counter }}" data-accordion-panel>
+            <div class="ce-card-body">
+              <div class="ce-grid">
+                {% for item in group.fields %}
+                <div class="ce-field {% if item.kind == 'image' %}ce-field-full{% endif %}">
+                  <label class="form-label" for="{{ item.main.id_for_label }}">{{ item.main.label }}</label>
+                  {% if item.kind == 'image' %}
+                  <div class="ce-preview" data-preview-for="{{ item.main.id_for_label }}">
+                    {% if item.value %}<img src="{{ item.value|page_image }}" alt="">{% endif %}
+                  </div>
+                  {% endif %}
+                  {{ item.main }}
+                  {% if item.kind == 'image' %}
+                  {% include "dashboard/partials/field_tools.html" with field=item.main %}
+                  <div class="form-check mt-2">
+                    {{ item.clear }}
+                    <label class="form-check-label small" for="{{ item.clear.id_for_label }}">{% translate 'Remove this image and use the default' %}</label>
+                  </div>
+                  {% endif %}
+                  {% if item.main.help_text %}<div class="form-text text-muted small mt-1">{{ item.main.help_text }}</div>{% endif %}
+                  {% for error in item.main.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                  {% if item.alt %}
+                  <label class="form-label mt-3" for="{{ item.alt.id_for_label }}">{{ item.alt.label }}</label>
+                  {{ item.alt }}
+                  {% if item.alt.help_text %}<div class="form-text text-muted small mt-1">{{ item.alt.help_text }}</div>{% endif %}
+                  {% for error in item.alt.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                  {% endif %}
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </section>
+        {% endfor %}
+
+        {% if page_key == 'contact' %}
+        <section class="ce-card" id="contact-form-builder">
+          <div class="ce-card-head">
+            <button type="button" class="ce-card-toggle" data-accordion-trigger aria-controls="contact-form-body" aria-expanded="false">
+              <i class="ph ph-textbox"></i>
+              <span class="ce-card-title">{% translate 'Contact form fields' %}</span>
+            </button>
+            <span class="ce-card-meta">{% translate 'Add, rename, reorder or remove fields' %}</span>
+          </div>
+          <div class="ce-accordion-panel" id="contact-form-body" data-accordion-panel>
+            <div class="ce-card-body">
+              <p class="ce-rail-hint">{% translate 'Every change here appears on the public contact form immediately. Use the name as a short unique identifier, for example: organisation.' %}</p>
+              {{ form_fields_formset.management_form }}
+              {% for error in form_fields_formset.non_form_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+              <div id="contact-fields-rows">
+                {% for ff in form_fields_formset %}
+                <div class="ce-field ce-field-full mb-4" data-formset-row>
+                  {% if ff.instance.pk %}{{ ff.id }}{% endif %}
+                  <div class="ce-grid">
+                    <div class="ce-field">
+                      <label class="form-label" for="{{ ff.key.id_for_label }}">{% translate 'Field name' %}</label>
+                      {{ ff.key }}
+                      {% for error in ff.key.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="ce-field">
+                      <label class="form-label" for="{{ ff.label.id_for_label }}">{% translate 'Label' %}</label>
+                      {{ ff.label }}
+                      {% for error in ff.label.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="ce-field ce-field-full">
+                      <label class="form-label" for="{{ ff.placeholder.id_for_label }}">{% translate 'Placeholder' %}</label>
+                      {{ ff.placeholder }}
+                      {% for error in ff.placeholder.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="ce-field">
+                      <label class="form-label" for="{{ ff.field_type.id_for_label }}">{% translate 'Type' %}</label>
+                      {{ ff.field_type }}
+                    </div>
+                    <div class="ce-field">
+                      <label class="form-label" for="{{ ff.order.id_for_label }}">{% translate 'Order' %}</label>
+                      {{ ff.order }}
+                    </div>
+                    <div class="ce-field">
+                      <label class="form-label" for="{{ ff.is_required.id_for_label }}">{% translate 'Required' %}</label>
+                      {{ ff.is_required }}
+                    </div>
+                    <div class="ce-field">
+                      <label class="form-label" for="{{ ff.is_active.id_for_label }}">{% translate 'Show on form' %}</label>
+                      {{ ff.is_active }}
+                    </div>
+                    <div class="ce-field">
+                      <label class="form-label" for="{{ ff.DELETE.id_for_label }}">{% translate 'Remove field' %}</label>
+                      {{ ff.DELETE }}
+                    </div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+              <button type="button" class="btn btn-outline-primary btn-sm" data-formset-add data-prefix="form_fields" data-max="30">{% translate 'Add another field' %}</button>
+              <template id="contact-field-empty">
+                <div class="ce-field ce-field-full mb-4" data-formset-row>
+                  <div class="ce-grid">
+                    <div class="ce-field">
+                      <label class="form-label">{% translate 'Field name' %}</label>
+                      {{ form_fields_formset.empty_form.key }}
+                    </div>
+                    <div class="ce-field">
+                      <label class="form-label">{% translate 'Label' %}</label>
+                      {{ form_fields_formset.empty_form.label }}
+                    </div>
+                    <div class="ce-field ce-field-full">
+                      <label class="form-label">{% translate 'Placeholder' %}</label>
+                      {{ form_fields_formset.empty_form.placeholder }}
+                    </div>
+                    <div class="ce-field">
+                      <label class="form-label">{% translate 'Type' %}</label>
+                      {{ form_fields_formset.empty_form.field_type }}
+                    </div>
+                    <div class="ce-field">
+                      <label class="form-label">{% translate 'Order' %}</label>
+                      {{ form_fields_formset.empty_form.order }}
+                    </div>
+                    <div class="ce-field">
+                      <label class="form-label">{% translate 'Required' %}</label>
+                      {{ form_fields_formset.empty_form.is_required }}
+                    </div>
+                    <div class="ce-field">
+                      <label class="form-label">{% translate 'Show on form' %}</label>
+                      {{ form_fields_formset.empty_form.is_active }}
+                    </div>
+                    <div class="ce-field">
+                      <label class="form-label">{% translate 'Remove field' %}</label>
+                      {{ form_fields_formset.empty_form.DELETE }}
+                    </div>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </section>
+
+        <section class="ce-card" id="contact-email-delivery">
+          <div class="ce-card-head">
+            <button type="button" class="ce-card-toggle" data-accordion-trigger aria-controls="contact-email-body" aria-expanded="false">
+              <i class="ph ph-envelope"></i>
+              <span class="ce-card-title">{% translate 'Email delivery' %}</span>
+            </button>
+            <span class="ce-card-meta">{% translate 'Where visitor messages are sent' %}</span>
+          </div>
+          <div class="ce-accordion-panel" id="contact-email-body" data-accordion-panel>
+            <div class="ce-card-body">
+              <div class="ce-grid">
+                <div class="ce-field ce-field-full">
+                  <label class="form-label" for="{{ delivery_form.contact_email.id_for_label }}">{% translate 'Receive messages at' %}</label>
+                  {{ delivery_form.contact_email }}
+                  {% if delivery_form.contact_email.help_text %}<div class="form-text text-muted small mt-1">{{ delivery_form.contact_email.help_text }}</div>{% endif %}
+                  {% for error in delivery_form.contact_email.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="ce-field ce-field-full">
+                  <label class="form-label" for="{{ delivery_form.contact_share_all.id_for_label }}">{% translate 'Also copy all registered @hocet.or.tz addresses' %}</label>
+                  {{ delivery_form.contact_share_all }}
+                  {% if delivery_form.contact_share_all.help_text %}<div class="form-text text-muted small mt-1">{{ delivery_form.contact_share_all.help_text }}</div>{% endif %}
+                </div>
+              </div>
+
+              <div class="mt-3">
+                <button type="submit" formaction="{% url 'dashboard:contact_test_email' %}" formmethod="post" class="btn btn-outline-secondary btn-sm"><i class="ph ph-paper-plane-tilt me-1"></i> {% translate 'Send a test email' %}</button>
+                <span class="ce-rail-hint">{% translate 'Save first, then use this to confirm messages reach the address above.' %}</span>
+              </div>
+
+              <h3 class="ce-rail-title mt-4">{% translate 'Registered @hocet.or.tz addresses' %}</h3>
+              <p class="ce-rail-hint">{% translate 'Add addresses such as samweli@hocet.or.tz. Staff email addresses registered by the administrator are included automatically when sharing is enabled.' %}</p>
+              {{ recipients_formset.management_form }}
+              {% for error in recipients_formset.non_form_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+              <div id="contact-recipients-rows">
+                {% for recipient in recipients_formset %}
+                <div class="ce-field ce-field-full mb-3" data-formset-row>
+                  {% if recipient.instance.pk %}{{ recipient.id }}{% endif %}
+                  <div class="ce-grid">
+                    <div class="ce-field">
+                      <label class="form-label" for="{{ recipient.email.id_for_label }}">{% translate 'Email address' %}</label>
+                      {{ recipient.email }}
+                      {% for error in recipient.email.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="ce-field">
+                      <label class="form-label" for="{{ recipient.is_active.id_for_label }}">{% translate 'Active' %}</label>
+                      {{ recipient.is_active }}
+                    </div>
+                    <div class="ce-field">
+                      <label class="form-label" for="{{ recipient.DELETE.id_for_label }}">{% translate 'Remove' %}</label>
+                      {{ recipient.DELETE }}
+                    </div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+              <button type="button" class="btn btn-outline-primary btn-sm" data-formset-add data-prefix="recipients" data-max="50">{% translate 'Add another recipient' %}</button>
+              <template id="contact-recipient-empty">
+                <div class="ce-field ce-field-full mb-3" data-formset-row>
+                  <div class="ce-grid">
+                    <div class="ce-field">
+                      <label class="form-label">{% translate 'Email address' %}</label>
+                      {{ recipients_formset.empty_form.email }}
+                    </div>
+                    <div class="ce-field">
+                      <label class="form-label">{% translate 'Active' %}</label>
+                      {{ recipients_formset.empty_form.is_active }}
+                    </div>
+                    <div class="ce-field">
+                      <label class="form-label">{% translate 'Remove' %}</label>
+                      {{ recipients_formset.empty_form.DELETE }}
+                    </div>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </section>
+        {% endif %}
+
+        <div class="ce-savebar ce-savebar-bottom">
+          <a href="{% url 'dashboard:page_list' %}" class="btn btn-outline-secondary ce-btn">{% translate 'Back to pages' %}</a>
+          <button type="submit" class="btn btn-primary ce-btn"><i class="ph ph-floppy-disk me-1"></i> {% translate 'Save Changes' %}</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/trendyadmin/js/form-validation.js' %}"></script>
+<script>
+(function () {
+  var triggers = Array.prototype.slice.call(document.querySelectorAll("[data-accordion-trigger]"));
+
+  function setOpen(trigger, open) {
+    var panel = document.getElementById(trigger.getAttribute("aria-controls"));
+    if (!panel) return;
+    trigger.setAttribute("aria-expanded", String(open));
+    panel.classList.toggle("is-open", open);
+  }
+
+  triggers.forEach(function (trigger) {
+    trigger.addEventListener("click", function () {
+      var shouldOpen = trigger.getAttribute("aria-expanded") !== "true";
+      triggers.forEach(function (other) { setOpen(other, false); });
+      if (shouldOpen) setOpen(trigger, true);
+    });
+  });
+
+  document.querySelectorAll("[data-accordion-jump]").forEach(function (link) {
+    link.addEventListener("click", function () {
+      var trigger = document.getElementById(link.dataset.accordionJump);
+      if (!trigger) return;
+      if (trigger.getAttribute("aria-expanded") !== "true") trigger.click();
+      document.querySelectorAll("[data-accordion-jump]").forEach(function (item) {
+        item.classList.remove("active");
+      });
+      link.classList.add("active");
+    });
+  });
+
+  function openFromHash() {
+    if (!window.location.hash) return;
+    var section = document.getElementById(window.location.hash.substring(1));
+    if (!section) return;
+    var trigger = section.querySelector("[data-accordion-trigger]");
+    if (trigger && trigger.getAttribute("aria-expanded") !== "true") trigger.click();
+  }
+
+  openFromHash();
+  window.addEventListener("hashchange", openFromHash);
+
+  var contactTrigger = document.querySelector("#contact-form-builder [data-accordion-trigger]");
+  if (contactTrigger && !window.location.hash) contactTrigger.click();
+
+  var containers = {
+    form_fields: "contact-fields-rows",
+    recipients: "contact-recipients-rows",
+  };
+  var templates = {
+    form_fields: "contact-field-empty",
+    recipients: "contact-recipient-empty",
+  };
+
+  document.querySelectorAll("[data-formset-add]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var prefix = button.dataset.prefix;
+      var total = document.getElementById("id_" + prefix + "-TOTAL_FORMS");
+      var container = document.getElementById(containers[prefix]);
+      var template = document.getElementById(templates[prefix]);
+      if (!total || !container || !template) return;
+      var index = parseInt(total.value, 10) || 0;
+      if (index >= parseInt(button.dataset.max || "1000", 10)) return;
+      var holder = document.createElement("div");
+      holder.innerHTML = template.innerHTML.replace(/__prefix__/g, index);
+      container.appendChild(holder.firstElementChild);
+      total.value = String(index + 1);
+    });
+  });
+
+  document.addEventListener("change", function (event) {
+    var target = event.target;
+    if (!target || !target.matches('input[type="checkbox"][name$="-DELETE"]')) return;
+    var row = target.closest("[data-formset-row]");
+    if (row) row.style.display = target.checked ? "none" : "";
+  });
+})();
+</script>
+{% endblock %}

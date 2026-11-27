@@ -1,0 +1,67 @@
+{% extends "dashboard/base.html" %}
+{% load i18n static %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block dash_content %}
+<div class="card">
+  <div class="dash-card-header">
+    <div>
+      <h5 class="dash-card-title">{{ page.title }}</h5>
+      <span class="dash-card-subtitle">{{ page.subtitle }}</span>
+    </div>
+    {% if create_url %}
+    <a href="{{ create_url }}" class="btn btn-primary"><i class="ph ph-plus me-1"></i> {{ add_label }}</a>
+    {% endif %}
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>{% translate 'Name' %}</th>
+            <th>{% translate 'Details' %}</th>
+            <th>{% translate 'Document' %}</th>
+            <th>{% translate 'Order' %}</th>
+            <th>{% translate 'Status' %}</th>
+            <th class="text-end">{% translate 'Actions' %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td><div class="table-user-name">{{ item.display_title }}</div><div class="table-user-email">{{ item.role }}{{ item.organization_name }}</div></td>
+            <td>{% if item.partnership_type %}{{ item.get_partnership_type_display }}{% elif item.category %}{{ item.get_category_display }}{% elif item.status %}{{ item.get_status_display }}{% else %}—{% endif %}</td>
+            <td>
+              {% if item.file_url %}<a href="{{ item.file_url }}" target="_blank" rel="noopener" class="link-primary">{% translate 'View PDF' %}</a>
+              {% elif item.pdf_url %}<a href="{{ item.pdf_url }}" target="_blank" rel="noopener" class="link-primary">{% translate 'View PDF' %}</a>
+              {% elif item.photo_url %}<span class="text-muted">{% translate 'Photo' %}</span>
+              {% elif item.image_url %}<span class="text-muted">{% translate 'Image' %}</span>
+              {% else %}<span class="text-muted">—</span>{% endif %}
+            </td>
+            <td>{{ item.order|default:"—" }}</td>
+            <td>
+              {% if item.is_active or item.status == 'active' or item.status == 'published' %}
+              <span class="badge badge-soft-success">{% translate 'Active' %}</span>
+              {% elif item.status %}
+              <span class="badge badge-soft-secondary">{{ item.get_status_display }}</span>
+              {% else %}
+              <span class="badge badge-soft-secondary">{% translate 'Inactive' %}</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="d-flex justify-content-end gap-2">
+                {% if edit_url_name %}<a href="{% url edit_url_name pk=item.pk %}" class="btn btn-sm btn-outline-primary" title="{% translate 'Edit' %}"><i class="ph ph-pencil-simple"></i></a>{% endif %}
+                <a href="{% url delete_url_name pk=item.pk %}" class="btn btn-sm btn-outline-danger" title="{% translate 'Delete' %}"><i class="ph ph-trash"></i></a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-5">{% translate 'No records yet.' %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

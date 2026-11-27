@@ -1,0 +1,140 @@
+{% extends "dashboard/base.html" %}
+{% load static i18n %}
+
+{% block title %}{{ form_heading }}{% endblock %}
+{% block page_class %}page-content-editor{% endblock %}
+
+{% block dash_content %}
+<div class="ce-page">
+  <header class="ce-hero">
+    <div class="ce-hero-main">
+      <a href="{% url 'dashboard:page_list' %}" class="ce-back"><i class="ph ph-arrow-left me-1"></i> {% translate 'All pages' %}</a>
+      <span class="ce-eyebrow">{% translate 'Custom page' %}</span>
+      <h1>{{ form_heading }}</h1>
+      <p>{% translate 'Build the page header, then add as many content sections as you need. Each section has its own heading, text, image layout and button.' %}</p>
+    </div>
+      <div class="ce-hero-side">
+        {% if form.instance.pk %}<a href="{% url 'pagebuilder:edit' 'custom' form.instance.pk %}" target="_blank" rel="noopener" class="btn btn-primary ce-hero-btn pb-launch"><i class="ph ph-magic-wand me-1"></i> {% translate 'Edit with page builder' %}</a>{% endif %}
+        {% if preview_url %}<a href="{{ preview_url }}" target="_blank" rel="noopener" class="btn btn-light ce-hero-btn"><i class="ph ph-globe-hemisphere-west me-1"></i> {% translate 'View page' %}</a>{% endif %}
+      {% if form.instance.pk %}<a href="{% url 'dashboard:custom_page_delete' pk=form.instance.pk %}" class="btn btn-danger ce-hero-btn ce-danger-btn"><i class="ph ph-trash me-1"></i> {% translate 'Delete Page' %}</a>{% endif %}
+    </div>
+  </header>
+
+  <form method="post" enctype="multipart/form-data" data-live-form>
+    {% csrf_token %}
+    <div class="ce-savebar">
+      <div class="ce-save-note"><i class="ph ph-info"></i> {% translate 'Draft pages are hidden from visitors. Published pages appear on the website.' %}</div>
+      <div class="ce-actions"><button type="submit" class="btn btn-primary ce-btn"><i class="ph ph-floppy-disk me-1"></i> {% translate 'Save Page' %}</button></div>
+    </div>
+
+    {% if form.non_field_errors %}<div class="alert alert-danger">{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>{% endif %}
+
+    <div class="ce-card">
+      <div class="ce-card-head"><h2 class="ce-card-title"><i class="ph ph-article me-1"></i> {% translate 'Page details' %}</h2></div>
+      <div class="ce-card-body">
+        <div class="ce-grid">
+          {% for field in form %}
+          <div class="ce-field {% if field.name == 'subtitle' or field.name == 'body' or field.name == 'hero_image' or field.name == 'hero_image_alt' %}ce-field-full{% endif %}">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {% if field.name == 'hero_image' %}
+            <div class="ce-preview" data-preview-for="{{ field.id_for_label }}">{% if form.instance.hero_image %}<img src="{{ form.instance.hero_image.url }}" alt="">{% endif %}</div>
+            {% endif %}
+            {{ field }}
+            {% if field.field.widget.input_type == 'file' %}{% include "dashboard/partials/field_tools.html" with field=field %}{% endif %}
+            {% if field.help_text %}<div class="form-text text-muted small mt-1">{{ field.help_text }}</div>{% endif %}
+            {% for error in field.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="ce-card" id="page-sections">
+      <div class="ce-card-head">
+        <h2 class="ce-card-title"><i class="ph ph-squares-four me-1"></i> {% translate 'Page sections' %}</h2>
+        <button type="button" class="btn btn-sm btn-outline-primary ce-btn" data-add-section><i class="ph ph-plus me-1"></i> {% translate 'Add section' %}</button>
+      </div>
+      <div class="ce-card-body">
+        <p class="ce-save-note mb-3"><i class="ph ph-info"></i> {% translate 'Only one section is edited at a time. Pick a section above, change its text and image layout, then save. Use the arrows to reorder and tick Delete to remove one.' %}</p>
+        {{ section_formset.management_form }}
+        {% if section_formset.non_form_errors %}
+        <div class="alert alert-danger">{% for error in section_formset.non_form_errors %}<div>{{ error }}</div>{% endfor %}</div>
+        {% endif %}
+
+        <div class="ce-section-tabs" data-section-tabs></div>
+
+        <div id="section-forms">
+          {% for section_form in section_formset %}
+          <div class="ce-section" data-section-form>
+            <div class="ce-section-head">
+              <strong data-section-title>{% translate 'Section' %} {{ forloop.counter }}</strong>
+              <div class="ce-actions">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-move-up title="{% translate 'Move up' %}"><i class="ph ph-arrow-up"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-move-down title="{% translate 'Move down' %}"><i class="ph ph-arrow-down"></i></button>
+                <label class="ce-remove-label mb-0">{{ section_form.DELETE.label_tag }} {{ section_form.DELETE }}</label>
+              </div>
+            </div>
+            {{ section_form.id }}
+            {% include "dashboard/partials/section_fields.html" with section_form=section_form %}
+          </div>
+          {% endfor %}
+        </div>
+
+        <template id="section-empty-template">
+          <div class="ce-section" data-section-form>
+            <div class="ce-section-head">
+              <strong data-section-title>{% translate 'Section' %}</strong>
+              <div class="ce-actions">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-move-up title="{% translate 'Move up' %}"><i class="ph ph-arrow-up"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-move-down title="{% translate 'Move down' %}"><i class="ph ph-arrow-down"></i></button>
+                <label class="ce-remove-label mb-0">{{ section_formset.empty_form.DELETE.label_tag }} {{ section_formset.empty_form.DELETE }}</label>
+              </div>
+            </div>
+            {{ section_formset.empty_form.id }}
+            {% include "dashboard/partials/section_fields.html" with section_form=section_formset.empty_form %}
+          </div>
+        </template>
+
+        <button type="button" class="btn btn-outline-primary ce-btn mt-3" data-add-section><i class="ph ph-plus me-1"></i> {% translate 'Add another section' %}</button>
+      </div>
+    </div>
+
+    <div class="ce-card" id="page-cta-boxes">
+      <div class="ce-card-head">
+        <h2 class="ce-card-title"><i class="ph ph-rectangle me-1"></i> {% translate 'Call-to-action box' %}</h2>
+        <button type="button" class="btn btn-sm btn-outline-primary ce-btn" data-add-cta><i class="ph ph-plus me-1"></i> {% translate 'Add this box' %}</button>
+      </div>
+      <div class="ce-card-body">
+        <p class="ce-save-note mb-3"><i class="ph ph-info"></i> {% translate 'The rounded box at the bottom of the page is added by default. Change its colours, title, paragraph and buttons here. Pick a gradient or add up to four buttons; set the number to 0 to remove them all.' %}</p>
+        {{ cta_formset.management_form }}
+        {% if cta_formset.non_form_errors %}
+        <div class="alert alert-danger">{% for error in cta_formset.non_form_errors %}<div>{{ error }}</div>{% endfor %}</div>
+        {% endif %}
+        <div id="cta-forms">
+          {% for cta_form in cta_formset %}
+          <div class="ce-section ce-cta-form" data-cta-form>
+            {% include "dashboard/partials/cta_fields.html" with cta_form=cta_form %}
+          </div>
+          {% endfor %}
+        </div>
+        <template id="cta-empty-template">
+          <div class="ce-section ce-cta-form" data-cta-form>
+            {% include "dashboard/partials/cta_fields.html" with cta_form=cta_formset.empty_form %}
+          </div>
+        </template>
+        <button type="button" class="btn btn-outline-primary ce-btn mt-3" data-add-cta><i class="ph ph-plus me-1"></i> {% translate 'Add another box' %}</button>
+      </div>
+    </div>
+
+    <div class="ce-savebar ce-savebar-bottom">
+      <a href="{{ cancel_url }}" class="btn btn-outline-secondary ce-btn">{% translate 'Cancel' %}</a>
+      <button type="submit" class="btn btn-primary ce-btn"><i class="ph ph-floppy-disk me-1"></i> {% translate 'Save Page' %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/trendyadmin/js/form-validation.js' %}"></script>
+<script src="{% static 'js/dashboard_sections.js' %}" defer></script>
+{% endblock %}

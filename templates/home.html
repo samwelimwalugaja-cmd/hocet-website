@@ -1,0 +1,702 @@
+{% extends "base.html" %}
+{% load static i18n content_tags %}
+
+{% block title %}{{ home_text.home_title|default:"Home" }} | HOCET — {% translate "Hananasif Orphanage Centre" %}{% endblock %}
+
+{% block meta_description %}{{ home_text.meta_description }}{% endblock %}
+
+{% block extra_head %}
+<link rel="preload" as="image" href="{% if hero_slides %}{{ hero_slides.0.image_url }}{% else %}{{ home_image.hero_fallback }}{% endif %}">
+{% if home_sections %}
+<style>
+{% for key, row in home_sections.items %}[data-home-section="{{ key }}"]{order:{{ row.order }};}{% endfor %}
+{% for key in home_sections_hidden %}[data-home-section="{{ key }}"]{display:none !important;}{% endfor %}
+</style>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div id="home-sections" class="flex flex-col">
+<section data-home-section="hero"
+    class="relative isolate flex min-h-[58vh] items-center overflow-hidden bg-[#02263c] sm:min-h-[60vh] lg:min-h-[60vh]"
+    x-data="heroSlider({{ hero_slides|length }})"
+    x-on:mouseenter="stop"
+    x-on:mouseleave="start"
+    aria-label="{{ home_text.hero_aria_label }}"
+>
+    <div class="absolute inset-0" aria-hidden="true">
+        {% for slide in hero_slides %}
+        <img src="{{ slide.image_url }}" alt="{{ slide.display_alt_text }}" width="1920" height="1280" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}" decoding="async" class="absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-[2000ms] ease-in-out {% if not forloop.first %}opacity-0{% endif %}" x-bind:class="active === {{ forloop.counter0 }} ? 'opacity-100' : 'opacity-0'">
+        {% empty %}
+        <img src="{{ home_image.hero_fallback }}" alt="" width="1920" height="1280" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover object-center">
+        {% endfor %}
+    </div>
+
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0580c7]/80 via-[#0580c7]/40 to-transparent" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#02263c]/35 via-transparent to-transparent" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-20 [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-hocet/20 blur-3xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-hocet/10 blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative z-10 mx-auto w-full max-w-7xl px-4 py-12 pb-14 sm:px-6 sm:py-16 sm:pb-16 lg:px-8 lg:py-16 lg:pb-16">
+        <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/85 shadow-sm backdrop-blur sm:text-[11px]">
+                <span class="relative flex h-2 w-2" aria-hidden="true">
+                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-60"></span>
+                    <span class="relative inline-flex h-2 w-2 rounded-full bg-white"></span>
+                </span>
+                {{ home_text.hero_eyebrow }} · {{ home_text.hero_centre }}
+            </span>
+
+            <h1 class="mt-4 text-balance font-display text-[2.1rem] font-extrabold leading-[1.06] tracking-tight text-white drop-shadow-[0_2px_16px_rgba(2,38,60,0.55)] sm:text-5xl lg:text-[3.5rem]">
+                {{ home_text.hero_heading_top }}
+                {% if home_text.hero_heading_highlight %}
+                <span class="relative inline-block text-sky-300">
+                    {{ home_text.hero_heading_highlight }}
+                    <svg class="absolute -bottom-1.5 left-0 h-2.5 w-full text-sky-300/50 sm:-bottom-2 sm:h-3" viewBox="0 0 220 14" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M3 10.5C49 3.5 147 2.5 217 9" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                {% endif %}
+                {{ home_text.hero_heading_bottom }}
+            </h1>
+
+            <p class="mt-4 max-w-xl text-pretty text-[15px] leading-relaxed text-white/90 drop-shadow-[0_2px_12px_rgba(2,38,60,0.5)] sm:mt-5 sm:text-base lg:text-lg">
+                {{ home_text.hero_intro }}
+            </p>
+
+            <div class="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:items-center">
+                <a href="{% url 'core:about_history' %}" class="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-white px-7 font-display text-sm font-semibold text-hocet shadow-xl shadow-black/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-soft hover:shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#02263c] sm:h-[52px] sm:px-8">
+                    {{ home_text.hero_more_label }}
+                    <svg class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h15m0 0-6-6m6 6-6 6"/>
+                    </svg>
+                </a>
+                <a href="{% url 'core:donate' %}" class="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full border-2 border-white/50 px-7 font-display text-sm font-semibold text-white backdrop-blur transition-all duration-300 hover:border-white hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#02263c] sm:h-[52px] sm:px-8">
+                    <svg class="h-[18px] w-[18px] transition-transform duration-300 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.3 4.5 13a4.8 4.8 0 0 1 0-6.8 4.8 4.8 0 0 1 6.8 0l.7.7.7-.7a4.8 4.8 0 0 1 6.8 6.8L12 20.3Z"/>
+                    </svg>
+                    {{ home_text.hero_donate_label }}
+                </a>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center gap-3 sm:mt-7">
+                <div class="flex items-center gap-3 rounded-full border border-white/20 bg-white/10 py-1.5 pl-2 pr-4 shadow-sm backdrop-blur">
+                    <span class="font-display text-[11px] font-bold tabular-nums text-white" x-text="counterLabel">01 / 04</span>
+                    <span class="h-4 w-px bg-white/20" aria-hidden="true"></span>
+                    <div class="flex items-center gap-1">
+                        {% for slide in hero_slides %}
+                        <button type="button" x-on:click="goTo({{ forloop.counter0 }})" class="grid h-6 w-6 place-items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="{{ home_text.hero_slide_aria }} {{ forloop.counter }}" x-bind:aria-pressed="active === {{ forloop.counter0 }}">
+                            <span class="block h-2 rounded-full transition-all duration-300" x-bind:class="active === {{ forloop.counter0 }} ? 'w-7 bg-white' : 'w-2 bg-white/40 hover:bg-white/70'" aria-hidden="true"></span>
+                        </button>
+                        {% endfor %}
+                    </div>
+                </div>
+                <span class="hidden text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60 sm:inline">{{ home_text.hero_gallery_label }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-hocet via-sky-300 to-hocet" aria-hidden="true"></div>
+</section>
+
+<section id="kuhusu" data-home-section="about" class="relative isolate overflow-hidden bg-white py-20 sm:py-24 lg:py-28" aria-labelledby="kuhusu-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-70 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-hocet-soft blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+            <div class="relative order-2 lg:order-1">
+                <div class="absolute -right-3 -top-3 h-24 w-24 rounded-3xl bg-grid" aria-hidden="true"></div>
+                <div class="relative overflow-hidden rounded-[2rem] border border-white bg-white shadow-[0_30px_80px_rgba(5,128,199,0.15)]">
+                    <img src="{{ home_image.about_photo }}" alt="{{ home_image_alt.about_photo }}" width="1920" height="1280" loading="lazy" decoding="async" class="h-[320px] w-full object-cover sm:h-[420px] lg:h-[520px]">
+                    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-hocet/30 via-transparent to-transparent" aria-hidden="true"></div>
+                </div>
+                <div class="absolute -bottom-6 left-5 max-w-[235px] rounded-2xl border border-slate-100 bg-white p-5 shadow-xl shadow-hocet/15 sm:left-8">
+                    <p class="font-display text-3xl font-extrabold leading-none text-hocet">{{ home_text.about_year }}</p>
+                    <p class="mt-2 text-xs font-medium leading-relaxed text-ink/60">{{ home_text.about_year_note }}</p>
+                </div>
+            </div>
+
+            <div class="order-1 lg:order-2">
+                <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                    <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                    {{ home_text.about_eyebrow }}
+                </p>
+                <h2 id="kuhusu-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl lg:text-[2.75rem]">
+                    {{ home_text.about_title }}
+                </h2>
+                <p class="mt-5 text-pretty text-[15px] leading-relaxed text-ink/70 sm:text-base">
+                    {{ home_text.about_body1 }}
+                </p>
+                <p class="mt-4 text-pretty text-[15px] leading-relaxed text-ink/70 sm:text-base">
+                    {{ home_text.about_body2 }}
+                </p>
+
+                <ul class="mt-7 grid gap-3 sm:grid-cols-2">
+                    <li class="flex items-center gap-3 rounded-xl border border-slate-100 bg-white/80 px-3.5 py-3 text-sm font-medium text-ink/75 backdrop-blur">
+                        <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">
+                            <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0L3.3 9.7a1 1 0 1 1 1.4-1.4l3.8 3.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg>
+                        </span>
+                        {{ home_text.about_point1 }}
+                    </li>
+                    <li class="flex items-center gap-3 rounded-xl border border-slate-100 bg-white/80 px-3.5 py-3 text-sm font-medium text-ink/75 backdrop-blur">
+                        <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">
+                            <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0L3.3 9.7a1 1 0 1 1 1.4-1.4l3.8 3.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg>
+                        </span>
+                        {{ home_text.about_point2 }}
+                    </li>
+                    <li class="flex items-center gap-3 rounded-xl border border-slate-100 bg-white/80 px-3.5 py-3 text-sm font-medium text-ink/75 backdrop-blur">
+                        <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">
+                            <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0L3.3 9.7a1 1 0 1 1 1.4-1.4l3.8 3.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg>
+                        </span>
+                        {{ home_text.about_point3 }}
+                    </li>
+                    <li class="flex items-center gap-3 rounded-xl border border-slate-100 bg-white/80 px-3.5 py-3 text-sm font-medium text-ink/75 backdrop-blur">
+                        <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">
+                            <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0L3.3 9.7a1 1 0 1 1 1.4-1.4l3.8 3.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg>
+                        </span>
+                        {{ home_text.about_point4 }}
+                    </li>
+                </ul>
+
+                <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+                    <a href="{% url 'core:about_history' %}" class="group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-hocet px-6 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                        {{ home_text.about_btn_history }}
+                        <svg class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h15m0 0-6-6m6 6-6 6"/>
+                        </svg>
+                    </a>
+                    <a href="{% url 'core:contact' %}" class="inline-flex h-11 items-center justify-center rounded-full border-2 border-hocet/25 px-6 font-display text-sm font-semibold text-hocet transition-colors hover:border-hocet hover:bg-hocet-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                        {{ home_text.about_btn_contact }}
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-16 grid gap-5 sm:mt-20 sm:grid-cols-2">
+            <article class="group relative overflow-hidden rounded-3xl border border-slate-100 bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-hocet/20 hover:shadow-xl hover:shadow-hocet/10 sm:p-8">
+                <div class="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-hocet-soft transition-transform duration-500 group-hover:scale-110" aria-hidden="true"></div>
+                <div class="relative">
+                    <span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet text-white shadow-lg shadow-hocet/25">
+                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/>
+                            <circle cx="12" cy="12" r="5"/>
+                            <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
+                        </svg>
+                    </span>
+                    <h3 class="mt-5 font-display text-xl font-bold text-ink">{{ home_text.about_mission_title }}</h3>
+                    <p class="mt-3 text-sm leading-relaxed text-ink/65">
+                        {{ home_text.about_mission_body }}
+                    </p>
+                </div>
+            </article>
+
+            <article class="group relative overflow-hidden rounded-3xl border border-slate-100 bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-hocet/20 hover:shadow-xl hover:shadow-hocet/10 sm:p-8">
+                <div class="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-hocet-soft transition-transform duration-500 group-hover:scale-110" aria-hidden="true"></div>
+                <div class="relative">
+                    <span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet text-white shadow-lg shadow-hocet/25">
+                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/>
+                            <circle cx="12" cy="12" r="2.8"/>
+                        </svg>
+                    </span>
+                    <h3 class="mt-5 font-display text-xl font-bold text-ink">{{ home_text.about_vision_title }}</h3>
+                    <p class="mt-3 text-sm leading-relaxed text-ink/65">
+                        {{ home_text.about_vision_body }}
+                    </p>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section id="kujitolea" data-home-section="commitment" class="relative isolate overflow-hidden bg-hocet-soft/40 py-16 sm:py-20">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-50" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-5 lg:grid-cols-2">
+            <article class="rounded-[2rem] border border-white bg-white p-7 shadow-sm sm:p-9">
+                <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                    <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                    {% st "home.brand" "HOCET" %}
+                </p>
+                <h2 class="mt-5 font-display text-2xl font-extrabold text-ink sm:text-3xl">{{ home_text.commitment_title }}</h2>
+                <p class="mt-4 text-[15px] leading-relaxed text-ink/70">{{ home_text.commitment_body }}</p>
+            </article>
+            <article class="rounded-[2rem] border border-white bg-white p-7 shadow-sm sm:p-9">
+                <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                    <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                    {% st "home.school_brand" "HOCET Secondary School" %}
+                </p>
+                <h2 class="mt-5 font-display text-2xl font-extrabold text-ink sm:text-3xl">{{ home_text.school_section_title }}</h2>
+                <p class="mt-4 text-[15px] leading-relaxed text-ink/70">{{ home_text.school_section_body }}</p>
+                <a href="{% url 'core:our_school' %}" class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-hocet hover:text-hocet-dark">{% st "home.explore_school" "Explore Our School" %} →</a>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section id="projects" data-home-section="projects" class="relative isolate overflow-hidden bg-white py-16 sm:py-20" aria-labelledby="projects-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_90%)]" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div class="max-w-2xl">
+                <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                    <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                    {{ home_text.projects_eyebrow }}
+                </p>
+                <h2 id="projects-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                    {{ home_text.projects_title }}
+                </h2>
+                <p class="mt-4 max-w-xl text-[15px] leading-relaxed text-ink/65">{{ home_text.projects_lead }}</p>
+            </div>
+            <a href="{% url 'core:donate' %}" class="group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full border-2 border-hocet/25 px-6 font-display text-sm font-semibold text-hocet transition-colors hover:border-hocet hover:bg-hocet hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                {{ home_text.projects_link_label }}
+                <svg class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h15m0 0-6-6m6 6-6 6"/>
+                </svg>
+            </a>
+        </div>
+
+        {% if projects %}
+        <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {% for project in projects %}
+                {% include "partials/project_card.html" with project=project %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="mt-10 rounded-3xl border border-dashed border-hocet/25 bg-hocet-soft/40 px-6 py-12 text-center">
+            <span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-white text-hocet shadow-sm">
+                {% include "partials/icon.html" with name="target" icon_class="h-6 w-6" %}
+            </span>
+            <p class="mx-auto mt-4 max-w-md text-sm leading-relaxed text-ink/60">{{ home_text.projects_empty }}</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section id="takwimu" data-home-section="stats" class="relative isolate overflow-hidden bg-hocet py-16 sm:py-20" x-data="statCounters(['{{ home_text.stat1_number|escapejs }}', '{{ home_text.stat2_number|escapejs }}', '{{ home_text.stat3_number|escapejs }}', '{{ home_text.stat4_number|escapejs }}'])" aria-labelledby="takwimu-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-60" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-20 top-0 h-72 w-72 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -bottom-24 left-0 h-72 w-72 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-end lg:justify-between">
+            <div>
+                <p class="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/70">
+                    <span class="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true"></span>
+                    {{ home_text.stats_eyebrow }}
+                </p>
+                <h2 id="takwimu-title" class="mt-3 max-w-2xl font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">
+                    {{ home_text.stats_title }}
+                </h2>
+            </div>
+            <p class="max-w-md text-sm leading-relaxed text-white/70 lg:justify-self-end">
+                {{ home_text.stats_intro }}
+            </p>
+        </div>
+
+        <dl class="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/15 bg-white/15 sm:mt-12 lg:grid-cols-4">
+            <div class="bg-hocet/75 px-5 py-7 backdrop-blur-sm sm:px-7 sm:py-8">
+                <dd class="flex items-baseline font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+                    <span class="tabular-nums" x-text="values[0]">{{ home_text.stat1_number }}</span><span class="text-white/70">{{ home_text.stat1_suffix }}</span>
+                </dd>
+                <dt class="mt-2 font-display text-sm font-semibold text-white">{{ home_text.stat1_label }}</dt>
+                <p class="mt-1 text-xs text-white/60">{{ home_text.stat1_note }}</p>
+            </div>
+            <div class="bg-hocet/75 px-5 py-7 backdrop-blur-sm sm:px-7 sm:py-8">
+                <dd class="flex items-baseline font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+                    <span class="tabular-nums" x-text="values[1]">{{ home_text.stat2_number }}</span><span class="text-white/70">{{ home_text.stat2_suffix }}</span>
+                </dd>
+                <dt class="mt-2 font-display text-sm font-semibold text-white">{{ home_text.stat2_label }}</dt>
+                <p class="mt-1 text-xs text-white/60">{{ home_text.stat2_note }}</p>
+            </div>
+            <div class="bg-hocet/75 px-5 py-7 backdrop-blur-sm sm:px-7 sm:py-8">
+                <dd class="flex items-baseline font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+                    <span class="tabular-nums" x-text="values[2]">{{ home_text.stat3_number }}</span>
+                </dd>
+                <dt class="mt-2 font-display text-sm font-semibold text-white">{{ home_text.stat3_label }}</dt>
+            </div>
+            <div class="bg-hocet/75 px-5 py-7 backdrop-blur-sm sm:px-7 sm:py-8">
+                <dd class="flex items-baseline font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+                    <span class="tabular-nums" x-text="values[3]">{{ home_text.stat4_number }}</span><span class="text-white/70">{{ home_text.stat4_suffix }}</span>
+                </dd>
+                <dt class="mt-2 font-display text-sm font-semibold text-white">{{ home_text.stat4_label }}</dt>
+                <p class="mt-1 text-xs text-white/60">{{ home_text.stat4_note }}</p>
+            </div>
+        </dl>
+    </div>
+</section>
+
+<section id="programu" data-home-section="values" class="relative isolate overflow-hidden bg-hocet-soft/40 py-20 sm:py-24" aria-labelledby="programu-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-white/70 blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div class="max-w-2xl">
+                <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                    <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                    {{ home_text.values_eyebrow }}
+                </p>
+                <h2 id="programu-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                    {{ home_text.values_title }}
+                </h2>
+                <p class="mt-4 max-w-xl text-[15px] leading-relaxed text-ink/65">
+                    {{ home_text.values_intro }}
+                </p>
+            </div>
+            <a href="{% url 'core:donate' %}" class="group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-hocet px-6 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                {{ home_text.values_cta }}
+                <svg class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h15m0 0-6-6m6 6-6 6"/>
+                </svg>
+            </a>
+        </div>
+
+        <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {% for value in home_values %}
+            <article class="group relative flex scroll-mt-28 flex-col overflow-hidden rounded-3xl border border-white bg-white p-6 shadow-[0_15px_40px_rgba(5,128,199,0.06)] transition-all duration-300 hover:-translate-y-1.5 hover:border-hocet/20 hover:shadow-[0_25px_60px_rgba(5,128,199,0.14)]">
+                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-hocet to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true"></div>
+                <span class="grid h-12 w-12 place-items-center rounded-2xl bg-hocet-soft text-hocet transition-colors duration-300 group-hover:bg-hocet group-hover:text-white">
+                    {% include "partials/icon.html" with name="check" icon_class="h-6 w-6" %}
+                </span>
+                <h3 class="mt-5 font-display text-lg font-bold text-hocet">{{ value.title }}</h3>
+                <p class="mt-3 flex-1 text-sm leading-relaxed text-ink/65">{{ value.body }}</p>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section id="gallery" data-home-section="gallery" class="relative isolate overflow-hidden bg-white py-20 sm:py-24" aria-labelledby="gallery-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-50" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div class="max-w-2xl">
+                <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                    <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                    {{ home_text.gallery_eyebrow }}
+                </p>
+                <h2 id="gallery-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                    {{ home_text.gallery_title }}
+                </h2>
+                <p class="mt-4 max-w-xl text-[15px] leading-relaxed text-ink/65">
+                    {{ home_text.gallery_intro }}
+                </p>
+            </div>
+            <a href="{% url 'core:contact' %}" class="group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full border-2 border-hocet/25 px-6 font-display text-sm font-semibold text-hocet transition-colors hover:border-hocet hover:bg-hocet hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                {{ home_text.gallery_visit_label }}
+                <svg class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h15m0 0-6-6m6 6-6 6"/>
+                </svg>
+            </a>
+        </div>
+
+        <div class="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <figure class="group relative col-span-2 overflow-hidden rounded-3xl bg-hocet-soft lg:row-span-2">
+                <img src="{{ home_image.gallery_photo1 }}" alt="{{ home_image_alt.gallery_photo1 }}" width="1920" height="1280" loading="lazy" decoding="async" class="h-72 w-full object-cover transition-transform duration-700 group-hover:scale-105 sm:h-80 lg:h-full">
+                <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-hocet/95 via-hocet/45 to-transparent p-5 text-white sm:p-6">
+                    <p class="font-display text-base font-bold sm:text-lg">{{ home_text.gallery1_title }}</p>
+                    <p class="mt-1 text-xs text-white/75">{{ home_text.gallery1_note }}</p>
+                </figcaption>
+            </figure>
+
+            <figure class="group relative overflow-hidden rounded-2xl bg-hocet-soft">
+                <img src="{{ home_image.gallery_photo2 }}" alt="{{ home_image_alt.gallery_photo2 }}" width="1920" height="1371" loading="lazy" decoding="async" class="h-full min-h-[180px] w-full object-cover transition-transform duration-700 group-hover:scale-105">
+                <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-hocet/95 via-hocet/35 to-transparent p-4 text-white">
+                    <p class="font-display text-xs font-semibold sm:text-sm">{{ home_text.gallery2_title }}</p>
+                </figcaption>
+            </figure>
+
+            <figure class="group relative overflow-hidden rounded-2xl bg-hocet-soft">
+                <img src="{{ home_image.gallery_photo3 }}" alt="{{ home_image_alt.gallery_photo3 }}" width="1920" height="1525" loading="lazy" decoding="async" class="h-full min-h-[180px] w-full object-cover transition-transform duration-700 group-hover:scale-105">
+                <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-hocet/95 via-hocet/35 to-transparent p-4 text-white">
+                    <p class="font-display text-xs font-semibold sm:text-sm">{{ home_text.gallery3_title }}</p>
+                </figcaption>
+            </figure>
+
+            <figure class="group relative overflow-hidden rounded-2xl bg-hocet-soft">
+                <img src="{{ home_image.gallery_photo4 }}" alt="{{ home_image_alt.gallery_photo4 }}" width="1920" height="1280" loading="lazy" decoding="async" class="h-full min-h-[180px] w-full object-cover transition-transform duration-700 group-hover:scale-105">
+                <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-hocet/95 via-hocet/35 to-transparent p-4 text-white">
+                    <p class="font-display text-xs font-semibold sm:text-sm">{{ home_text.gallery4_title }}</p>
+                </figcaption>
+            </figure>
+
+            <a href="{% url 'core:contact' %}" class="group relative flex min-h-[150px] flex-col justify-between overflow-hidden rounded-2xl border-2 border-dashed border-hocet/30 bg-hocet-soft/50 p-5 transition-colors hover:border-hocet hover:bg-hocet-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                <span class="grid h-10 w-10 place-items-center rounded-full bg-white text-hocet shadow-sm transition-transform duration-300 group-hover:rotate-45">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8"/>
+                    </svg>
+                </span>
+                <span>
+                    <span class="block font-display text-sm font-bold text-hocet">{{ home_text.gallery_visit_title }}</span>
+                    <span class="mt-1 block text-[11px] leading-relaxed text-ink/60">{{ home_text.gallery_visit_note }}</span>
+                </span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section id="founder" data-home-section="founder" class="relative isolate overflow-hidden bg-hocet-soft/40 py-20 sm:py-24" aria-labelledby="founder-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-24 top-10 h-80 w-80 rounded-full bg-white/70 blur-3xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-hocet/10 blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid items-center gap-14 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-20">
+            <div class="relative mx-auto w-full max-w-sm lg:mx-0">
+                <div class="absolute -left-4 -top-4 h-full w-full rounded-[2.5rem] border-2 border-hocet/20" aria-hidden="true"></div>
+                <div class="absolute -bottom-4 -right-4 h-full w-full rounded-[2.5rem] bg-hocet-soft" aria-hidden="true"></div>
+                <div class="relative overflow-hidden rounded-[2.5rem] border border-white bg-white shadow-[0_35px_90px_rgba(5,128,199,0.22)]">
+                    <img src="{{ site_settings.founder_photo_url|default:'https://images.pexels.com/photos/34592823/pexels-photo-34592823.jpeg?auto=compress&cs=tinysrgb&w=1200' }}" alt="{{ site_settings.founder_name }} — {{ home_text.founder_alt_prefix }}" width="1200" height="1600" loading="lazy" decoding="async" class="aspect-[5/6] w-full object-cover object-top">
+                    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#02263c]/80 via-[#02263c]/10 to-transparent" aria-hidden="true"></div>
+                    <div class="absolute inset-x-0 bottom-0 z-10 p-6 sm:p-7">
+                        <p class="font-display text-xs font-bold uppercase tracking-[0.2em] text-white/65">{% st "home.brand" "HOCET" %}</p>
+                        <p class="mt-2 font-display text-lg font-bold leading-snug text-white">{{ site_settings.founder_name }}, {{ site_settings.founder_role|default:ui.founder_role }}</p>
+
+                    </div>
+                </div>
+                <div class="absolute -right-5 top-8 grid h-16 w-16 place-items-center rounded-2xl bg-hocet text-white shadow-xl shadow-hocet/35" aria-hidden="true">
+                    <svg class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M9.3 6.2C6.6 7.6 4.8 10.4 4.8 13.5c0 2.5 1.5 4.3 3.7 4.3 2 0 3.5-1.5 3.5-3.4 0-1.9-1.3-3.2-3.1-3.2-.4 0-.9.1-1.1.1.4-1.5 1.7-3 3.6-3.9L9.3 6.2Zm8.4 0c-2.7 1.4-4.5 4.2-4.5 7.3 0 2.5 1.5 4.3 3.7 4.3 2 0 3.5-1.5 3.5-3.4 0-1.9-1.3-3.2-3.1-3.2-.4 0-.9.1-1.1.1.4-1.5 1.7-3 3.6-3.9l-2.1-1.2Z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="relative">
+                <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                    <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                    {{ home_text.founder_eyebrow }}
+                </p>
+                <h2 id="founder-title" class="mt-5 max-w-2xl text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                    {{ home_text.founder_title }}
+                </h2>
+
+                <figure class="relative mt-8 overflow-hidden rounded-[2rem] border border-white bg-white p-7 shadow-[0_30px_80px_rgba(5,128,199,0.12)] sm:p-9 lg:p-10">
+                    <div class="pointer-events-none absolute -right-4 -top-6 text-hocet/10" aria-hidden="true">
+                        <svg class="h-40 w-40" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M9.3 6.2C6.6 7.6 4.8 10.4 4.8 13.5c0 2.5 1.5 4.3 3.7 4.3 2 0 3.5-1.5 3.5-3.4 0-1.9-1.3-3.2-3.1-3.2-.4 0-.9.1-1.1.1.4-1.5 1.7-3 3.6-3.9L9.3 6.2Zm8.4 0c-2.7 1.4-4.5 4.2-4.5 7.3 0 2.5 1.5 4.3 3.7 4.3 2 0 3.5-1.5 3.5-3.4 0-1.9-1.3-3.2-3.1-3.2-.4 0-.9.1-1.1.1.4-1.5 1.7-3 3.6-3.9l-2.1-1.2Z"/>
+                        </svg>
+                    </div>
+                    <div class="pointer-events-none absolute -left-10 -bottom-10 h-44 w-44 rounded-full bg-hocet-soft" aria-hidden="true"></div>
+
+                    <div class="relative">
+                        <blockquote class="font-display text-lg font-medium leading-relaxed text-ink/80 sm:text-xl sm:leading-[1.75] lg:text-[1.35rem]">
+                            <p>“{{ home_text.founder_quote }}”</p>
+                        </blockquote>
+                        <figcaption class="mt-7 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-slate-100 pt-6">
+                            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-hocet text-white shadow-lg shadow-hocet/25" aria-hidden="true">
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 12.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm-8 8a8 8 0 0 1 16 0"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <p class="font-display text-sm font-bold text-ink">{{ site_settings.founder_name }}, {{ site_settings.founder_role|default:ui.founder_role }}</p>
+                                <p class="mt-0.5 text-xs font-medium text-slate-500">{{ home_text.founder_org }}</p>
+                            </div>
+                        </figcaption>
+                    </div>
+                </figure>
+
+                <a href="{% url 'core:about_history' %}" class="group mt-8 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-hocet px-6 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                    {{ home_text.founder_cta }}
+                    <svg class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h15m0 0-6-6m6 6-6 6"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="donate" data-home-section="donate" class="relative isolate overflow-hidden bg-white pb-20 pt-4 sm:pb-24" aria-labelledby="donate-title">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="relative isolate overflow-hidden rounded-[2.5rem] bg-hocet px-6 py-12 shadow-[0_30px_80px_rgba(5,128,199,0.25)] sm:px-10 sm:py-14 lg:px-16 lg:py-16">
+            <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-50" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -bottom-28 -left-16 h-80 w-80 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+
+            <div class="relative grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+                <div class="max-w-2xl">
+                    <p class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white/80 backdrop-blur">
+                        <span class="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true"></span>
+            {{ home_text.donate_eyebrow }}
+        </p>
+        <h2 id="donate-title" class="mt-5 max-w-2xl text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
+            {{ home_text.donate_title }}
+        </h2>
+        <p class="mt-4 max-w-2xl text-[15px] leading-relaxed text-white/80">
+            {{ home_text.donate_intro }}
+        </p>
+                    <ul class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-semibold text-white/80">
+                        <li class="inline-flex items-center gap-2">
+                            <span class="grid h-5 w-5 place-items-center rounded-full bg-white/15">
+                                <svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0L3.3 9.7a1 1 0 1 1 1.4-1.4l3.8 3.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg>
+                            </span>
+                            {{ home_text.donate_point1 }}
+                        </li>
+                        <li class="inline-flex items-center gap-2">
+                            <span class="grid h-5 w-5 place-items-center rounded-full bg-white/15">
+                                <svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0L3.3 9.7a1 1 0 1 1 1.4-1.4l3.8 3.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg>
+                            </span>
+                            {{ home_text.donate_point2 }}
+                        </li>
+                        <li class="inline-flex items-center gap-2">
+                            <span class="grid h-5 w-5 place-items-center rounded-full bg-white/15">
+                                <svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0L3.3 9.7a1 1 0 1 1 1.4-1.4l3.8 3.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg>
+                            </span>
+                            {{ home_text.donate_point3 }}
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
+                    <a href="{% url 'core:donate' %}" class="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-white px-7 font-display text-sm font-semibold text-hocet shadow-xl shadow-hocet-dark/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-hocet">
+                        <svg class="h-[18px] w-[18px] transition-transform duration-300 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.3 4.5 13a4.8 4.8 0 0 1 0-6.8 4.8 4.8 0 0 1 6.8 0l.7.7.7-.7a4.8 4.8 0 0 1 6.8 6.8L12 20.3Z"/>
+                        </svg>
+                        {{ home_text.donate_btn }}
+                    </a>
+                    <a href="{% url 'core:contact' %}" class="inline-flex h-12 items-center justify-center rounded-full border-2 border-white/50 px-7 font-display text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-hocet">
+                        {{ home_text.donate_contact }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="shiriki" data-home-section="cta" class="relative isolate overflow-hidden bg-white py-16 sm:py-20">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-50" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="relative isolate overflow-hidden rounded-[2.5rem] bg-hocet px-6 py-14 text-center shadow-[0_30px_80px_rgba(5,128,199,0.25)] sm:px-10 sm:py-16">
+            <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-40" aria-hidden="true"></div>
+            <div class="relative">
+                <h2 class="text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">{{ home_text.cta_title }}</h2>
+                <p class="mx-auto mt-4 max-w-3xl text-[15px] leading-relaxed text-white/75">{{ home_text.cta_body }}</p>
+                <div class="mt-8 flex flex-wrap justify-center gap-3">
+                    <a href="{% url 'core:donate' %}" class="inline-flex h-12 items-center rounded-full bg-white px-7 font-display text-sm font-semibold text-hocet shadow-xl transition-colors hover:bg-hocet-soft">{{ home_text.cta_donate_label|default:'Donate Now' }}</a>
+                    <a href="{% url 'core:partner' %}" class="inline-flex h-12 items-center rounded-full border-2 border-white/50 px-7 font-display text-sm font-semibold text-white transition-colors hover:bg-white/10">{{ home_text.cta_partner_label|default:'Become a Partner' }}</a>
+                    <a href="{% url 'core:contact' %}" class="inline-flex h-12 items-center rounded-full border-2 border-white/50 px-7 font-display text-sm font-semibold text-white transition-colors hover:bg-white/10">{{ home_text.cta_contact_label|default:'Contact Us' }}</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="get-in-touch" data-home-section="contact" class="relative isolate overflow-hidden bg-hocet-soft/40 py-20 sm:py-24" aria-labelledby="get-in-touch-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-white/80 blur-3xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -left-24 bottom-0 h-80 w-80 rounded-full bg-hocet/10 blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {{ home_text.contact_eyebrow }}
+            </p>
+            <h2 id="get-in-touch-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                {{ home_text.contact_title }}
+            </h2>
+            <p class="mt-4 max-w-xl text-[15px] leading-relaxed text-ink/65">
+                {{ home_text.contact_intro }}
+            </p>
+        </div>
+
+        <div class="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-8">
+            <div class="flex flex-col self-start overflow-hidden rounded-3xl border border-white bg-white shadow-[0_25px_70px_rgba(5,128,199,0.12)]">
+                <div class="relative w-full overflow-hidden bg-slate-100">
+                    <iframe
+                        src="{{ home_text.contact_map_embed }}"
+                        width="100%"
+                        height="400"
+                        title="{{ home_text.contact_map_title }}"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        class="block h-[400px] w-full border-0"
+                        allowfullscreen
+                    ></iframe>
+                </div>
+                <div class="grid gap-px bg-slate-100 sm:grid-cols-3">
+                    <a href="{{ home_text.contact_map_link }}" target="_blank" rel="noopener" class="group flex items-start gap-3 bg-white p-4 transition-colors hover:bg-hocet-soft/60">
+                        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-hocet-soft text-hocet">
+                            {% include "partials/icon.html" with name="location" icon_class="h-4 w-4" %}
+                        </span>
+                        <span>
+                            <span class="block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">{{ home_text.contact_address_label }}</span>
+                            <span class="mt-1 block text-xs font-semibold leading-relaxed text-ink">{{ home_text.contact_address|linebreaksbr }}</span>
+                        </span>
+                    </a>
+                    <a href="tel:{{ home_text.contact_phone|cut:' '|cut:'-'|urlencode }}" class="group flex items-start gap-3 bg-white p-4 transition-colors hover:bg-hocet-soft/60">
+                        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-hocet-soft text-hocet">
+                            {% include "partials/icon.html" with name="phone" icon_class="h-4 w-4" %}
+                        </span>
+                        <span>
+                            <span class="block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">{{ home_text.contact_phone_label }}</span>
+                            <span class="mt-1 block text-xs font-semibold leading-relaxed text-ink">{{ home_text.contact_phone }}</span>
+                        </span>
+                    </a>
+                    <a href="mailto:{{ home_text.contact_email }}" class="group flex items-start gap-3 bg-white p-4 transition-colors hover:bg-hocet-soft/60">
+                        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-hocet-soft text-hocet">
+                            {% include "partials/icon.html" with name="mail" icon_class="h-4 w-4" %}
+                        </span>
+                        <span>
+                            <span class="block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">{{ home_text.contact_email_label }}</span>
+                            <span class="mt-1 block break-all text-xs font-semibold leading-relaxed text-ink">{{ home_text.contact_email }}</span>
+                        </span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="rounded-3xl border border-white bg-white p-6 shadow-[0_25px_70px_rgba(5,128,199,0.12)] sm:p-8">
+                <h3 class="font-display text-xl font-bold text-ink">{{ home_text.contact_form_title }}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-ink/60">
+                    {{ home_text.contact_form_intro }}
+                </p>
+
+                <form method="post" action="{% url 'core:home' %}#get-in-touch" x-data="contactForm" x-on:submit.prevent="submit()" data-send-label="{{ home_text.contact_send_label }}" data-sending-label="{% translate 'Sending...' %}" class="mt-6 space-y-4" novalidate>
+                    {% csrf_token %}
+                    {% include "partials/contact_form_fields.html" %}
+
+                    <button type="submit" x-bind:disabled="submitting" x-bind:class="{ 'opacity-60': submitting }" class="group inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-hocet px-7 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                        <span x-show="!submitting">{{ home_text.contact_send_label }}</span>
+                        <span x-show="submitting" x-cloak class="inline-flex items-center gap-2">
+                            <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.4 0 0 5.4 0 12h4Zm2 5.3A8 8 0 0 1 4 12H0c0 3 1.1 5.8 3 7.9l3-2.6Z"></path>
+                            </svg>
+                            <span x-text="sendingLabel"></span>
+                        </span>
+                        <svg x-show="!submitting" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"></path>
+                        </svg>
+                    </button>
+                    <p class="text-center text-[11px] leading-relaxed text-slate-500">
+                        {{ home_text.contact_privacy }}
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+</div>
+{% endblock %}
+
+{% block after_footer %}
+<div id="home-after-footer"></div>
+{{ home_sections_after|json_script:"home-after-sections" }}
+<script>
+(function () {
+  var node = document.getElementById("home-after-sections");
+  var slot = document.getElementById("home-after-footer");
+  if (!node || !slot) return;
+  var keys;
+  try { keys = JSON.parse(node.textContent); } catch (error) { return; }
+  keys.forEach(function (key) {
+    var section = document.querySelector('[data-home-section="' + key + '"]');
+    if (section) slot.appendChild(section);
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% if section.eyebrow %}
+<p class="mb-4 inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+    <span class="h-1.5 w-1.5 rounded-full bg-hocet"></span>{{ section.eyebrow }}
+</p>
+{% endif %}
+{% if section.title %}
+<h2 class="mb-4 max-w-3xl font-display text-3xl font-extrabold leading-tight text-balance sm:text-4xl" style="text-align:{{ section.title_align }};{% if section.title_color %}color:{{ section.title_color }};{% endif %}">{{ section.title }}</h2>
+{% endif %}

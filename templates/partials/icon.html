@@ -1,0 +1,145 @@
+{% if name == "clock" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <circle cx="12" cy="12" r="9"/>
+    <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3.2 2"/>
+</svg>
+{% elif name == "target" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <circle cx="12" cy="12" r="9"/>
+    <circle cx="12" cy="12" r="5"/>
+    <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
+</svg>
+{% elif name == "chart" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
+</svg>
+{% elif name == "eye" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/>
+    <circle cx="12" cy="12" r="2.8"/>
+</svg>
+{% elif name == "heart" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.3 4.5 13a4.8 4.8 0 0 1 0-6.8 4.8 4.8 0 0 1 6.8 0l.7.7.7-.7a4.8 4.8 0 0 1 6.8 6.8L12 20.3Z"/>
+</svg>
+{% elif name == "users" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M16 19v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V19"/>
+    <circle cx="9" cy="7.5" r="3.5"/>
+    <path stroke-linecap="round" stroke-linejoin="round" d="M17.5 10.5a3 3 0 0 0 0-6M18 13.5a4 4 0 0 1 4 4V19"/>
+</svg>
+{% elif name == "book" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20v5H6.5A2.5 2.5 0 0 1 4 18.5Z"/>
+</svg>
+{% elif name == "shield" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3.2 4 7.5v4.2c0 4.5 3.4 7.4 8 9.1 4.6-1.7 8-4.6 8-9.1V7.5L12 3.2Z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" d="m8.7 12 2.2 2.2 4.5-4.5"/>
+</svg>
+{% elif name == "home" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 10.5 12 3l8.5 7.5"/>
+    <path stroke-linecap="round" stroke-linejoin="round" d="M5.5 9.5V20h13V9.5M9.5 20v-5.5h5V20"/>
+</svg>
+{% elif name == "health" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.3 4.5 13a4.8 4.8 0 0 1 0-6.8 4.8 4.8 0 0 1 6.8 0l.7.7.7-.7a4.8 4.8 0 0 1 6.8 6.8L12 20.3Z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h2.2l1.3-2.3 1.8 4.6 1.2-2.3H17"/>
+</svg>
+{% elif name == "leaf" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M20 4C12 4 5.5 8.5 5.5 15.5c0 2.5 1.5 4.5 4.5 4.5C17 20 20 13 20 4Z"/>
+    <path stroke-linecap="round" d="M4 21c2.5-5 6.5-8 12-10"/>
+</svg>
+{% elif name == "lightbulb" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.8.6-1.5 1.4-1.5 2.5h-4c0-1.1-.7-1.9-1.5-2.5Z"/>
+</svg>
+{% elif name == "graduation" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4 2.8 8.2 12 12.4l9.2-4.2L12 4Z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" d="M6.3 10.3v4.9c0 2.2 2.6 4 5.7 4s5.7-1.8 5.7-4v-4.9M21.2 8.2v5.5"/>
+</svg>
+{% elif name == "trophy" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" d="M8 6H4.5v1.5A3.5 3.5 0 0 0 8 11M16 6h3.5v1.5A3.5 3.5 0 0 1 16 11M12 13v4M8.5 20h7M10 17h4v3h-4z"/>
+</svg>
+{% elif name == "palette" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 0 0 0 18h1.5a1.8 1.8 0 0 0 1.2-3.1 1.8 1.8 0 0 1 1.2-3.1H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3Z"/>
+    <circle cx="7.5" cy="10" r=".9" fill="currentColor" stroke="none"/>
+    <circle cx="10" cy="6.8" r=".9" fill="currentColor" stroke="none"/>
+    <circle cx="14" cy="6.8" r=".9" fill="currentColor" stroke="none"/>
+    <circle cx="16.5" cy="10" r=".9" fill="currentColor" stroke="none"/>
+</svg>
+{% elif name == "download" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16"/>
+</svg>
+{% elif name == "image" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <rect x="3" y="4.5" width="18" height="15" rx="2.5"/>
+    <circle cx="8.5" cy="9.5" r="1.5"/>
+    <path stroke-linecap="round" stroke-linejoin="round" d="m4 17 5-5 3.5 3.5 2-2L20 19"/>
+</svg>
+{% elif name == "briefcase" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/>
+    <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5M3 12.5h18"/>
+</svg>
+{% elif name == "calendar" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <rect x="3.5" y="5" width="17" height="16" rx="2.5"/>
+    <path stroke-linecap="round" d="M8 3v4M16 3v4M3.5 10h17"/>
+</svg>
+{% elif name == "location" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-5.1 7-11a7 7 0 1 0-14 0c0 5.9 7 11 7 11Z"/>
+    <circle cx="12" cy="10" r="2.6"/>
+</svg>
+{% elif name == "phone" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M2.5 5.5A2.5 2.5 0 0 1 5 3h1.4c.6 0 1.1.4 1.2 1l.8 3a1.3 1.3 0 0 1-.4 1.3L6.7 9.6a14.5 14.5 0 0 0 7.7 7.7l1.3-1.3a1.3 1.3 0 0 1 1.3-.4l3 .8c.6.1 1 .6 1 1.2V19a2.5 2.5 0 0 1-2.5 2.5C10.1 21.5 2.5 13.9 2.5 5.5Z"/>
+</svg>
+{% elif name == "mail" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+    <path stroke-linecap="round" stroke-linejoin="round" d="m4 7 8 6 8-6"/>
+</svg>
+{% elif name == "hands" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M7 12.5 4.5 15a2.5 2.5 0 0 0 3.5 3.5L12 15"/>
+    <path stroke-linecap="round" stroke-linejoin="round" d="m17 11.5 2.5 2.5a2.5 2.5 0 0 1-3.5 3.5L12 15"/>
+    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15V8.5a2 2 0 0 1 4 0V12M8 12V8.5a2 2 0 0 1 4 0V15"/>
+</svg>
+{% elif name == "check" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+    <path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0L3.3 9.7a1 1 0 1 1 1.4-1.4l3.8 3.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/>
+</svg>
+{% elif name == "lock" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <rect x="4.5" y="10" width="15" height="10.5" rx="2.5"/>
+    <path stroke-linecap="round" stroke-linejoin="round" d="M8 10V7.5a4 4 0 0 1 8 0V10M12 14.5v2"/>
+</svg>
+{% elif name == "edit" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="m4 20 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/>
+    <path stroke-linecap="round" d="m14.5 6.5 3 3"/>
+</svg>
+{% elif name == "arrow-right" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h15m0 0-6-6m6 6-6 6"/>
+</svg>
+{% elif name == "search" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <circle cx="10.5" cy="10.5" r="6.5"/>
+    <path stroke-linecap="round" d="m15.5 15.5 4.5 4.5"/>
+</svg>
+{% elif name == "x" %}
+<svg class="{{ icon_class|default:'h-5 w-5' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/>
+</svg>
+{% endif %}

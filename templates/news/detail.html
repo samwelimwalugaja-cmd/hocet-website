@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{{ post.display_title }} | HOCET{% endblock %}
+{% block meta_description %}{{ post.display_content|truncatechars:160 }}{% endblock %}
+
+{% block content %}
+<article>
+    <header class="relative isolate overflow-hidden bg-[#02263c]">
+        {% if post.image_url %}
+        <img src="{{ post.image_url }}" alt="{{ post.display_title }}" width="1920" height="1080" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover object-center">
+        {% else %}
+        <img src="{% static 'img/news/sample-default.jpg' %}" alt="{{ post.display_title }}" width="1920" height="1080" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover object-center">
+        {% endif %}
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#02263c]/95 via-[#033a5c]/85 to-[#0580c7]/40" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-25 [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]" aria-hidden="true"></div>
+
+        <div class="relative mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+            <a href="{% url 'news:list' %}" class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[11px] font-semibold text-white/85 backdrop-blur transition-colors hover:bg-white/20 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                {% include "partials/icon.html" with name="arrow-right" icon_class="h-3 w-3 rotate-180" %}
+                {{ ui.news_back }}
+            </a>
+            <p class="mt-7 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-200">
+                {% include "partials/icon.html" with name="calendar" icon_class="h-3.5 w-3.5" %}
+                <time datetime="{{ post.created_at|date:'Y-m-d' }}">{{ post.created_at|date:"d F Y" }}</time>
+            </p>
+            <h1 class="mt-4 text-balance font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">{{ post.display_title }}</h1>
+            {% if post.author_name %}
+            <p class="mt-5 text-sm text-white/70">{{ ui.news_written_by }} {{ post.author_name }}</p>
+            {% endif %}
+        </div>
+        <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-hocet via-sky-300 to-hocet" aria-hidden="true"></div>
+    </header>
+
+    <div class="bg-white py-14 sm:py-16">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="text-[15px] leading-relaxed text-ink/80 [&>p]:mb-5 [&>p:last-child]:mb-0 sm:text-base">
+                {{ post.display_content|linebreaks }}
+            </div>
+            <div class="mt-10 border-t border-slate-100 pt-6">
+                <a href="{% url 'news:list' %}" class="inline-flex items-center gap-2 font-display text-sm font-semibold text-hocet transition-colors hover:text-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">
+                    {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 rotate-180" %}
+                    {{ ui.news_back }}
+                </a>
+            </div>
+        </div>
+    </div>
+</article>
+
+{% if related_posts %}
+<section class="border-t border-slate-100 bg-slate-50/70 py-14">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <h2 class="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">{{ ui.news_related }}</h2>
+        <div class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {% for related in related_posts %}
+            <a href="{{ related.get_absolute_url }}" class="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-hocet/20 hover:shadow-lg hover:shadow-hocet/10">
+                <span class="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-hocet-soft text-hocet">
+                    {% if related.image_url %}
+                    <img src="{{ related.image_url }}" alt="" loading="lazy" class="h-full w-full object-cover">
+                    {% else %}
+                    <img src="{% static 'img/news/sample-default.jpg' %}" alt="" loading="lazy" class="h-full w-full object-cover">
+                    {% endif %}
+                </span>
+                <span class="min-w-0">
+                    <span class="block text-[11px] font-semibold uppercase tracking-wider text-hocet">{{ related.created_at|date:"d M Y" }}</span>
+                    <span class="mt-1 line-clamp-2 block font-display text-sm font-bold text-ink transition-colors group-hover:text-hocet">{{ related.display_title }}</span>
+                </span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

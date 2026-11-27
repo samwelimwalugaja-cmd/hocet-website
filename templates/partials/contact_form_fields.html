@@ -1,0 +1,30 @@
+{% load content_tags %}
+{% if form.non_field_errors %}
+<div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+</div>
+{% endif %}
+<div x-show="error" x-cloak class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+    <p x-text="error"></p>
+    <ul x-show="Object.keys(fieldErrors).length" class="mt-1.5 list-inside list-disc space-y-0.5">
+        <template x-for="(items, key) in fieldErrors" x-bind:key="key">
+            <li><span x-text="key + ': '"></span><span x-text="items.join(', ')"></span></li>
+        </template>
+    </ul>
+</div>
+<div x-show="success" x-cloak class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700" role="status">
+    <p x-text="success"></p>
+</div>
+<div class="grid gap-5 sm:grid-cols-2">
+    {% for field in form %}
+    <div class="{% if field|is_textarea %}sm:col-span-2{% endif %}">
+        <label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-ink">{{ field.label }}{% if field.field.required %} <span class="text-hocet">*</span>{% endif %}</label>
+        {% if field|is_textarea %}
+        {{ field|add_class:"h-48 resize-y leading-relaxed" }}
+        {% else %}
+        {{ field }}
+        {% endif %}
+        {% for error in field.errors %}<p class="mt-1.5 text-xs font-medium text-red-600">{{ error }}</p>{% endfor %}
+    </div>
+    {% endfor %}
+</div>

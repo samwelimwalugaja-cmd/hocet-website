@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% load static i18n content_tags %}
+
+{% block title %}{{ page.title }} | HOCET — {% translate "Hananasif Orphanage Centre" %}{% endblock %}
+{% block meta_description %}{{ page.subtitle }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+<section class="relative isolate overflow-hidden bg-white py-16 sm:py-20 lg:py-24">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-hocet-soft blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" x-data="eventSearch">
+        <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <div class="max-w-2xl">
+                <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                    <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                    {{ page.intro.eyebrow }}
+                </p>
+                <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+                    {{ page.intro.heading }}
+                </h2>
+                <p class="mt-4 max-w-xl text-[15px] leading-relaxed text-ink/65">{{ page.intro.paragraphs.0 }}</p>
+            </div>
+
+            <div class="grid w-full grid-cols-3 divide-x divide-slate-100 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-[0_15px_45px_rgba(5,128,199,0.08)] lg:w-auto">
+                <div class="px-2 py-4 text-center sm:px-6">
+                    <p class="font-display text-2xl font-extrabold leading-none text-hocet">{{ event_types|length }}</p>
+                    <p class="mt-1.5 text-[9px] font-bold uppercase tracking-[0.12em] text-slate-400">{{ ui.event_types_label }}</p>
+                </div>
+                <div class="px-2 py-4 text-center sm:px-6">
+                    <p class="font-display text-2xl font-extrabold leading-none text-ink">{{ total_albums }}</p>
+                    <p class="mt-1.5 text-[9px] font-bold uppercase tracking-[0.12em] text-slate-400">{{ ui.event_albums }}</p>
+                </div>
+                <div class="px-2 py-4 text-center sm:px-6">
+                    <p class="whitespace-nowrap font-display text-base font-extrabold leading-none tracking-tight text-ink sm:text-xl">{{ start_year }}<span class="text-slate-300">—</span>{{ current_year }}</p>
+                    <p class="mt-1.5 text-[9px] font-bold uppercase tracking-[0.12em] text-slate-400">{{ ui.event_years }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-10 sm:mt-12" role="search">
+            <div class="mx-auto max-w-3xl">
+                <label for="event-search" class="sr-only">{{ ui.event_search_label }}</label>
+                <div class="relative">
+                    <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-hocet sm:left-5">
+                        {% include "partials/icon.html" with name="search" icon_class="h-5 w-5" %}
+                    </span>
+                    <input
+                        id="event-search"
+                        type="search"
+                        autocomplete="off"
+                        x-model="query"
+                        placeholder="{{ ui.event_search_placeholder }}"
+                        class="h-14 w-full rounded-2xl border-2 border-hocet/15 bg-white pl-12 pr-14 font-display text-sm font-semibold text-ink shadow-[0_15px_45px_rgba(5,128,199,0.08)] outline-none transition focus:border-hocet focus:ring-4 focus:ring-hocet/10 sm:pl-14 sm:pr-32 sm:text-base"
+                        aria-describedby="event-search-hint"
+                        aria-controls="event-search-results"
+                    >
+                    <button
+                        type="button"
+                        x-show="isSearching"
+                        x-cloak
+                        x-on:click="clear"
+                        class="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center gap-1.5 rounded-xl bg-hocet-soft px-3 py-2 font-display text-xs font-bold text-hocet transition-colors hover:bg-hocet hover:text-white sm:right-3 sm:px-4"
+                        aria-label="{{ ui.event_search_clear }}"
+                    >
+                        {% include "partials/icon.html" with name="x" icon_class="h-3.5 w-3.5" %}
+                        <span class="hidden sm:inline">{{ ui.event_search_clear }}</span>
+                    </button>
+                </div>
+                <p id="event-search-hint" class="mt-2.5 text-center text-xs text-ink/45">{{ ui.event_search_hint }}</p>
+            </div>
+        </div>
+
+        <div x-show="!isSearching">
+        <div class="mt-10 rounded-3xl border border-hocet/10 bg-hocet-soft/45 p-5 sm:p-6">
+            <div class="flex items-center gap-3">
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-hocet shadow-sm">
+                    {% include "partials/icon.html" with name="image" icon_class="h-4 w-4" %}
+                </span>
+                <div>
+                    <p class="font-display text-sm font-bold text-ink">{{ ui.event_steps_title }}</p>
+                    <p class="mt-0.5 text-xs text-ink/55">{{ ui.event_download_note }}</p>
+                </div>
+            </div>
+            <ol class="mt-5 grid gap-3 md:grid-cols-3">
+                <li class="flex items-start gap-3 rounded-2xl border border-white/80 bg-white/80 p-4 backdrop-blur">
+                    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-hocet text-[11px] font-extrabold text-white">01</span>
+                    <span>
+                        <span class="block font-display text-[13px] font-bold text-ink">{{ ui.event_step_type }}</span>
+                        <span class="mt-1 block text-xs leading-relaxed text-ink/55">{{ ui.event_step_type_note }}</span>
+                    </span>
+                </li>
+                <li class="flex items-start gap-3 rounded-2xl border border-white/80 bg-white/80 p-4 backdrop-blur">
+                    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-hocet text-[11px] font-extrabold text-white">02</span>
+                    <span>
+                        <span class="block font-display text-[13px] font-bold text-ink">{{ ui.event_step_year }}</span>
+                        <span class="mt-1 block text-xs leading-relaxed text-ink/55">{{ ui.event_step_year_note }}</span>
+                    </span>
+                </li>
+                <li class="flex items-start gap-3 rounded-2xl border border-white/80 bg-white/80 p-4 backdrop-blur">
+                    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-hocet text-[11px] font-extrabold text-white">03</span>
+                    <span>
+                        <span class="block font-display text-[13px] font-bold text-ink">{{ ui.event_step_download }}</span>
+                        <span class="mt-1 block text-xs leading-relaxed text-ink/55">{{ ui.event_step_download_note }}</span>
+                    </span>
+                </li>
+            </ol>
+        </div>
+
+        <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {% for event_type in event_types %}
+            <article class="group h-full">
+                <a href="{% url 'core:gallery_event_type' event_type.slug %}" class="flex h-full flex-col overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-[0_15px_45px_rgba(5,128,199,0.08)] transition-all duration-300 hover:-translate-y-1.5 hover:border-hocet/20 hover:shadow-[0_25px_60px_rgba(5,128,199,0.15)] focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                    <div class="relative overflow-hidden bg-hocet-soft">
+                        <img
+                            src="{{ event_type.cover_image }}"
+                            alt="{{ event_type.name }}"
+                            width="1920"
+                            height="1280"
+                            loading="lazy"
+                            decoding="async"
+                            class="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        >
+                        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#02263c]/85 via-[#02263c]/25 to-transparent" aria-hidden="true"></div>
+
+                        <span class="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-hocet shadow-lg backdrop-blur">
+                            {% include "partials/icon.html" with name="calendar" icon_class="h-3 w-3" %}
+                                {{ ui.event_latest }} · {{ event_type.latest_year|default:"—" }}
+                        </span>
+
+                        <div class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5">
+                            <div class="flex items-center gap-3">
+                                <span class="grid h-11 w-11 place-items-center rounded-2xl bg-white/15 text-white backdrop-blur">
+                                    {% include "partials/icon.html" with name=event_type.icon icon_class="h-5 w-5" %}
+                                </span>
+                                <div>
+                                    <p class="font-display text-lg font-bold leading-tight text-white">{{ event_type.name }}</p>
+                                    <p class="mt-0.5 text-xs font-medium text-white/70">{{ event_type.album_count }} {{ ui.event_albums }} · {{ event_type.photo_count }} {{ ui.event_photos }}</p>
+                                </div>
+                            </div>
+                            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-hocet shadow-lg transition-transform duration-300 group-hover:scale-110">
+                                {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4" %}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-1 flex-col p-6">
+                        <p class="text-sm leading-relaxed text-ink/60">{{ event_type.description }}</p>
+                        <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-400">
+                                {% include "partials/icon.html" with name="calendar" icon_class="h-3.5 w-3.5" %}
+                                {{ event_type.earliest_year }} — {{ event_type.latest_year }}
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-hocet">
+                                {{ ui.event_choose_year }}
+                                {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" %}
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </article>
+            {% endfor %}
+        </div>
+        {% include "partials/pagination.html" %}
+
+        <div class="mt-12 flex flex-col items-center justify-between gap-4 rounded-3xl border border-slate-100 bg-hocet-soft/50 px-6 py-6 sm:flex-row sm:px-8">
+            <div>
+                <p class="font-display text-base font-bold text-ink">{% translate "Would you like to attend our next event?" %}</p>
+                <p class="mt-1 text-sm text-ink/60">{% translate "Contact us for details of upcoming events and visits." %}</p>
+            </div>
+            <a href="{% url 'core:contact' %}" class="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-hocet px-6 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark">
+                {% translate "Contact Us" %}
+                {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4" %}
+            </a>
+        </div>
+        </div>
+
+        <div
+            id="event-search-results"
+            x-ref="results"
+            x-show="isSearching"
+            x-cloak
+            class="mt-10"
+            aria-live="polite"
+        >
+            <div class="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-white px-5 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+                <p class="font-display text-sm font-bold text-ink">
+                    <span class="text-hocet" x-text="resultCount"></span>
+                    {{ ui.event_search_results }}
+                    <span class="text-slate-400">&ldquo;<span x-text="query"></span>&rdquo;</span>
+                </p>
+                <button
+                    type="button"
+                    x-on:click="clear"
+                    class="inline-flex h-9 items-center justify-center gap-2 rounded-full border border-slate-200 px-4 text-xs font-semibold text-slate-600 transition-colors hover:border-hocet/30 hover:bg-hocet-soft hover:text-hocet"
+                >
+                    {% include "partials/icon.html" with name="x" icon_class="h-3.5 w-3.5" %}
+                    {{ ui.event_search_show_all }}
+                </button>
+            </div>
+
+            <div x-show="hasResults" class="mt-8 space-y-10">
+                <section x-show="typeResultCount > 0">
+                    <h3 class="font-display text-sm font-bold uppercase tracking-[0.16em] text-slate-500">{{ ui.event_search_types }}</h3>
+                    <div class="mt-4 grid gap-4 md:grid-cols-2">
+                        {% for item in search_types %}
+                        <div
+                            data-search="{{ item.search_text }}"
+                            data-search-kind="type"
+                            x-show="matches('{{ item.search_text|escapejs }}')"
+                        >
+                            <a href="{{ item.url }}" class="group flex h-full items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition-all duration-300 hover:border-hocet/20 hover:shadow-[0_18px_45px_rgba(5,128,199,0.12)]">
+                                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-hocet-soft text-hocet">
+                                    {% include "partials/icon.html" with name=item.icon icon_class="h-5 w-5" %}
+                                </span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block font-display text-sm font-bold text-ink">{{ item.name }}</span>
+                                    <span class="mt-0.5 block text-xs text-ink/50">{{ item.album_count }} {{ ui.event_albums }} · {{ item.earliest_year }} — {{ item.latest_year }}</span>
+                                </span>
+                                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet transition-transform duration-300 group-hover:translate-x-0.5">
+                                    {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4" %}
+                                </span>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <section x-show="albumResultCount > 0">
+                    <h3 class="font-display text-sm font-bold uppercase tracking-[0.16em] text-slate-500">{{ ui.event_search_albums }}</h3>
+                    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {% for album in search_albums %}
+                        <div
+                            data-search="{{ album.search_text }}"
+                            data-search-kind="album"
+                            x-show="matches('{{ album.search_text|escapejs }}')"
+                        >
+                            <a href="{{ album.url }}" class="group flex h-full items-center gap-3 rounded-2xl border border-slate-100 bg-white p-3 shadow-sm transition-all duration-300 hover:border-hocet/20 hover:shadow-[0_18px_45px_rgba(5,128,199,0.12)]">
+                                <img src="{{ album.thumbnail }}" alt="" width="1920" height="1280" loading="lazy" decoding="async" class="h-16 w-20 shrink-0 rounded-xl object-cover">
+                                <span class="min-w-0 flex-1">
+                                    <span class="block truncate font-display text-sm font-bold text-ink">{{ album.title }}</span>
+                                    <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium text-ink/50">
+                                        <span>{{ album.kind }}</span>
+                                        <span class="text-slate-300" aria-hidden="true">·</span>
+                                        <span>{{ album.year }}</span>
+                                        <span class="text-slate-300" aria-hidden="true">·</span>
+                                        <span>{{ album.photo_count }} {{ ui.event_photos }}</span>
+                                    </span>
+                                </span>
+                                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet transition-transform duration-300 group-hover:translate-x-0.5">
+                                    {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4" %}
+                                </span>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            </div>
+
+            <div x-show="!hasResults" class="mt-8 rounded-3xl border border-dashed border-hocet/25 bg-hocet-soft/40 px-6 py-14 text-center">
+                <span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-white text-hocet shadow-sm">
+                    {% include "partials/icon.html" with name="search" icon_class="h-6 w-6" %}
+                </span>
+                <h3 class="mt-5 font-display text-xl font-extrabold text-ink">{{ ui.event_search_no_results }}</h3>
+                <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink/60">{{ ui.event_search_no_results_note }}</p>
+                <p class="mt-3 font-display text-sm font-semibold text-slate-400">&ldquo;<span x-text="query"></span>&rdquo;</p>
+                <button
+                    type="button"
+                    x-on:click="clear"
+                    class="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-hocet px-6 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark"
+                >
+                    {% include "partials/icon.html" with name="x" icon_class="h-4 w-4" %}
+                    {{ ui.event_search_show_all }}
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

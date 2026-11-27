@@ -1,0 +1,64 @@
+{% load i18n %}
+<section class="relative isolate mb-8 overflow-hidden rounded-[2rem] border border-white bg-white shadow-[0_20px_60px_rgba(5,128,199,0.12)]">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="relative grid lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <div class="bg-hocet-soft/50 p-5 sm:p-6">
+            <div class="grid grid-cols-2 items-end gap-3">
+                <figure class="relative overflow-hidden rounded-2xl border border-white bg-white shadow-sm">
+                    <img src="{{ child.before_image }}" alt="{{ child.before_alt }}" width="1200" height="1600" loading="lazy" decoding="async" class="h-32 w-full object-cover object-center grayscale-[35%] sm:h-36">
+                    <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#02263c]/90 to-transparent px-2.5 pb-2 pt-6 text-[10px] font-bold leading-tight text-white">
+                        {{ ui.child_before_photo }}
+                    </figcaption>
+                </figure>
+                <figure class="relative overflow-hidden rounded-2xl border border-white bg-white shadow-md shadow-hocet/20">
+                    <img src="{{ child.after_image }}" alt="{{ child.after_alt }}" width="1200" height="1600" loading="lazy" decoding="async" class="h-44 w-full object-cover object-center sm:h-48">
+                    <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#02263c]/95 to-transparent px-2.5 pb-2 pt-6 text-[10px] font-bold leading-tight text-white">
+                        {{ ui.child_now_photo }}
+                    </figcaption>
+                </figure>
+            </div>
+            <p class="mt-3 text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-hocet/70">{{ child.before_label }} — {{ child.after_label }}</p>
+        </div>
+
+        <div class="p-6 sm:p-8">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {{ ui.you_are_sponsoring }}
+            </p>
+            <h2 class="mt-3 break-words font-display text-2xl font-extrabold leading-tight text-ink sm:text-3xl">{{ child.name }}</h2>
+            <p class="mt-1.5 text-sm font-semibold text-hocet">{{ child.class_level }} · {{ child.school }}</p>
+
+            <div class="mt-5">
+                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">{{ ui.child_history }}</p>
+                <div class="mt-2 space-y-2">
+                    {% for paragraph in child.story|slice:":2" %}
+                    <p class="text-sm leading-relaxed text-ink/70">{{ paragraph }}</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="mt-5 grid gap-3 sm:grid-cols-2">
+                <div class="rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-hocet">{{ ui.child_dream }}</p>
+                    <p class="mt-1 text-sm font-bold text-ink">{{ child.dream }}</p>
+                </div>
+                <div class="rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-hocet">{{ ui.child_result }}</p>
+                    <p class="mt-1 text-sm font-semibold leading-snug text-ink">{{ child.result }}</p>
+                </div>
+            </div>
+
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-5">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">{{ story.listing.monthly_suffix }}</p>
+                    <p class="font-display text-xl font-extrabold text-hocet"><span class="text-xs font-bold">TZS</span> {{ child.monthly_amount_display }}</p>
+                </div>
+                <a href="{% url 'core:sponsor_child_detail' child.slug %}" class="inline-flex h-11 items-center justify-center gap-2 rounded-full border-2 border-hocet/20 px-5 font-display text-xs font-bold text-hocet transition-colors hover:border-hocet hover:bg-hocet-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet">
+                    {% include "partials/icon.html" with name="book" icon_class="h-4 w-4" %}
+                    {{ ui.full_history }}
+                    {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4" %}
+                </a>
+            </div>
+        </div>
+    </div>
+</section>

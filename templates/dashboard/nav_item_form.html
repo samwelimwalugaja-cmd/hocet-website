@@ -1,0 +1,45 @@
+{% extends "dashboard/base.html" %}
+{% load static i18n %}
+
+{% block title %}{{ form_heading }}{% endblock %}
+{% block page_class %}page-content-editor{% endblock %}
+
+{% block dash_content %}
+<div class="ce-page">
+  <header class="ce-hero">
+    <div class="ce-hero-main">
+      <a href="{% url 'dashboard:navigation' %}" class="ce-back"><i class="ph ph-arrow-left me-1"></i> {% translate 'Navigation' %}</a>
+      <span class="ce-eyebrow">{% translate 'Menu link' %}</span>
+      <h1>{{ form_heading }}</h1>
+      <p>{% translate 'Add a link to any dropdown menu. You can point it to a page you created or to any web address.' %}</p>
+    </div>
+  </header>
+
+  <form method="post" data-live-form>
+    {% csrf_token %}
+    <div class="ce-savebar">
+      <div class="ce-save-note"><i class="ph ph-info"></i> {% translate 'Links appear on the public website as soon as you save.' %}</div>
+      <div class="ce-actions"><button type="submit" class="btn btn-primary ce-btn"><i class="ph ph-floppy-disk me-1"></i> {% translate 'Save Link' %}</button></div>
+    </div>
+    <div class="ce-card">
+      <div class="ce-card-head"><h2 class="ce-card-title"><i class="ph ph-link me-1"></i> {% translate 'Link details' %}</h2></div>
+      <div class="ce-card-body">
+        <div class="ce-grid">
+          {% for field in form %}
+          <div class="ce-field">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text text-muted small mt-1">{{ field.help_text }}</div>{% endif %}
+            {% for error in field.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="ce-savebar ce-savebar-bottom">
+      <a href="{{ cancel_url }}" class="btn btn-outline-secondary ce-btn">{% translate 'Cancel' %}</a>
+      <button type="submit" class="btn btn-primary ce-btn"><i class="ph ph-floppy-disk me-1"></i> {% translate 'Save Link' %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

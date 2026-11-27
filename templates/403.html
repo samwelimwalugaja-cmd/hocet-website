@@ -1,0 +1,26 @@
+{% load static content_tags %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% st "error.403_title" "Access denied | HOCET" %}</title>
+  <link rel="icon" href="{% static 'images/logos/hocet_blue_logo.png' %}">
+  <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
+</head>
+<body class="grid min-h-screen place-items-center bg-hocet-soft/40 px-4 font-sans">
+  <main class="w-full max-w-md rounded-2xl border border-slate-100 bg-white p-8 text-center shadow-xl shadow-hocet/10">
+    <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-hocet-soft text-hocet">
+      <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path stroke-linecap="round" d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+    </span>
+    <h1 class="mt-5 font-display text-2xl font-extrabold text-ink">{% st "error.403_heading" "Access denied" %}</h1>
+    <p class="mt-2 text-sm leading-relaxed text-ink/60">
+      {% st "error.403_message" "You do not have permission to open or change this page. Please sign in with a staff account, or contact the site administrator if you believe this is a mistake." %}
+    </p>
+    <div class="mt-6 flex flex-wrap justify-center gap-2">
+      <a href="{% url 'dashboard:login' %}" class="inline-flex h-10 items-center rounded-full bg-hocet px-5 text-sm font-semibold text-white transition-colors hover:bg-hocet-dark">{% st "error.403_signin" "Staff sign in" %}</a>
+      <a href="{% url 'core:home' %}" class="inline-flex h-10 items-center rounded-full border border-slate-200 px-5 text-sm font-semibold text-ink/70 transition-colors hover:border-hocet hover:text-hocet">{% st "error.403_back" "Back to website" %}</a>
+    </div>
+  </main>
+</body>
+</html>
