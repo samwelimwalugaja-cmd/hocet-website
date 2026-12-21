@@ -2,7 +2,7 @@ from django.core.cache import cache
 
 from .content import UI, PAGES
 from .home_content import get_core_values, get_images, get_texts, image_alt, text_value
-from .models import CustomPage, NavItem, SiteSettings
+from .models import CustomPage, NavItem, PaymentMethod, SiteSettings, SocialMediaLink
 from .site_content import DONATION_DETAILS, HOME_VALUES
 
 
@@ -43,14 +43,42 @@ def site_settings(request):
     return {"site_settings": settings_obj, "legal_settings": settings_obj}
 
 
+def donation_payments(request):
+    """Active payment channels for the Donate pages, grouped by category."""
+    groups = []
+    for category, label in PaymentMethod.Category.choices:
+        methods = list(
+            PaymentMethod.objects.filter(is_active=True, category=category)
+        )
+        if methods:
+            groups.append({"label": label, "methods": methods})
+    return {"payment_methods": groups}
+
+
+def news_highlights(request):
+    from apps.news.models import Post
+
+    return {"has_new_news": Post.has_active_highlights()}
+
+
+def social_links(request):
+    return {"social_links": list(SocialMediaLink.objects.filter(is_active=True))}
+
+
 def dynamic_navigation(request):
     grouped = {}
-    for item in NavItem.objects.filter(is_active=True):
+    for item in NavItem.objects.filter(is_active=True, is_deleted=False):
         link = item.link
         if not link:
             continue
         grouped.setdefault(item.menu, []).append(
-            {"label": item.label, "link": link, "order": item.order}
+            {
+                "name": item.name,
+                "label": item.label,
+                "icon": item.icon,
+                "link": link,
+                "order": item.order,
+            }
         )
 
     for page in CustomPage.objects.filter(status=CustomPage.Status.PUBLISHED, show_in_nav=True):
@@ -58,7 +86,9 @@ def dynamic_navigation(request):
             continue
         grouped.setdefault(page.nav_menu, []).append(
             {
+                "name": page.nav_label or page.title,
                 "label": page.nav_label or page.title,
+                "icon": "",
                 "link": page.get_absolute_url(),
                 "order": page.order,
             }

@@ -358,6 +358,7 @@ def _build_event(event_type, year):
                 "image": photo["image"],
                 "title": photo["title"],
                 "caption": photo["caption"],
+                "allow_download": True,
                 "download_name": f"hocet-{event_type['slug']}-{year}-{index + 1}.jpg",
             }
         )

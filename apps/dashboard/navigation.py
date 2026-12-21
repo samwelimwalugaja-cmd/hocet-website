@@ -133,7 +133,7 @@ WEBSITE_NAV = [
                 "label_key": "nav_group_school",
                 "label": "HOCET SECONDARY",
                 "items": [
-                    _page("nav_school_overview", "School Overview", "involved", ("page", "involved")),
+                    _page("nav_school_overview", "School Overview", "our_school", ("page", "get-involved/our-school")),
                     _page("nav_academic_programs", "Academic Programs", "school_academics", ("page", "our-school/academic-programs")),
                     _page("nav_teaching_learning", "Teaching & Learning", "school_teaching", ("page", "our-school/teaching-learning")),
                     _url("nav_school_projects", "School Projects", "school:projects", ("url", "dashboard:school_project_list")),
@@ -210,7 +210,9 @@ def _dynamic_items(menu):
     items = []
     if not menu:
         return items
-    for nav in NavItem.objects.filter(is_active=True, menu=menu).select_related("page"):
+    for nav in NavItem.objects.filter(
+        is_active=True, is_deleted=False, menu=menu
+    ).select_related("page"):
         link = nav.link
         if not link:
             continue
@@ -220,14 +222,22 @@ def _dynamic_items(menu):
             else ("url", "dashboard:nav_edit", {"pk": nav.pk})
         )
         items.append(
-            {"label": nav.label, "public_url": link, "editor_url": _editor_url(editor)}
+            {
+                "name": nav.name,
+                "label": nav.label,
+                "icon": nav.icon,
+                "public_url": link,
+                "editor_url": _editor_url(editor),
+            }
         )
     for page in CustomPage.objects.filter(
         status=CustomPage.Status.PUBLISHED, show_in_nav=True, nav_menu=menu
     ):
         items.append(
             {
+                "name": page.nav_label or page.title,
                 "label": page.nav_label or page.title,
+                "icon": "",
                 "public_url": page.get_absolute_url(),
                 "editor_url": _editor_url(("url", "dashboard:custom_page_edit", {"pk": page.pk})),
             }

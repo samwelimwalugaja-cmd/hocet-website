@@ -22,6 +22,7 @@ from apps.core.models import (
     AboutCoreValue,
     AboutPage,
     ChildWelfarePage,
+    ChatbotSettings,
     CommunityOutreachPage,
     ContactFormField,
     ContactRecipient,
@@ -45,12 +46,15 @@ from apps.core.models import (
     PageContentOverride,
     PageExtraSection,
     PageSectionOrder,
+    PaymentMethod,
+    PaymentSettings,
     Program,
     PurposePage,
     Report,
     SafeguardingPolicy,
     SiteSettings,
     SiteText,
+    SocialMediaLink,
     SuccessStory,
     Trustee,
     Video,
@@ -75,6 +79,12 @@ SELECT = "form-select"
 TEXTAREA = "form-control"
 CHECKBOX = "form-check-input"
 FILE = "form-control"
+
+DEFAULT_IMAGE_SIZE_LIMIT = 500
+IMAGE_SIZE_LIMITS = {
+    "HeroSlideForm": 200,
+    "TeamForm": 300,
+}
 
 FIELD_HELP = {
     "title": "Example: About Us or Our History",
@@ -118,12 +128,13 @@ FIELD_HELP = {
     "ordering": "Example: 1 (lower numbers appear first).",
     "assigned_forms": "Choose the class managing this project, or Form 1–4 for all students.",
     "product": "Choose a product sold in the shop that is related to this project.",
-    "allowed_units": "Choose the allowed units (for example Tray for eggs, Kg/Pack for vegetables, Count for livestock).",
+    "allowed_units": "Tick every unit this product can be sold in (for example Tray for eggs, Kg for meat, Piece for a pig). Enter a price for each ticked unit.",
+    "unit_type": "The main unit shown first on the product page, for example Tray for eggs or Kg for meat.",
     "stock": "Example: 40 (quantity available in the shop).",
-    "price_kilo": "Example: 1500 (price per kilo in TZS).",
-    "price_piece": "Example: 25000 (price per piece in TZS).",
-    "price_tray": "Example: 8500 (price per egg tray in TZS).",
-    "price_pack": "Example: 8000 (price per pack in TZS).",
+    "price_kilo": "Example: 1500 (price per kilo in TZS). Required when Kg is ticked.",
+    "price_piece": "Example: 25000 (price per piece in TZS). Required when Piece is ticked.",
+    "price_tray": "Example: 8500 (price per egg tray in TZS). Required when Tray is ticked.",
+    "price_pack": "Example: 8000 (price per pack in TZS). Required when Pack is ticked.",
     "category": "Choose a product category: Farm Products, Livestock or Merchandise.",
     "name_en": "Example: Egg Chicken Project",
     "title_en": "Example: About Us",
@@ -206,7 +217,10 @@ class HelpTextMixin:
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         overrides = FORM_FIELD_HELP.get(type(self).__name__, {})
+        image_limit = IMAGE_SIZE_LIMITS.get(type(self).__name__, DEFAULT_IMAGE_SIZE_LIMIT)
         for name, field in self.fields.items():
+            if isinstance(field.widget, forms.ClearableFileInput):
+                field.widget.attrs.setdefault("data-max-kb", str(image_limit))
             hint = overrides.get(name) or FIELD_HELP.get(name)
             if not hint:
                 continue
@@ -449,10 +463,20 @@ DASHBOARD_FOOTER_FIELDS = (
     "dashboard_footer_designed_by_url",
 )
 
+IMAGE_DOWNLOAD_FIELDS = (
+    "download_hero",
+    "download_news",
+    "download_projects",
+    "download_shop",
+    "download_gallery",
+    "download_team",
+)
+
 
 class SiteSettingsForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
     COLOR_FIELDS = SITE_COLOR_FIELDS
     FOOTER_FIELDS = DASHBOARD_FOOTER_FIELDS
+    IMAGE_DOWNLOAD_FIELDS = IMAGE_DOWNLOAD_FIELDS
 
     class Meta:
         model = SiteSettings
@@ -478,9 +502,12 @@ class SiteSettingsForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
             "phone",
             "email",
             "address",
+            "map_embed_url",
+            "school_map_embed_url",
             "facebook_url",
             "instagram_url",
             "youtube_url",
+            *IMAGE_DOWNLOAD_FIELDS,
         ] + list(DASHBOARD_FOOTER_FIELDS)
         widgets = {
             "founder_name": forms.TextInput(attrs={"class": TEXT}),
@@ -497,10 +524,13 @@ class SiteSettingsForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
             "phone": forms.TextInput(attrs={"class": TEXT}),
             "email": forms.EmailInput(attrs={"class": TEXT}),
             "address": forms.Textarea(attrs={"class": TEXT, "rows": 3}),
+            "map_embed_url": forms.TextInput(attrs={"class": TEXT}),
+            "school_map_embed_url": forms.TextInput(attrs={"class": TEXT}),
             "facebook_url": forms.URLInput(attrs={"class": TEXT}),
             "instagram_url": forms.URLInput(attrs={"class": TEXT}),
             "youtube_url": forms.URLInput(attrs={"class": TEXT}),
             **{name: forms.TextInput(attrs={"class": TEXT}) for name in DASHBOARD_FOOTER_FIELDS},
+            **{name: forms.CheckboxInput(attrs={"class": CHECKBOX}) for name in IMAGE_DOWNLOAD_FIELDS},
             **{name: ColorWidget() for name in SITE_COLOR_FIELDS},
         }
 
@@ -528,12 +558,23 @@ class NewsForm(HelpTextMixin, AutoTranslateMixin, LiveValidationMixin, forms.Mod
             attrs={"class": TEXT, "type": "datetime-local"}
         ),
     )
+    highlight_duration_days = forms.IntegerField(
+        required=False,
+        min_value=1,
+        max_value=365,
+        initial=7,
+        help_text="How many days the NEW badge stays visible.",
+        widget=forms.NumberInput(attrs={"class": TEXT}),
+    )
 
     def clean_category(self):
         return self.cleaned_data["category"] or Post.Category.NEWS
 
     def clean_publish_date(self):
         return self.cleaned_data["publish_date"] or timezone.now()
+
+    def clean_highlight_duration_days(self):
+        return self.cleaned_data.get("highlight_duration_days") or 7
 
     class Meta:
         model = Post
@@ -545,6 +586,8 @@ class NewsForm(HelpTextMixin, AutoTranslateMixin, LiveValidationMixin, forms.Mod
             "content",
             "image",
             "is_published",
+            "is_highlighted",
+            "highlight_duration_days",
         ]
         widgets = {
             "title": forms.TextInput(attrs={"class": TEXT}),
@@ -552,6 +595,7 @@ class NewsForm(HelpTextMixin, AutoTranslateMixin, LiveValidationMixin, forms.Mod
             "content": forms.Textarea(attrs={"class": TEXTAREA, "rows": 9}),
             "image": forms.ClearableFileInput(attrs={"class": FILE}),
             "is_published": forms.CheckboxInput(attrs={"class": CHECKBOX}),
+            "is_highlighted": forms.CheckboxInput(attrs={"class": CHECKBOX}),
         }
 
 
@@ -771,13 +815,17 @@ class ProductForm(HelpTextMixin, AutoTranslateMixin, LiveValidationMixin, forms.
             "description",
             "impact",
             "image",
+            "unit_type",
             "allowed_units",
             "stock",
             "is_active",
             "order",
         ]
         widgets = {
-            "allowed_units": forms.SelectMultiple(attrs={"class": SELECT}),
+            "allowed_units": forms.CheckboxSelectMultiple(
+                attrs={"class": "form-check-input"}
+            ),
+            "unit_type": forms.Select(attrs={"class": SELECT}),
             "title": forms.TextInput(attrs={"class": TEXT}),
             "slug": forms.TextInput(attrs={"class": TEXT}),
             "category": forms.Select(attrs={"class": SELECT}),
@@ -798,18 +846,42 @@ class ProductForm(HelpTextMixin, AutoTranslateMixin, LiveValidationMixin, forms.
         self.fields["price_tray"].initial = prices.get("tray", "")
         self.fields["price_pack"].initial = prices.get("pack", "")
 
+    PRICE_FIELDS = {
+        "kilo": "price_kilo",
+        "piece": "price_piece",
+        "tray": "price_tray",
+        "pack": "price_pack",
+    }
+
+    def clean(self):
+        cleaned_data = super().clean()
+        allowed = cleaned_data.get("allowed_units") or []
+        if not allowed:
+            self.add_error(
+                "allowed_units", "Choose at least one allowed unit for this product."
+            )
+            return cleaned_data
+        existing = self.instance.effective_unit_prices if self.instance.pk else {}
+        for unit in allowed:
+            field = self.PRICE_FIELDS[unit]
+            value = cleaned_data.get(field)
+            if (value is None or value == "") and not existing.get(unit):
+                self.add_error(
+                    field,
+                    f"Enter a price for {dict(Product.Unit.choices)[unit]}.",
+                )
+        return cleaned_data
+
     def save(self, commit=True):
         product = super().save(commit=False)
+        existing = self.instance.effective_unit_prices if self.instance.pk else {}
         prices = {}
-        for unit, field in (
-            ("kilo", "price_kilo"),
-            ("piece", "price_piece"),
-            ("tray", "price_tray"),
-            ("pack", "price_pack"),
-        ):
+        for unit, field in self.PRICE_FIELDS.items():
             value = self.cleaned_data.get(field)
             if value is not None and value != "":
                 prices[unit] = int(value)
+            elif unit in existing:
+                prices[unit] = existing[unit]
         allowed = self.cleaned_data.get("allowed_units") or []
         if allowed:
             product.allowed_units = allowed
@@ -1385,6 +1457,13 @@ DEFAULT_CTA = {
 
 
 class NavItemForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
+    icon = forms.ChoiceField(
+        label="Icon",
+        required=False,
+        choices=[],
+        widget=forms.Select(attrs={"class": SELECT}),
+        help_text="Optional icon shown before the link name.",
+    )
     target = forms.ChoiceField(
         label="Page / Link",
         required=False,
@@ -1402,7 +1481,7 @@ class NavItemForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
 
     class Meta:
         model = NavItem
-        fields = ["label", "menu", "target", "page", "url", "order", "is_active"]
+        fields = ["label", "icon", "menu", "target", "page", "url", "order", "is_active"]
         widgets = {
             "label": forms.TextInput(attrs={"class": TEXT}),
             "menu": forms.Select(attrs={"class": SELECT}),
@@ -1412,6 +1491,16 @@ class NavItemForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["label"].label = "Name"
+        self.fields["label"].help_text = "The words shown in the website menu."
+        self.fields["icon"].choices = [
+            ("", "No icon"),
+            *[
+                (f"ph ph-{value}", label)
+                for value, label in ICON_CHOICES
+                if value
+            ],
+        ]
         self.fields["target"].choices = page_link_choices()
 
     def clean(self):
@@ -1423,6 +1512,115 @@ class NavItemForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
                 "Choose a Page/Link, Parent Page, or enter a Custom URL."
             )
         return cleaned_data
+
+
+class NavigationMenuLabelsForm(forms.Form):
+    """Rename the main dropdown headings shown in the website header."""
+
+    nav_about = forms.CharField(
+        label="About Us menu", max_length=120, required=False,
+        widget=forms.TextInput(attrs={"class": TEXT}),
+    )
+    nav_programs = forms.CharField(
+        label="Programs & Projects menu", max_length=120, required=False,
+        widget=forms.TextInput(attrs={"class": TEXT}),
+    )
+    nav_news = forms.CharField(
+        label="News & Events menu", max_length=120, required=False,
+        widget=forms.TextInput(attrs={"class": TEXT}),
+    )
+    nav_involved = forms.CharField(
+        label="Get Involved menu", max_length=120, required=False,
+        widget=forms.TextInput(attrs={"class": TEXT}),
+    )
+    nav_contact = forms.CharField(
+        label="Contact menu", max_length=120, required=False,
+        widget=forms.TextInput(attrs={"class": TEXT}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        stored = {
+            obj.key: (obj.value_en or obj.value)
+            for obj in HomeText.objects.filter(key__in=self.fields)
+        }
+        for name, field in self.fields.items():
+            field.initial = stored.get(name, "")
+
+    def save(self):
+        for key, value in self.cleaned_data.items():
+            item, _created = HomeText.objects.get_or_create(key=key)
+            item.value_en = value
+            if not item.value:
+                item.value = value
+            item.save(update_fields=["value", "value_en"])
+        clear_cache()
+
+
+class PaymentMethodForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
+    class Meta:
+        model = PaymentMethod
+        fields = [
+            "name",
+            "account_number",
+            "account_name",
+            "category",
+            "logo",
+            "is_active",
+            "order",
+        ]
+        widgets = {
+            "name": forms.TextInput(attrs={"class": TEXT}),
+            "account_number": forms.TextInput(attrs={"class": TEXT}),
+            "account_name": forms.TextInput(attrs={"class": TEXT}),
+            "category": forms.Select(attrs={"class": SELECT}),
+            "logo": forms.ClearableFileInput(attrs={"class": FILE}),
+            "order": forms.NumberInput(attrs={"class": TEXT}),
+        }
+
+
+
+class PaymentSettingsForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
+    class Meta:
+        model = PaymentSettings
+        fields = ["whatsapp_number", "airtel_number", "nmb_number", "account_name"]
+        widgets = {
+            "whatsapp_number": forms.TextInput(attrs={"class": TEXT}),
+            "airtel_number": forms.TextInput(attrs={"class": TEXT}),
+            "nmb_number": forms.TextInput(attrs={"class": TEXT}),
+            "account_name": forms.TextInput(attrs={"class": TEXT}),
+        }
+
+
+SOCIAL_ICON_CHOICES = [
+    ("facebook", "Facebook"),
+    ("youtube", "YouTube"),
+    ("instagram", "Instagram"),
+    ("tiktok", "TikTok"),
+    ("x", "X (Twitter)"),
+    ("linkedin", "LinkedIn"),
+    ("whatsapp", "WhatsApp"),
+]
+
+
+class SocialMediaLinkForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
+    icon_class = forms.ChoiceField(
+        label="Icon",
+        required=False,
+        choices=SOCIAL_ICON_CHOICES,
+        widget=forms.Select(attrs={"class": SELECT}),
+        help_text="Icon shown in the header and footer.",
+    )
+
+    class Meta:
+        model = SocialMediaLink
+        fields = ["platform", "url", "icon_class", "order", "is_active"]
+        widgets = {
+            "platform": forms.Select(attrs={"class": SELECT}),
+            "url": forms.URLInput(attrs={"class": TEXT}),
+            "order": forms.NumberInput(attrs={"class": TEXT}),
+            "is_active": forms.CheckboxInput(attrs={"class": CHECKBOX}),
+        }
 
 
 class EventTypeForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
@@ -1482,9 +1680,14 @@ class EventAlbumForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
 
 
 class EventPhotoForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.instance.pk and not self.is_bound:
+            self.initial["allow_download"] = SiteSettings.load().download_gallery
+
     class Meta:
         model = EventPhoto
-        fields = ["image", "title", "title_en", "caption", "caption_en", "order"]
+        fields = ["image", "title", "title_en", "caption", "caption_en", "allow_download", "order"]
         widgets = {
             "image": forms.ClearableFileInput(attrs={"class": FILE}),
             "title": forms.TextInput(attrs={"class": TEXT}),
@@ -1552,6 +1755,16 @@ class ChatbotFaqForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
             "language": forms.Select(attrs={"class": SELECT}),
             "source": forms.Select(attrs={"class": SELECT}),
             "is_active": forms.CheckboxInput(attrs={"class": CHECKBOX}),
+        }
+
+
+class ChatbotSettingsForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
+    class Meta:
+        model = ChatbotSettings
+        fields = ["model_name", "system_prompt"]
+        widgets = {
+            "model_name": forms.TextInput(attrs={"class": TEXT}),
+            "system_prompt": forms.Textarea(attrs={"class": TEXTAREA, "rows": 10}),
         }
 
 

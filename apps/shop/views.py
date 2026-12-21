@@ -1,9 +1,12 @@
+from urllib.parse import quote
+
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.core.content import UI
+from apps.core.models import PaymentSettings
 from apps.core.page_editing import get_page
 
 from .forms import OrderForm
@@ -38,7 +41,7 @@ def product_detail(request, pk):
     product = get_object_or_404(Product, pk=pk, is_active=True)
     unit_options = product.unit_options
     unit_choices = unit_options and product.unit_choices or Product.Unit.choices
-    default_unit = unit_options[0]["value"] if unit_options else Product.Unit.KILO
+    default_unit = product.default_unit or Product.Unit.PIECE
 
     return render(
         request,
@@ -54,7 +57,7 @@ def product_detail(request, pk):
 
 def _checkout_selection(product, data):
     options = product.unit_options
-    default_unit = options[0]["value"] if options else Product.Unit.KILO
+    default_unit = product.default_unit or Product.Unit.PIECE
     unit = data.get("unit", default_unit)
     if unit not in {option["value"] for option in options}:
         unit = default_unit
@@ -90,7 +93,7 @@ def checkout(request, pk):
     if request.method == "POST" and form.is_valid() and not invalid_unit:
         order = form.save(commit=False)
         order.product = product
-        order.unit = selection["unit"]
+        order.unit_type = selection["unit"]
         order.quantity = selection["quantity"]
         order.unit_price = selection["unit_price"]
         order.total_price = selection["total_price"]
@@ -111,4 +114,17 @@ def checkout(request, pk):
 
 def order_success(request, pk):
     order = get_object_or_404(Order, pk=pk)
-    return render(request, "shop/order_success.html", {"order": order})
+    payment = PaymentSettings.load()
+    receipt = (
+        f"Habari, nimenunua {order.product.title} ({order.quantity_display}) kwa "
+        f"{order.total_price:,} TZS. Namba yangu ya oda ni #{order.pk}."
+    )
+    whatsapp_url = (
+        f"https://wa.me/{payment.whatsapp_link_number}"
+        f"?text={quote(receipt)}"
+    )
+    return render(
+        request,
+        "shop/order_success.html",
+        {"order": order, "payment": payment, "whatsapp_url": whatsapp_url},
+    )

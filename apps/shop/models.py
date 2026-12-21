@@ -45,8 +45,8 @@ class Product(SoftDeleteModel):
     class Unit(models.TextChoices):
         TRAY = "tray", "Tray"
         KILO = "kilo", "Kg"
-        PACK = "pack", "Pact (Kifurushi)"
-        PIECE = "piece", "Idadi (Pieces)"
+        PACK = "pack", "Pack (Kifurushi)"
+        PIECE = "piece", "Piece"
 
     title = models.CharField(max_length=160)
     title_en = models.CharField(max_length=160, blank=True)
@@ -60,6 +60,13 @@ class Product(SoftDeleteModel):
     impact_en = models.TextField(blank=True)
     image = models.ImageField(upload_to="shop/", blank=True, default="img/shop/all.jpg")
     allowed_units = models.JSONField(default=list, blank=True)
+    unit_type = models.CharField(
+        max_length=10,
+        choices=Unit.choices,
+        blank=True,
+        default="",
+        help_text="The main unit used for this product.",
+    )
     unit_prices = models.JSONField(default=dict, blank=True)
     stock = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
@@ -107,6 +114,11 @@ class Product(SoftDeleteModel):
     def save(self, *args, **kwargs):
         if not self.allowed_units:
             self.allowed_units = suggested_units(self.title, self.category)
+        if self.unit_type:
+            units = [value for value in self.allowed_units if value != self.unit_type]
+            self.allowed_units = [self.unit_type, *units]
+        elif self.allowed_units:
+            self.unit_type = self.allowed_units[0]
         super().save(*args, **kwargs)
 
     @property
@@ -128,12 +140,14 @@ class Product(SoftDeleteModel):
     @property
     def unit_options(self):
         prices = self.effective_unit_prices
+        allowed = self.allowed_unit_values
+        fallback = next((prices[unit] for unit in allowed if unit in prices), 0)
+        if not fallback and prices:
+            fallback = next(iter(prices.values()))
         options = []
         labels = dict(self.Unit.choices)
-        for value in self.allowed_unit_values:
-            if value not in prices:
-                continue
-            price = prices[value]
+        for value in allowed:
+            price = prices.get(value, fallback)
             options.append(
                 {
                     "value": value,
@@ -147,6 +161,18 @@ class Product(SoftDeleteModel):
     @property
     def unit_choices(self):
         return [(option["value"], option["label"]) for option in self.unit_options]
+
+    @property
+    def default_unit(self):
+        options = self.unit_options
+        values = [option["value"] for option in options]
+        if self.unit_type in values:
+            return self.unit_type
+        return values[0] if values else ""
+
+    @property
+    def unit_type_label(self):
+        return dict(self.Unit.choices).get(self.unit_type, "")
 
     def price_for(self, unit):
         return self.effective_unit_prices.get(unit, 0)
@@ -163,7 +189,7 @@ class Order(SoftDeleteModel):
     address = models.TextField()
     preferred_date = models.DateField()
     quantity = models.PositiveIntegerField(default=1)
-    unit = models.CharField(
+    unit_type = models.CharField(
         max_length=10, choices=Product.Unit.choices, default=Product.Unit.KILO
     )
     unit_price = models.PositiveIntegerField(default=0)
@@ -183,4 +209,15 @@ class Order(SoftDeleteModel):
 
     @property
     def quantity_display(self):
-        return f"{self.quantity} {self.get_unit_display()}"
+        return f"{self.quantity} {self.get_unit_type_display()}"
+
+    @property
+    def unit(self):
+        return self.unit_type
+
+    @unit.setter
+    def unit(self, value):
+        self.unit_type = value
+
+    def get_unit_display(self):
+        return self.get_unit_type_display()

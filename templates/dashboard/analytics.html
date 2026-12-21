@@ -1,0 +1,148 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block title %}Traffic Analytics{% endblock %}
+
+{% block dash_content %}
+<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+  <div>
+    <h1 class="font-display text-2xl font-extrabold tracking-tight text-ink">Website Traffic Analytics</h1>
+    <p class="mt-1 text-sm text-ink/60">Unique visitors to the HOCET website. The same visitor is counted once every 30 minutes.</p>
+  </div>
+  <div class="inline-flex items-center gap-1 self-start rounded-xl border border-gray-100 bg-white p-1 shadow-sm">
+    {% for value, label in period_options %}
+    <a href="?range={{ value }}" class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors {% if period == value %}bg-hocet text-white shadow-sm{% else %}text-ink/60 hover:bg-hocet-soft hover:text-hocet{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
+    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-hocet-soft text-hocet"><i class="ph ph-users text-xl"></i></span>
+    <div class="min-w-0">
+      <p class="font-display text-2xl font-extrabold leading-none tracking-tight text-ink">{{ stats.today }}</p>
+      <p class="mt-1 truncate text-xs font-semibold text-ink/60">Today's Visitors</p>
+    </div>
+  </div>
+  <div class="flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
+    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-violet-50 text-violet-600"><i class="ph ph-calendar-check text-xl"></i></span>
+    <div class="min-w-0">
+      <p class="font-display text-2xl font-extrabold leading-none tracking-tight text-ink">{{ stats.yesterday }}</p>
+      <p class="mt-1 truncate text-xs font-semibold text-ink/60">Yesterday's Visitors</p>
+    </div>
+  </div>
+  <div class="flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
+    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-600"><i class="ph ph-calendar-blank text-xl"></i></span>
+    <div class="min-w-0">
+      <p class="font-display text-2xl font-extrabold leading-none tracking-tight text-ink">{{ stats.this_week }}</p>
+      <p class="mt-1 truncate text-xs font-semibold text-ink/60">This Week</p>
+    </div>
+  </div>
+  <div class="flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
+    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-amber-50 text-amber-600"><i class="ph ph-chart-line-up text-xl"></i></span>
+    <div class="min-w-0">
+      <p class="font-display text-2xl font-extrabold leading-none tracking-tight text-ink">{{ stats.this_month }}</p>
+      <p class="mt-1 truncate text-xs font-semibold text-ink/60">This Month</p>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+  <div class="rounded-xl border border-gray-100 bg-white p-4 shadow-sm lg:col-span-2">
+    <div class="mb-4 flex items-center justify-between gap-2">
+      <div>
+        <h2 class="font-display text-base font-bold text-ink">Visitors per day</h2>
+        <p class="text-xs font-medium text-ink/50">Last {{ period }} days</p>
+      </div>
+      <span class="grid h-9 w-9 place-items-center rounded-lg bg-hocet-soft text-hocet"><i class="ph ph-chart-line-up text-lg"></i></span>
+    </div>
+    <div class="relative h-72"><canvas id="visitorsLineChart" role="img" aria-label="Visitors per day"></canvas></div>
+  </div>
+
+  <div class="rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
+    <div class="mb-4 flex items-center justify-between gap-2">
+      <div>
+        <h2 class="font-display text-base font-bold text-ink">This week vs last week</h2>
+        <p class="text-xs font-medium text-ink/50">
+          {% if week_change > 0 %}+{{ week_change }} more visitors{% elif week_change < 0 %}{{ week_change }} fewer visitors{% else %}No change in visitors{% endif %}
+        </p>
+      </div>
+      <span class="grid h-9 w-9 place-items-center rounded-lg bg-emerald-50 text-emerald-600"><i class="ph ph-chart-bar text-lg"></i></span>
+    </div>
+    <div class="relative h-72"><canvas id="weeklyBarChart" role="img" aria-label="Visitors this week versus last week"></canvas></div>
+  </div>
+</div>
+
+<p class="mt-4 text-xs font-medium text-ink/40">All recorded page views: {{ total_visits }}</p>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{{ line_chart|json_script:"line-chart-data" }}
+{{ bar_chart|json_script:"bar-chart-data" }}
+<script nonce="{{ csp_nonce }}">
+  (function () {
+    const hocet = "#0580c7";
+    const line = JSON.parse(document.getElementById("line-chart-data").textContent);
+    const bar = JSON.parse(document.getElementById("bar-chart-data").textContent);
+    const shared = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: "#94a3b8", font: { size: 11 } } },
+        y: {
+          beginAtZero: true,
+          ticks: { precision: 0, color: "#94a3b8", font: { size: 11 } },
+          grid: { color: "rgba(148, 163, 184, 0.15)" }
+        }
+      }
+    };
+
+    const lineCanvas = document.getElementById("visitorsLineChart");
+    if (lineCanvas) {
+      const ctx = lineCanvas.getContext("2d");
+      const gradient = ctx.createLinearGradient(0, 0, 0, lineCanvas.parentElement.clientHeight || 288);
+      gradient.addColorStop(0, "rgba(5, 128, 199, 0.28)");
+      gradient.addColorStop(1, "rgba(5, 128, 199, 0)");
+      new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: line.labels,
+          datasets: [{
+            label: line.label,
+            data: line.values,
+            borderColor: hocet,
+            backgroundColor: gradient,
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3,
+            pointBackgroundColor: hocet,
+            pointHoverRadius: 5
+          }]
+        },
+        options: shared
+      });
+    }
+
+    const barCanvas = document.getElementById("weeklyBarChart");
+    if (barCanvas) {
+      new Chart(barCanvas, {
+        type: "bar",
+        data: {
+          labels: bar.labels,
+          datasets: [{
+            data: bar.values,
+            backgroundColor: ["#cbd5e1", hocet],
+            hoverBackgroundColor: ["#94a3b8", "#046ea9"],
+            borderRadius: 8,
+            maxBarThickness: 56
+          }]
+        },
+        options: shared
+      });
+    }
+  })();
+</script>
+{% endblock %}

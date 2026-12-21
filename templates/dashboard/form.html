@@ -1,78 +1,81 @@
 {% extends "dashboard/base.html" %}
-{% load static i18n dashboard_tags %}
+{% load static i18n dashboard_tags content_tags %}
 
 {% block title %}{{ page.title }}{% endblock %}
 
 {% block dash_content %}
-<div class="card">
-  <div class="dash-card-header">
-    <div>
-      <h5 class="dash-card-title">{{ form_heading|default:page.title }}</h5>
-      <span class="dash-card-subtitle">{{ page.subtitle }}</span>
-    </div>
-    <a href="{{ cancel_url }}" class="btn btn-outline-secondary"><i class="ph ph-arrow-left me-1"></i> {{ ui.cancel_action }}</a>
-  </div>
-  <div class="card-body">
-    <form method="post" enctype="multipart/form-data" novalidate data-live-form>
-      {% csrf_token %}
-      {% if form.non_field_errors %}
-      <div class="alert alert-danger">
-        {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
-      </div>
-      {% endif %}
-
-      <div class="row g-3">
-        {% for field in form %}
-        {% if field.field.widget.input_type == 'checkbox' %}
-        <div class="col-12">
-          <div class="form-check">
-            {{ field }}
-            <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-          </div>
-          {% if field.help_text %}<div class="form-text text-muted small mt-1">{{ field.help_text }}</div>{% endif %}
-          <div class="field-error invalid-feedback d-block" data-error-for="{{ field.id_for_label }}">
-            {% for error in field.errors %}<div>{{ error }}</div>{% endfor %}
-          </div>
+<div class="flex min-h-[calc(100vh-9rem)] items-center justify-center py-2">
+  <div class="w-full max-w-3xl">
+    <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_20px_60px_rgba(5,128,199,0.08)]">
+      <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3">
+        <div class="min-w-0">
+          <h1 class="truncate font-display text-base font-extrabold tracking-tight text-ink">{{ form_heading|default:page.title }}</h1>
+          {% if page.subtitle %}<p class="mt-0.5 truncate text-xs text-ink/50">{{ page.subtitle }}</p>{% endif %}
         </div>
-        {% else %}
-        <div class="col-md-6">
-          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-          {{ field }}
+        <a href="{{ cancel_url }}" class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-slate-200 px-3 text-xs font-semibold text-ink/60 transition-colors hover:border-hocet/30 hover:text-hocet">
+          <i class="ph ph-arrow-left"></i> {{ ui.cancel_action }}
+        </a>
+      </div>
 
-          {% if field.field.widget.input_type == 'file' %}
-          {% if 'video' in field.field.widget.attrs.accept %}
-          <div class="form-text">{% translate 'Upload a video file (max 100MB). Leave empty if you use an online link.' %}</div>
-          {% if field.value %}<div class="form-text"><a href="{{ field.value|image_url }}" target="_blank" rel="noopener">{% translate 'View current video' %}</a></div>{% endif %}
-          {% elif 'pdf' in field.field.widget.attrs.accept %}
-          <div class="form-text">{% translate 'Upload a PDF document (max 10MB).' %}</div>
-          {% if field.value %}<div class="form-text"><a href="{{ field.value|image_url }}" target="_blank" rel="noopener">{% translate 'View current PDF' %}</a></div>{% endif %}
-          {% else %}
-          <div class="form-text">{{ ui.image_help }}</div>
-          <div class="image-preview-wrap" data-preview-for="{{ field.id_for_label }}">
-            {% if field.value %}
-            <img src="{{ field.value|image_url }}" alt="{% translate 'Current image' %}" class="image-preview-img">
-            {% endif %}
-          </div>
-          {% endif %}
-          {% endif %}
-
-          {% if field.help_text %}<div class="form-text text-muted small mt-1">{{ field.help_text }}</div>{% endif %}
-
-          {% include "dashboard/partials/field_tools.html" with field=field %}
-
-          <div class="field-error invalid-feedback d-block" data-error-for="{{ field.id_for_label }}">
-            {% for error in field.errors %}<div>{{ error }}</div>{% endfor %}
-          </div>
+      <form method="post" enctype="multipart/form-data" novalidate data-live-form class="max-h-[78vh] overflow-y-auto px-5 py-4">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
         </div>
         {% endif %}
-        {% endfor %}
-      </div>
 
-      <div class="d-flex gap-2 mt-4 pt-3 border-top">
-        <button type="submit" class="btn btn-primary"><i class="ph ph-floppy-disk me-1"></i> {{ ui.save_changes }}</button>
-        <a href="{{ cancel_url }}" class="btn btn-outline-secondary">{{ ui.cancel_action }}</a>
-      </div>
-    </form>
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {% for field in form %}
+          {% if field.field.widget.input_type == 'checkbox' %}
+          <div class="md:col-span-2">
+            <div class="flex items-center gap-2">
+              {{ field }}
+              <label class="text-xs font-semibold text-ink" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            </div>
+            {% if field.help_text %}<p class="mt-1 text-[11px] leading-relaxed text-ink/50">{{ field.help_text }}</p>{% endif %}
+            {% for error in field.errors %}<p class="mt-1 text-[11px] font-semibold text-red-600">{{ error }}</p>{% endfor %}
+          </div>
+          {% else %}
+          <div class="min-w-0 {% if field|is_textarea %}md:col-span-2{% endif %}">
+            <label class="mb-1 block text-xs font-bold text-ink" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {% if field|is_textarea %}{{ field|add_class:"min-h-[4.5rem] max-h-36" }}{% else %}{{ field }}{% endif %}
+
+            {% if field.field.widget.input_type == 'file' %}
+            {% if 'video' in field.field.widget.attrs.accept %}
+            <p class="mt-1 text-[11px] text-ink/50">{% translate 'Upload a video file (max 100MB). Leave empty if you use an online link.' %}</p>
+            {% if field.value %}<p class="mt-1 text-[11px]"><a href="{{ field.value|image_url }}" target="_blank" rel="noopener" class="text-hocet">{% translate 'View current video' %}</a></p>{% endif %}
+            {% elif 'pdf' in field.field.widget.attrs.accept %}
+            <p class="mt-1 text-[11px] text-ink/50">{% translate 'Upload a PDF document (max 10MB).' %}</p>
+            {% if field.value %}<p class="mt-1 text-[11px]"><a href="{{ field.value|image_url }}" target="_blank" rel="noopener" class="text-hocet">{% translate 'View current PDF' %}</a></p>{% endif %}
+            {% else %}
+            <p class="mt-1 text-[11px] text-ink/50">{{ ui.image_help }}</p>
+            <div class="mt-1" data-preview-for="{{ field.id_for_label }}">
+              {% if field.value %}
+              <img src="{{ field.value|image_url }}" alt="{% translate 'Current image' %}" class="h-16 w-16 rounded-lg border border-gray-100 object-cover">
+              {% endif %}
+            </div>
+            {% endif %}
+            {% endif %}
+
+            {% if field.help_text %}<p class="mt-1 text-[11px] leading-relaxed text-ink/50">{{ field.help_text }}</p>{% endif %}
+
+            {% include "dashboard/partials/field_tools.html" with field=field %}
+
+            {% for error in field.errors %}<p class="mt-1 text-[11px] font-semibold text-red-600">{{ error }}</p>{% endfor %}
+          </div>
+          {% endif %}
+          {% endfor %}
+        </div>
+
+        <div class="sticky bottom-0 -mx-5 mt-4 flex items-center gap-2 border-t border-slate-100 bg-white/95 px-5 py-3 backdrop-blur">
+          <button type="submit" class="inline-flex h-9 items-center gap-2 rounded-full bg-hocet px-4 text-xs font-semibold text-white shadow-md shadow-hocet/20 transition-colors hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+            <i class="ph ph-floppy-disk"></i> {{ ui.save_changes }}
+          </button>
+          <a href="{{ cancel_url }}" class="inline-flex h-9 items-center rounded-full border border-slate-200 px-4 text-xs font-semibold text-ink/60 transition-colors hover:border-hocet/30 hover:text-hocet">{{ ui.cancel_action }}</a>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
 {% endblock %}

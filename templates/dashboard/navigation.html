@@ -33,13 +33,35 @@
     </div>
   </div>
 
+  {% if menu_label_form %}
+  <div class="ce-card mb-4">
+    <div class="ce-card-head"><h2 class="ce-card-title"><i class="ph ph-text-aa me-1"></i> {% translate 'Menu names' %}</h2></div>
+    <div class="ce-card-body">
+      <p class="text-muted small">{% translate 'Rename the main dropdown headings shown on the website. For example, change "Get Involved" to "Get In Touch".' %}</p>
+      <form method="post">
+        {% csrf_token %}
+        <div class="ce-grid">
+          {% for field in menu_label_form %}
+          <div class="ce-field">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+        <button type="submit" class="btn btn-primary ce-btn mt-3"><i class="ph ph-floppy-disk me-1"></i> {% translate 'Save Menu Names' %}</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
   {% for group in menu_groups %}
   <section class="ce-group">
     <div class="ce-group-head"><h2>{{ group.label }}</h2><span>{{ group.items|length }} {% translate 'links' %}</span></div>
     <div class="ce-page-grid">
       {% for item in group.items %}
       <div class="ce-page-card">
-        <span class="ce-page-card-icon"><i class="ph ph-{% if item.is_page %}file-text{% else %}link{% endif %}"></i></span>
+        <span class="ce-page-card-icon">{% if item.icon %}<i class="{{ item.icon }}"></i>{% else %}<i class="ph ph-{% if item.is_page %}file-text{% else %}link{% endif %}"></i>{% endif %}</span>
         <span class="ce-page-card-body"><strong>{{ item.label }}{% if item.is_page %} <span class="badge bg-info">{% translate 'Page' %}</span>{% endif %}</strong><small>{{ item.link }}</small></span>
         <span class="ce-actions">
           {% if not item.is_active %}<span class="badge bg-secondary">{% translate 'Hidden' %}</span>{% endif %}

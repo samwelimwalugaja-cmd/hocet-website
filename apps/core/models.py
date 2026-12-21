@@ -174,6 +174,25 @@ class SiteSettings(models.Model):
     phone = models.CharField(max_length=40, blank=True, default="")
     email = models.EmailField(blank=True)
     address = models.TextField(blank=True)
+    map_embed_url = models.URLField(
+        max_length=500,
+        blank=True,
+        default="https://www.google.com/maps?q=55H6%2BR2X%2C+Bonyokwa+St%2C+Dar+es+Salaam&output=embed",
+        help_text="Google Maps embed URL for the HOCET Head Office.",
+    )
+    school_map_embed_url = models.URLField(
+        max_length=500,
+        blank=True,
+        default="https://www.google.com/maps?q=R9RC%2BQ3W%2C+Shungubweni&output=embed",
+        help_text="Google Maps embed URL for HOCET Secondary School.",
+    )
+
+    download_hero = models.BooleanField(default=False)
+    download_news = models.BooleanField(default=False)
+    download_projects = models.BooleanField(default=False)
+    download_shop = models.BooleanField(default=False)
+    download_gallery = models.BooleanField(default=True)
+    download_team = models.BooleanField(default=False)
 
     contact_email = models.EmailField(
         blank=True,
@@ -1073,6 +1092,10 @@ class EventPhoto(SoftDeleteModel):
     title_en = models.CharField(max_length=160, blank=True)
     caption = models.TextField(blank=True)
     caption_en = models.TextField(blank=True)
+    allow_download = models.BooleanField(
+        default=True,
+        help_text="Keep the original file and show a Download button in the public gallery.",
+    )
     order = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
@@ -1092,10 +1115,11 @@ class EventPhoto(SoftDeleteModel):
         return f"hocet-{self.album.event_type.slug}-{self.album.year}-{self.pk}.jpg"
 
 
-class NavItem(models.Model):
+class NavItem(SoftDeleteModel):
     """A staff-managed link in one of the public dropdown menus."""
 
     label = models.CharField(max_length=120)
+    icon = models.CharField(max_length=60, blank=True, default="")
     menu = models.CharField(max_length=20, choices=MenuLocation.choices)
     target = models.CharField(max_length=300, blank=True)
     url = models.CharField(max_length=300, blank=True)
@@ -1112,12 +1136,114 @@ class NavItem(models.Model):
         return f"{self.label} ({self.menu})"
 
     @property
+    def name(self):
+        """Menu text shown on the website (alias of label)."""
+        return self.label
+
+    @property
     def link(self):
         if self.target:
             return self.target
         if self.page_id:
             return self.page.get_absolute_url()
         return self.url
+
+
+class PaymentMethod(models.Model):
+    """A donation payment channel shown on the public Donate pages."""
+
+    class Category(models.TextChoices):
+        SCHOOL = "school", "HOCET Secondary (School Projects)"
+        HEAD_OFFICE = "head_office", "HOCET Head Office"
+
+    name = models.CharField(max_length=120)
+    account_number = models.CharField(max_length=80)
+    account_name = models.CharField(max_length=200)
+    category = models.CharField(
+        max_length=20, choices=Category.choices, default=Category.HEAD_OFFICE
+    )
+    logo = models.ImageField(upload_to="payments/", blank=True)
+    logo_static = models.CharField(max_length=200, blank=True, editable=False)
+    is_active = models.BooleanField(default=True)
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["category", "order", "name"]
+        verbose_name = "payment method"
+        verbose_name_plural = "payment methods"
+
+    def __str__(self):
+        return f"{self.name} - {self.account_number}"
+
+    @property
+    def logo_url(self):
+        if self.logo:
+            return self.logo.url
+        return static(self.logo_static) if self.logo_static else ""
+
+
+class PaymentSettings(models.Model):
+    """Numbers shown on the shop delivery/order confirmation page."""
+
+    whatsapp_number = models.CharField(
+        max_length=40,
+        default="0784396560",
+        help_text="Receipt sharing number. Use the director's number by default.",
+    )
+    airtel_number = models.CharField(max_length=40, default="13626580")
+    nmb_number = models.CharField(max_length=40, default="22810045930")
+    account_name = models.CharField(max_length=160, default="HOCET Secondary School")
+
+    class Meta:
+        verbose_name = "payment settings"
+        verbose_name_plural = "payment settings"
+
+    def __str__(self):
+        return "Shop payment settings"
+
+    @classmethod
+    def load(cls):
+        obj, _created = cls.objects.get_or_create(pk=1)
+        return obj
+
+    @property
+    def whatsapp_link_number(self):
+        digits = "".join(char for char in self.whatsapp_number if char.isdigit())
+        if digits.startswith("0"):
+            return "255" + digits[1:]
+        return digits
+
+
+class SocialMediaLink(models.Model):
+    """A social network link shown in the website header and footer."""
+
+    class Platform(models.TextChoices):
+        FACEBOOK = "facebook", "Facebook"
+        YOUTUBE = "youtube", "YouTube"
+        INSTAGRAM = "instagram", "Instagram"
+        TIKTOK = "tiktok", "TikTok"
+        X = "x", "X (Twitter)"
+        LINKEDIN = "linkedin", "LinkedIn"
+        WHATSAPP = "whatsapp", "WhatsApp"
+
+    platform = models.CharField(max_length=20, choices=Platform.choices, unique=True)
+    url = models.URLField(max_length=500)
+    icon_class = models.CharField(max_length=80, blank=True)
+    is_active = models.BooleanField(default=True)
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "platform"]
+        verbose_name = "social media link"
+        verbose_name_plural = "social media links"
+
+    def __str__(self):
+        return self.get_platform_display()
+
+    @property
+    def icon_name(self):
+        return self.icon_class or self.platform
+
 
 
 class PageContentOverride(models.Model):
@@ -2566,3 +2692,63 @@ class FAQ(SoftDeleteModel):
     @property
     def display_language(self):
         return self.get_language_display()
+
+
+DEFAULT_CHATBOT_PROMPT = """You are HOCET AI Assistant, the official assistant of HOCET
+(Hananasif Orphanage Centre Trust Fund) in Dar es Salaam, Tanzania.
+
+HOCET was founded in 2002 by Hezekia Mwalugaja. HOCET Secondary School (HSS) was
+co-founded with Kujali International in 2007 and offers free boarding secondary
+education to orphaned and vulnerable children.
+
+Your job is to answer questions about HOCET's history, mission and values, the
+school, its projects, donations, sponsorship and contact details. Use only the
+HOCET information in the context provided. Never invent dates, names, amounts or
+phone numbers. If the answer is not in the context, say that you do not have that
+information and suggest contacting info@hocet.or.tz. Keep answers short, warm and
+helpful. Reply in the same language as the visitor's last message."""
+
+
+class ChatbotSettings(models.Model):
+    """Staff-editable configuration for the HOCET AI assistant."""
+
+    system_prompt = models.TextField(
+        blank=True,
+        default="",
+        help_text="Instructions that describe HOCET to the AI assistant.",
+    )
+    model_name = models.CharField(max_length=80, default="gemini-2.0-flash")
+
+    class Meta:
+        verbose_name = "chatbot settings"
+        verbose_name_plural = "chatbot settings"
+
+    def __str__(self):
+        return "HOCET chatbot settings"
+
+    @classmethod
+    def load(cls):
+        obj, _created = cls.objects.get_or_create(pk=1)
+        return obj
+
+    @property
+    def effective_system_prompt(self):
+        return self.system_prompt.strip() or DEFAULT_CHATBOT_PROMPT
+
+
+class ChatbotQuestion(models.Model):
+    """A question asked by a visitor, kept for the staff dashboard."""
+
+    question = models.CharField(max_length=500)
+    answer = models.TextField(blank=True)
+    language = models.CharField(max_length=2, blank=True)
+    source = models.CharField(max_length=20, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "chatbot question"
+        verbose_name_plural = "chatbot questions"
+
+    def __str__(self):
+        return self.question

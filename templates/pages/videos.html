@@ -7,29 +7,6 @@
 {% block content %}
 {% include "partials/page_hero.html" %}
 
-{% if featured %}
-<section class="relative isolate overflow-hidden bg-white py-16 sm:py-20" aria-labelledby="featured-video-title">
-    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40" aria-hidden="true"></div>
-    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
-            <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
-            {% translate "Featured Video" %}
-        </p>
-        <h2 id="featured-video-title" class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ featured.display_title }}</h2>
-        <div class="mt-8 overflow-hidden rounded-[2rem] border border-hocet/10 bg-[#02263c] shadow-[0_30px_80px_rgba(5,128,199,0.2)]">
-            <div class="relative aspect-video w-full">
-                {% if featured.is_uploaded %}
-                <video src="{{ featured.media_url }}" controls playsinline preload="metadata" class="absolute inset-0 h-full w-full bg-black"></video>
-                {% else %}
-                <iframe src="{{ featured.embed_url }}" title="{{ featured.display_title }}" class="absolute inset-0 h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-                {% endif %}
-            </div>
-        </div>
-        {% if featured.display_description %}<p class="mt-5 max-w-3xl text-[15px] leading-relaxed text-ink/70">{{ featured.display_description }}</p>{% endif %}
-    </div>
-</section>
-{% endif %}
-
 <section class="relative isolate overflow-hidden bg-hocet-soft/40 py-16 sm:py-20" aria-labelledby="videos-title">
     <div class="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden="true"></div>
     <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -44,13 +21,13 @@
         </div>
 
         <nav class="mt-8 flex flex-wrap gap-2" aria-label="{% translate 'Video categories' %}">
-            <a href="{% url 'core:video_gallery' %}" class="inline-flex h-10 items-center rounded-full border px-5 font-display text-xs font-bold transition-colors {% if not active_category %}border-hocet bg-hocet text-white shadow-md shadow-hocet/20{% else %}border-hocet/20 bg-white text-hocet hover:border-hocet{% endif %}">{% translate "All Videos" %}</a>
+            <a href="{% url 'core:video_gallery' %}" class="inline-flex h-10 items-center rounded-full border px-5 font-display text-xs font-bold transition-colors {% if not active_category %}border-hocet bg-hocet text-white shadow-md shadow-hocet/20{% else %}border-hocet/20 bg-white text-hocet hover:border-hocet{% endif %}">{% translate "All" %}</a>
             {% for value, label in categories %}
             <a href="{% url 'core:video_gallery' %}?category={{ value }}" class="inline-flex h-10 items-center rounded-full border px-5 font-display text-xs font-bold transition-colors {% if active_category == value %}border-hocet bg-hocet text-white shadow-md shadow-hocet/20{% else %}border-hocet/20 bg-white text-hocet hover:border-hocet{% endif %}">{{ label }}</a>
             {% endfor %}
         </nav>
 
-        <div class="mt-9 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {% for video in videos %}
             <article class="group overflow-hidden rounded-3xl border border-white bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-hocet/20 hover:shadow-lg hover:shadow-hocet/10">
                 <div class="relative aspect-video overflow-hidden bg-ink">
@@ -61,6 +38,10 @@
                         </span>
                     </a>
                     {% if video.duration %}<span class="absolute bottom-3 right-3 rounded-full bg-ink/80 px-2.5 py-1 text-[10px] font-bold text-white">{{ video.duration }}</span>{% endif %}
+                    <span class="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-hocet px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-lg shadow-hocet/30">
+                        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5L8 5.5Z"/></svg>
+                        {% translate "Play" %}
+                    </span>
                 </div>
                 <div class="p-6">
                     <span class="inline-flex rounded-full bg-hocet-soft px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-hocet">{{ video.get_category_display }}</span>

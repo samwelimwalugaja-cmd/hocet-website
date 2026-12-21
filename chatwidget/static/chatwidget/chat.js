@@ -20,6 +20,23 @@ document.addEventListener("DOMContentLoaded", () => {
   let typingBubble = null;
   let lastMessage = "";
   let conversationHistory = [];
+  try {
+    const stored = JSON.parse(window.sessionStorage.getItem("hocetChatHistory") || "[]");
+    if (Array.isArray(stored)) conversationHistory = stored;
+  } catch (error) {
+    conversationHistory = [];
+  }
+
+  const saveHistory = () => {
+    try {
+      window.sessionStorage.setItem(
+        "hocetChatHistory",
+        JSON.stringify(conversationHistory.slice(-8))
+      );
+    } catch (error) {
+      /* storage can be disabled or full */
+    }
+  };
 
   const setOpen = (open) => {
     root.dataset.open = String(open);
@@ -124,6 +141,7 @@ document.addEventListener("DOMContentLoaded", () => {
       appendMessage(message, "user");
       conversationHistory.push({ role: "user", content: message });
       conversationHistory = conversationHistory.slice(-8);
+      saveHistory();
     }
     input.value = "";
     setBusy(true);
@@ -136,6 +154,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const response = await fetch(endpoint, {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message, history: conversationHistory.slice(-8) }),
       });
@@ -162,6 +181,7 @@ document.addEventListener("DOMContentLoaded", () => {
       appendMessage(reply, "bot");
       conversationHistory.push({ role: "assistant", content: reply });
       conversationHistory = conversationHistory.slice(-8);
+      saveHistory();
     } else {
       appendError(
         errorDetails.message,

@@ -158,7 +158,7 @@ def about_page(request):
 
 
 def content_page(request, page_key):
-    context = {"page": _get_page(page_key)}
+    context = {"page": _get_page(page_key), "page_key": page_key}
     if page_key == "get-involved/our-school":
         context["school_leaders"] = StaffMember.objects.filter(
             is_active=True,
@@ -346,7 +346,7 @@ def gallery_event_zip(request, kind_slug, year):
     buffer = io.BytesIO()
     used_names = set()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-        for index, photo in enumerate(album.photos, start=1):
+        for index, photo in enumerate(album.photos.filter(allow_download=True), start=1):
             name = str(photo.image) if photo.image else ""
             if not name or name.startswith(("http://", "https://")):
                 continue
@@ -658,7 +658,11 @@ def partner_page(request):
 
 def success_stories_page(request):
     stories = SuccessStory.objects.filter(status=SuccessStory.Status.PUBLISHED)
-    featured = stories.filter(is_featured=True).first() or stories.first()
+    categories = SuccessStory.Category.choices
+    category = request.GET.get("category", "")
+    if category and category in dict(categories):
+        stories = stories.filter(category=category)
+    featured = stories.filter(is_featured=True).first()
     remaining = stories.exclude(pk=featured.pk) if featured else stories
     remaining, page_obj = _paged(request, remaining, 6)
     return render(
@@ -674,6 +678,8 @@ def success_stories_page(request):
             "featured": featured,
             "stories": remaining,
             "page_obj": page_obj,
+            "categories": categories,
+            "active_category": category,
         },
     )
 
@@ -706,9 +712,7 @@ def video_gallery_page(request):
     categories = Video.Category.choices
     if category and category in dict(categories):
         videos = videos.filter(category=category)
-    videos = list(videos)
-    featured = videos[0] if videos else None
-    videos, page_obj = _paged(request, videos, 6)
+    videos, page_obj = _paged(request, videos, 12)
     return render(
         request,
         "pages/videos.html",
@@ -720,7 +724,6 @@ def video_gallery_page(request):
                 "News & Events",
             ),
             "videos": videos,
-            "featured": featured,
             "page_obj": page_obj,
             "categories": categories,
             "active_category": category,

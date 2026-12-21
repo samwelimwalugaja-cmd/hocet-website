@@ -67,6 +67,7 @@
     </style>
     {% endif %}
     {% block extra_head %}{% endblock %}
+    <noscript><style>img[data-blur-up]{opacity:1 !important;}</style></noscript>
 </head>
 <body class="bg-white font-sans text-ink antialiased" {% if builder_page_key %}data-pb-page="{{ builder_page_key }}"{% endif %}>
     <a href="#main-content" class="sr-only z-[100] rounded-full bg-hocet px-5 py-3 font-display text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">

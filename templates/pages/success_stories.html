@@ -45,6 +45,12 @@
                 {% translate "Stories from our community" %}
             </h2>
         </div>
+        <nav class="mt-8 flex flex-wrap gap-2" aria-label="{% translate 'Success story categories' %}">
+            <a href="{% url 'core:success_stories' %}" class="inline-flex h-10 items-center rounded-full border px-5 font-display text-xs font-bold transition-colors {% if not active_category %}border-hocet bg-hocet text-white shadow-md shadow-hocet/20{% else %}border-hocet/20 bg-white text-hocet hover:border-hocet{% endif %}">{% translate "All" %}</a>
+            {% for value, label in categories %}
+            <a href="{% url 'core:success_stories' %}?category={{ value }}" class="inline-flex h-10 items-center rounded-full border px-5 font-display text-xs font-bold transition-colors {% if active_category == value %}border-hocet bg-hocet text-white shadow-md shadow-hocet/20{% else %}border-hocet/20 bg-white text-hocet hover:border-hocet{% endif %}">{{ label }}</a>
+            {% endfor %}
+        </nav>
         <div class="mt-10 grid gap-5 md:grid-cols-3">
             {% for story in stories %}
             <article class="group overflow-hidden rounded-3xl border border-white bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-hocet/20 hover:shadow-lg hover:shadow-hocet/10">

@@ -490,10 +490,10 @@ DONATION_DETAILS = {
     ],
     "methods_heading": "Ways to Give",
     "methods": [
-        "Airtel Money: +255 784 396 560 (Hezekia Mwalugaja).",
-        "YAS/Tigo Pesa: +255 712 396 560 (Hezekia Mwalugaja).",
-        "Vodacom M-Pesa: +255 673 292 994 (HOCET Office).",
-        "Online pledges through the Donate page on this website.",
+        "Airtel Money and NMB Bank for HOCET Secondary School.",
+        "CRDB Bank, YAS and Vodacom M-Pesa for the HOCET Head Office.",
+        "Online pledges through the donation form on this website.",
+        "Contact our office to verify any payment details before giving.",
     ],
     "accounting_heading": "How Donations Are Accounted For",
     "accounting_paragraphs": [

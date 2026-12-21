@@ -1,7 +1,56 @@
 from django import forms, template
+from django.contrib.staticfiles import finders
 from django.templatetags.static import static
 
 register = template.Library()
+
+
+def _static_parts(value):
+    """Split a static URL into (prefix, relative path)."""
+    path = str(value or "").split("?")[0]
+    marker = "/static/"
+    index = path.find(marker)
+    if index != -1:
+        return path[: index + len(marker)], path[index + len(marker):]
+    if path.startswith("static/"):
+        return "static/", path[len("static/"):]
+    return "", ""
+
+
+def _variant(value, suffix):
+    prefix, relative = _static_parts(value)
+    if not relative or "." not in relative:
+        return value
+    stem = relative.rsplit(".", 1)[0]
+    candidate = f"{stem}{suffix}"
+    if finders.find(candidate):
+        return f"{prefix}{candidate}"
+    return value
+
+
+@register.filter
+def webp_url(value):
+    """Return the WebP version of a static image when one exists."""
+    prefix, relative = _static_parts(value)
+    if not relative:
+        return value
+    for extension in (".jpg", ".jpeg", ".png"):
+        if relative.lower().endswith(extension):
+            candidate = relative[: -len(extension)] + ".webp"
+            return f"{prefix}{candidate}" if finders.find(candidate) else value
+    return value
+
+
+@register.filter
+def has_webp(value):
+    return webp_url(value) != value
+
+
+@register.filter
+def blur_url(value):
+    """Return the tiny blurred placeholder for a hero image, if one exists."""
+    variant = _variant(value, "-blur.webp")
+    return "" if variant == value else variant
 
 
 @register.filter

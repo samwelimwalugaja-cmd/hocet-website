@@ -37,6 +37,14 @@ class Post(SoftDeleteModel):
     publish_date = models.DateTimeField(default=timezone.now, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     is_published = models.BooleanField(default=True)
+    is_highlighted = models.BooleanField(
+        default=False,
+        help_text="Show a NEW badge while this post is recent.",
+    )
+    highlight_duration_days = models.PositiveSmallIntegerField(
+        default=7,
+        help_text="How many days the NEW badge stays visible.",
+    )
 
     class Meta:
         ordering = ["-publish_date", "-created_at"]
@@ -69,7 +77,19 @@ class Post(SoftDeleteModel):
 
     @property
     def is_new(self):
-        return self.publish_date >= timezone.now() - timedelta(days=7)
+        if not self.is_highlighted:
+            return False
+        anchor = self.publish_date or self.created_at
+        return anchor >= timezone.now() - timedelta(
+            days=self.highlight_duration_days
+        )
+
+    @classmethod
+    def has_active_highlights(cls):
+        recent = cls.objects.filter(
+            is_published=True, is_highlighted=True
+        ).order_by("-publish_date")[:50]
+        return any(post.is_new for post in recent)
 
     @property
     def excerpt(self):

@@ -36,7 +36,7 @@
           {% for post in posts %}
           <tr>
             <td>
-              <div class="table-user-name">{{ post.title }}</div>
+              <div class="table-user-name">{{ post.title }}{% if post.is_new %} <span class="badge bg-danger ms-1">NEW</span>{% endif %}</div>
               <div class="table-user-email">/{{ post.slug }}/</div>
             </td>
             <td><span class="badge badge-soft-primary">{{ post.display_category }}</span></td>

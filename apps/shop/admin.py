@@ -13,7 +13,7 @@ class ProductAdmin(admin.ModelAdmin):
     search_fields = ("title", "summary", "description")
     fieldsets = (
         (None, {"fields": ("title", "slug", "category", "summary", "description", "impact")}),
-        ("Pricing & Stock", {"fields": ("unit_prices", "stock")}),
+        ("Pricing & Stock", {"fields": ("unit_type", "allowed_units", "unit_prices", "stock")}),
         ("Display", {"fields": ("image", "is_active", "order")}),
     )
 
@@ -24,13 +24,13 @@ class OrderAdmin(admin.ModelAdmin):
         "full_name",
         "product",
         "quantity",
-        "unit",
+        "unit_type",
         "total_price",
         "payment_method",
         "created_at",
         "is_fulfilled",
     )
-    list_filter = ("payment_method", "unit", "is_fulfilled", "created_at")
+    list_filter = ("payment_method", "unit_type", "is_fulfilled", "created_at")
     list_editable = ("is_fulfilled",)
     search_fields = ("full_name", "phone", "address", "product__title")
     autocomplete_fields = ("product",)

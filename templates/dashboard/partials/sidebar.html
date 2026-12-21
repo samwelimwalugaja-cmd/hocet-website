@@ -21,6 +21,12 @@
         </a>
       </li>
       <li class="nav-item">
+        <a class="nav-link {% if nav_group == 'analytics' %}active{% endif %}" href="{% url 'dashboard:traffic_analytics' %}">
+          <span class="nav-icon"><i class="ph ph-chart-line-up"></i></span>
+          <span class="nav-text">{% translate 'Traffic Analytics' %}</span>
+        </a>
+      </li>
+      <li class="nav-item">
         <a class="nav-link {% if nav_group == 'trash' %}active{% endif %}" href="{% url 'dashboard:trash' %}">
           <span class="nav-icon"><i class="ph ph-trash"></i></span>
           <span class="nav-text">{% translate 'Trash' %}</span>
@@ -248,6 +254,24 @@
         </a>
       </li>
       <li class="nav-item">
+        <a class="nav-link {% if nav_group == 'payments' %}active{% endif %}" href="{% url 'dashboard:payment_method_list' %}">
+          <span class="nav-icon"><i class="ph ph-bank"></i></span>
+          <span class="nav-text">{% translate 'Payment Methods' %}</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if nav_url_name == 'payment_settings' %}active{% endif %}" href="{% url 'dashboard:payment_settings' %}">
+          <span class="nav-icon"><i class="ph ph-gear-six"></i></span>
+          <span class="nav-text">{% translate 'Payment Settings' %}</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if nav_group == 'social' %}active{% endif %}" href="{% url 'dashboard:social_link_list' %}">
+          <span class="nav-icon"><i class="ph ph-share-network"></i></span>
+          <span class="nav-text">{% translate 'Social Media' %}</span>
+        </a>
+      </li>
+      <li class="nav-item">
         <a class="nav-link {% if nav_url_name == 'site_text_list' %}active{% endif %}" href="{% url 'dashboard:site_text_list' %}">
           <span class="nav-icon"><i class="ph ph-text-aa"></i></span>
           <span class="nav-text">{% translate 'All Website Text' %}</span>
@@ -257,6 +281,12 @@
         <a class="nav-link {% if nav_group == 'chatbot_faq' or nav_section == 'chatbot' %}active{% endif %}" href="{% url 'dashboard:chatbot_faq_list' %}">
           <span class="nav-icon"><i class="ph ph-robot"></i></span>
           <span class="nav-text">{% translate 'Manage Chatbot FAQs' %}</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if nav_group == 'chatbot_settings' %}active{% endif %}" href="{% url 'dashboard:chatbot_settings' %}">
+          <span class="nav-icon"><i class="ph ph-sliders-horizontal"></i></span>
+          <span class="nav-text">{% translate 'Chatbot Settings' %}</span>
         </a>
       </li>
       <li class="nav-item">

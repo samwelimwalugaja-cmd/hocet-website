@@ -1,6 +1,7 @@
 import json
 import re
 import tempfile
+from datetime import timedelta
 from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
@@ -10,13 +11,18 @@ from PIL import Image
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
+from django.utils.html import escape
 
 from apps.core.icons import ICON_CHOICES
 from apps.core.contact_email import send_contact_email
 from apps.core.home_content import clear_cache
+from apps.core.image_utils import compress_image_file
+from apps.core.templatetags.content_tags import webp_url
 from apps.core.models import (
     ContactFormField,
     ContactMessage,
@@ -33,8 +39,12 @@ from apps.core.models import (
     PageContentOverride,
     PageExtraSection,
     PageVisibility,
+    PaymentMethod,
+    PaymentSettings,
     SiteSettings,
     SiteText,
+    SocialMediaLink,
+    SuccessStory,
     Video,
 )
 from apps.core.page_editing import collect_fields
@@ -42,7 +52,8 @@ from apps.news.models import Post
 from apps.shop.models import Order, Product
 from apps.team.models import StaffMember
 
-from .forms import DEFAULT_CTA, CustomPageSectionForm, StaffProfileForm, TeamForm
+from .forms import DEFAULT_CTA, CustomPageSectionForm, EventPhotoForm, StaffProfileForm, TeamForm
+from .models import PageVisit
 from .views import _site_page_entries
 
 User = get_user_model()
@@ -1584,3 +1595,477 @@ class ContactInboxTests(TestCase):
         self.assertEqual(html.count('class="message-item unread"'), 3)
 
 
+
+
+class TrafficAnalyticsTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.staff = User.objects.create_user(
+            username="analytics.staff", password="StrongPass123!", is_staff=True
+        )
+
+    def setUp(self):
+        PageVisit.objects.all().delete()
+
+    def test_page_requires_staff(self):
+        response = self.client.get(reverse("dashboard:traffic_analytics"))
+        self.assertEqual(response.status_code, 302)
+
+    def test_page_renders_stats_and_charts_for_staff(self):
+        now = timezone.now()
+        PageVisit.objects.create(path="/", ip_address="10.0.0.1", visited_at=now)
+        PageVisit.objects.create(path="/about/", ip_address="10.0.0.2", visited_at=now)
+        self.client.force_login(self.staff)
+        response = self.client.get(reverse("dashboard:traffic_analytics"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Website Traffic Analytics")
+        self.assertContains(response, "visitorsLineChart")
+        self.assertContains(response, "weeklyBarChart")
+        self.assertContains(response, "Traffic Analytics")
+        self.assertEqual(response.context["stats"]["today"], 2)
+
+    def test_range_filter_accepts_only_allowed_values(self):
+        self.client.force_login(self.staff)
+        url = reverse("dashboard:traffic_analytics")
+        self.assertEqual(self.client.get(url + "?range=7").context["period"], 7)
+        self.assertEqual(self.client.get(url + "?range=90").context["period"], 90)
+        self.assertEqual(self.client.get(url + "?range=500").context["period"], 30)
+
+    def test_anonymous_visit_is_recorded_once_per_session(self):
+        self.client.get("/")
+        self.client.get("/about/")
+        self.assertEqual(PageVisit.objects.count(), 1)
+
+    def test_staff_visits_are_not_recorded(self):
+        self.client.force_login(self.staff)
+        self.client.get("/")
+        self.assertEqual(PageVisit.objects.count(), 0)
+
+    def test_google_bot_is_not_recorded(self):
+        self.client.get("/", HTTP_USER_AGENT="Mozilla/5.0 (compatible; Googlebot/2.1)")
+        self.assertEqual(PageVisit.objects.count(), 0)
+
+    def test_same_ip_after_window_is_recorded_again(self):
+        self.client.get("/")
+        PageVisit.objects.update(
+            visited_at=timezone.now() - timedelta(minutes=31)
+        )
+        second_visitor = self.client_class()
+        second_visitor.get("/")
+        self.assertEqual(PageVisit.objects.count(), 2)
+
+
+class NavigationManagerTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.staff = User.objects.create_user(
+            username="nav.staff", password="StrongPass123!", is_staff=True
+        )
+
+    def setUp(self):
+        clear_cache()
+        self.client.force_login(self.staff)
+
+    def tearDown(self):
+        clear_cache()
+
+    def test_nav_item_form_has_name_and_icon_fields(self):
+        response = self.client.get(reverse("dashboard:nav_create"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'name="label"')
+        self.assertContains(response, 'name="icon"')
+        self.assertIn("Name", response.context["form"].fields["label"].label)
+
+    def test_nav_item_name_and_icon_reach_the_website(self):
+        NavItem.objects.create(
+            label="Community Forum",
+            menu="about",
+            url="/community-forum/",
+            icon="ph ph-heart",
+        )
+        html = self.client.get(reverse("core:home")).content.decode()
+        self.assertIn("Community Forum", html)
+        self.assertIn('class="ph ph-heart shrink-0"', html)
+
+    def test_deleting_nav_item_removes_it_from_website_and_moves_to_trash(self):
+        item = NavItem.objects.create(
+            label="Delete Me Link", menu="about", url="/delete-me/"
+        )
+        self.assertContains(self.client.get(reverse("core:home")), 'href="/delete-me/"')
+
+        response = self.client.post(
+            reverse("dashboard:nav_delete", kwargs={"pk": item.pk})
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(NavItem.objects.filter(pk=item.pk).exists())
+        self.assertTrue(
+            NavItem.all_objects.filter(pk=item.pk, is_deleted=True).exists()
+        )
+        self.assertNotContains(self.client.get(reverse("core:home")), 'href="/delete-me/"')
+        self.assertContains(self.client.get(reverse("dashboard:trash")), "Delete Me Link")
+
+        self.client.post(
+            reverse("dashboard:restore", kwargs={"model_key": "nav_item", "pk": item.pk})
+        )
+        self.assertContains(self.client.get(reverse("core:home")), 'href="/delete-me/"')
+
+    def test_menu_heading_can_be_renamed(self):
+        response = self.client.post(
+            reverse("dashboard:navigation"), {"nav_involved": "Get In Touch"}
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertContains(self.client.get(reverse("core:home")), "Get In Touch")
+
+    def test_school_overview_links_to_our_school(self):
+        html = self.client.get(reverse("core:home")).content.decode()
+        self.assertIn(reverse("core:our_school"), html)
+
+
+class PaymentMethodTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.staff = User.objects.create_user(
+            username="payments.staff", password="StrongPass123!", is_staff=True
+        )
+
+    def test_seeded_payment_details_show_on_donate_page(self):
+        response = self.client.get(reverse("core:donate"))
+        self.assertEqual(response.status_code, 200)
+        for number in ("13626580", "22810045930", "01J1021421501", "0673292994", "0762292994"):
+            with self.subTest(number=number):
+                self.assertContains(response, number)
+        self.assertContains(response, "HOCET Secondary (School Projects)")
+        self.assertContains(response, "HOCET Head Office")
+        self.assertContains(response, "HANANASIF ORPHANAGE CENTRE TRUST FUND")
+
+    def test_inactive_method_is_hidden_from_donate_page(self):
+        method = PaymentMethod.objects.get(account_number="13626580")
+        method.is_active = False
+        method.save(update_fields=["is_active"])
+        self.assertNotContains(self.client.get(reverse("core:donate")), "13626580")
+
+    def test_dashboard_payment_manager_requires_staff(self):
+        response = self.client.get(reverse("dashboard:payment_method_list"))
+        self.assertEqual(response.status_code, 302)
+
+    def test_staff_can_create_edit_and_delete_payment_method(self):
+        self.client.force_login(self.staff)
+        response = self.client.get(reverse("dashboard:payment_method_list"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Airtel Money")
+
+        response = self.client.post(
+            reverse("dashboard:payment_method_create"),
+            {
+                "name": "Test Wallet",
+                "account_number": "999888777",
+                "account_name": "HOCET Test Account",
+                "category": PaymentMethod.Category.SCHOOL,
+                "is_active": "on",
+                "order": "9",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        method = PaymentMethod.objects.get(account_number="999888777")
+        self.assertContains(self.client.get(reverse("core:donate")), "999888777")
+
+        response = self.client.post(
+            reverse("dashboard:payment_method_edit", kwargs={"pk": method.pk}),
+            {
+                "name": "Test Wallet Updated",
+                "account_number": "999888778",
+                "account_name": "HOCET Test Account",
+                "category": PaymentMethod.Category.HEAD_OFFICE,
+                "is_active": "on",
+                "order": "9",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        method.refresh_from_db()
+        self.assertEqual(method.account_number, "999888778")
+
+        response = self.client.post(
+            reverse("dashboard:payment_method_delete", kwargs={"pk": method.pk})
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(PaymentMethod.objects.filter(pk=method.pk).exists())
+
+
+class FinalWebsitePolishTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.staff = User.objects.create_user(
+            username="polish.staff", password="StrongPass123!", is_staff=True
+        )
+
+    def _clear_settings_cache(self):
+        cache.delete("hocet_site_settings")
+
+    def test_contact_and_school_maps_come_from_site_settings(self):
+        site = SiteSettings.load()
+        site.map_embed_url = "https://www.google.com/maps?q=head-office&output=embed"
+        site.school_map_embed_url = "https://www.google.com/maps?q=school-campus&output=embed"
+        site.save()
+        self._clear_settings_cache()
+        self.assertContains(self.client.get(reverse("core:contact")), "q=head-office")
+        self.assertContains(
+            self.client.get(reverse("core:our_school")), "q=school-campus"
+        )
+
+    def test_highlighted_news_shows_new_badge(self):
+        Post.objects.create(
+            title="Fresh news",
+            slug="fresh-news",
+            content="Something new.",
+            is_highlighted=True,
+            highlight_duration_days=7,
+        )
+        home = self.client.get(reverse("core:home"))
+        self.assertTrue(home.context["has_new_news"])
+        news_list = self.client.get(reverse("news:list"))
+        self.assertContains(news_list, "Fresh news")
+        self.assertContains(news_list, "NEW")
+
+    def test_expired_highlight_is_not_new(self):
+        post = Post.objects.create(
+            title="Old news",
+            slug="old-news",
+            content="Something old.",
+            is_highlighted=True,
+            highlight_duration_days=3,
+        )
+        Post.objects.filter(pk=post.pk).update(
+            publish_date=timezone.now() - timedelta(days=5)
+        )
+        post.refresh_from_db()
+        self.assertFalse(post.is_new)
+        self.assertFalse(self.client.get(reverse("core:home")).context["has_new_news"])
+
+    def test_ana_story_is_not_featured(self):
+        response = self.client.get(reverse("core:success_stories"))
+        self.assertIsNone(response.context["featured"])
+        self.assertFalse(SuccessStory.objects.filter(is_featured=True).exists())
+
+    def test_success_story_category_filter_and_pagination(self):
+        for index in range(8):
+            SuccessStory.objects.create(
+                title=f"Extra leadership story {index}",
+                category=SuccessStory.Category.LEADERSHIP,
+                summary="Summary",
+                content="Content",
+            )
+        response = self.client.get(
+            reverse("core:success_stories") + "?category=leadership"
+        )
+        self.assertEqual(response.context["active_category"], "leadership")
+        self.assertTrue(
+            all(
+                story.category == SuccessStory.Category.LEADERSHIP
+                for story in response.context["stories"]
+            )
+        )
+        self.assertTrue(response.context["page_obj"].has_other_pages())
+
+    def test_video_gallery_is_a_grid_without_featured_video(self):
+        for index in range(14):
+            Video.objects.create(
+                title=f"Clip {index}",
+                category=Video.Category.EDUCATION,
+                video_url="https://example.com/video",
+                status=Video.Status.PUBLISHED,
+                is_active=True,
+            )
+        response = self.client.get(reverse("core:video_gallery"))
+        self.assertNotContains(response, "Featured Video")
+        self.assertEqual(len(response.context["videos"]), 12)
+        self.assertTrue(response.context["page_obj"].has_other_pages())
+
+        filtered = self.client.get(
+            reverse("core:video_gallery") + "?category=events"
+        )
+        self.assertTrue(
+            all(
+                video.category == Video.Category.EVENTS
+                for video in filtered.context["videos"]
+            )
+        )
+
+
+class ImageOptimisationTests(TestCase):
+    def _noisy_jpeg(self, size=(900, 600)):
+        buffer = BytesIO()
+        Image.effect_noise(size, 90).convert("RGB").save(buffer, "JPEG", quality=100)
+        buffer.seek(0)
+        return SimpleUploadedFile(
+            "sample.jpg", buffer.read(), content_type="image/jpeg"
+        )
+
+    def test_hero_assets_are_under_200kb(self):
+        hero_dir = Path(settings.BASE_DIR) / "static" / "img" / "hero"
+        names = [f"hero-{index}.{extension}" for index in range(1, 5) for extension in ("jpg", "webp")]
+        for name in names:
+            with self.subTest(name=name):
+                path = hero_dir / name
+                self.assertTrue(path.exists(), name)
+                self.assertLessEqual(path.stat().st_size, 200 * 1024, name)
+        for index in range(1, 5):
+            self.assertTrue((hero_dir / f"hero-{index}-blur.webp").exists())
+
+    def test_server_side_compression_keeps_dimensions(self):
+        upload = self._noisy_jpeg()
+        original_size = upload.size
+        compressed = compress_image_file(upload, max_kb=60, allow_download=True)
+        self.assertLess(compressed.size, original_size)
+        with Image.open(compressed) as image:
+            self.assertEqual(image.size, (900, 600))
+
+    def test_webp_template_filter_finds_optimised_asset(self):
+        self.assertTrue(
+            str(webp_url("/static/img/hero/hero-1.jpg")).endswith("hero-1.webp")
+        )
+
+    def test_event_photo_download_default_comes_from_settings(self):
+        site = SiteSettings.load()
+        site.download_gallery = False
+        site.save(update_fields=["download_gallery"])
+        self.assertFalse(EventPhotoForm().initial.get("allow_download"))
+
+        site.download_gallery = True
+        site.save(update_fields=["download_gallery"])
+        self.assertTrue(EventPhotoForm().initial.get("allow_download"))
+
+
+class PaymentSettingsTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.staff = User.objects.create_user(
+            username="payment.settings.staff", password="StrongPass123!", is_staff=True
+        )
+
+    def test_staff_can_update_payment_settings(self):
+        self.client.force_login(self.staff)
+        response = self.client.get(reverse("dashboard:payment_settings"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Payment Settings")
+
+        response = self.client.post(
+            reverse("dashboard:payment_settings"),
+            {
+                "whatsapp_number": "0712000111",
+                "airtel_number": "111222333",
+                "nmb_number": "444555666",
+                "account_name": "HOCET Secondary School",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        payment = PaymentSettings.load()
+        self.assertEqual(payment.airtel_number, "111222333")
+        self.assertEqual(payment.nmb_number, "444555666")
+        self.assertEqual(payment.whatsapp_number, "0712000111")
+        self.assertEqual(payment.whatsapp_link_number, "255712000111")
+
+    def test_payment_settings_require_staff(self):
+        response = self.client.get(reverse("dashboard:payment_settings"))
+        self.assertEqual(response.status_code, 302)
+
+
+class SocialMediaLinkTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.staff = User.objects.create_user(
+            username="social.staff", password="StrongPass123!", is_staff=True
+        )
+
+    def test_header_and_footer_render_database_links(self):
+        html = self.client.get(reverse("core:home")).content.decode()
+        for link in SocialMediaLink.objects.filter(is_active=True):
+            with self.subTest(platform=link.platform):
+                self.assertIn(escape(link.url), html)
+        for url in (
+            "https://www.youtube.com/@HananasifOrphanageCentre",
+            "https://www.facebook.com/profile.php?id=100010038127166",
+            "https://www.instagram.com/hocet_tanzania?knvt=ZGFna24zZmhsYmJl",
+            "https://www.tiktok.com/@hocet_tanzania2?_r=1&amp;_t=ZS-9CPxAhfyCy0",
+        ):
+            with self.subTest(url=url):
+                self.assertIn(url, html)
+        self.assertIn('target="_blank"', html)
+        self.assertIn('rel="noopener"', html)
+
+    def test_inactive_link_is_hidden(self):
+        link = SocialMediaLink.objects.get(platform="tiktok")
+        link.is_active = False
+        link.save(update_fields=["is_active"])
+        html = self.client.get(reverse("core:home")).content.decode()
+        self.assertNotIn(escape(link.url), html)
+
+    def test_staff_can_create_edit_and_delete_social_link(self):
+        self.client.force_login(self.staff)
+        self.assertEqual(
+            self.client.get(reverse("dashboard:social_link_list")).status_code, 200
+        )
+
+        response = self.client.post(
+            reverse("dashboard:social_link_create"),
+            {
+                "platform": "linkedin",
+                "url": "https://www.linkedin.com/company/hocet",
+                "icon_class": "linkedin",
+                "order": "5",
+                "is_active": "on",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        link = SocialMediaLink.objects.get(platform="linkedin")
+
+        response = self.client.post(
+            reverse("dashboard:social_link_edit", kwargs={"pk": link.pk}),
+            {
+                "platform": "linkedin",
+                "url": "https://www.linkedin.com/company/hocet-tanzania",
+                "icon_class": "linkedin",
+                "order": "5",
+                "is_active": "on",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        link.refresh_from_db()
+        self.assertIn("hocet-tanzania", link.url)
+
+        response = self.client.post(
+            reverse("dashboard:social_link_delete", kwargs={"pk": link.pk})
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(SocialMediaLink.objects.filter(pk=link.pk).exists())
+
+
+class CompactFormTemplateTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.staff = User.objects.create_user(
+            username="compact.staff", password="StrongPass123!", is_staff=True
+        )
+
+    def test_generic_staff_form_is_compact_and_centered(self):
+        self.client.force_login(self.staff)
+        response = self.client.get(reverse("dashboard:news_create"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "max-h-[78vh]")
+        self.assertContains(response, "overflow-y-auto")
+        self.assertContains(response, "md:grid-cols-2")
+        self.assertContains(response, "data-live-form")
+
+    def test_product_form_exposes_unit_type_and_unit_prices(self):
+        from .forms import ProductForm
+
+        form = ProductForm()
+        for name in (
+            "unit_type",
+            "allowed_units",
+            "price_kilo",
+            "price_piece",
+            "price_tray",
+            "price_pack",
+        ):
+            with self.subTest(name=name):
+                self.assertIn(name, form.fields)

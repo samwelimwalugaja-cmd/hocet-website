@@ -1,25 +1,31 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load static i18n %}
 
 {% block title %}{{ ui.order_received_title }} | HOCET{% endblock %}
 
 {% block content %}
 <section class="relative isolate overflow-hidden bg-white py-20 sm:py-24">
     <div class="pointer-events-none absolute inset-0 bg-grid opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
-    <div class="relative mx-auto max-w-2xl px-4 text-center sm:px-6 lg:px-8">
-        <div class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-hocet-soft text-hocet">
-            {% include "partials/icon.html" with name="check" icon_class="h-8 w-8" %}
+    <div class="relative mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+            <div class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-hocet-soft text-hocet">
+                {% include "partials/icon.html" with name="check" icon_class="h-8 w-8" %}
+            </div>
+            <p class="mt-7 inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {{ ui.order_number }} #{{ order.pk }}
+            </p>
+            <h1 class="mt-5 text-balance font-display text-4xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl">{{ ui.order_received_title }}</h1>
+            <p class="mt-5 text-pretty text-[15px] leading-relaxed text-ink/70">{{ ui.order_received }}</p>
+            <p class="mt-3 text-sm leading-relaxed text-ink/60">{{ ui.order_review_note }}</p>
         </div>
-        <p class="mt-7 inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
-            <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
-            {{ ui.order_number }} #{{ order.pk }}
-        </p>
-        <h1 class="mt-5 text-balance font-display text-4xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl">{{ ui.order_received_title }}</h1>
-        <p class="mt-5 text-pretty text-[15px] leading-relaxed text-ink/70">{{ ui.order_received }}</p>
-        <p class="mt-3 text-sm leading-relaxed text-ink/60">{{ ui.order_review_note }}</p>
 
         <div class="mt-9 rounded-3xl border border-hocet/15 bg-hocet-soft/50 p-6 text-left sm:p-8">
             <dl class="space-y-3 text-sm">
+                <div class="flex items-center justify-between gap-4 border-b border-hocet/15 pb-3">
+                    <dt class="text-ink/55">Order ID</dt>
+                    <dd class="font-semibold tabular-nums text-ink">#{{ order.pk }}</dd>
+                </div>
                 <div class="flex items-center justify-between gap-4 border-b border-hocet/15 pb-3">
                     <dt class="text-ink/55">{{ ui.order_product_col }}</dt>
                     <dd class="font-semibold text-ink">{{ order.product.title }}</dd>
@@ -33,6 +39,52 @@
                     <dd class="font-display text-2xl font-extrabold tabular-nums text-hocet">{{ order.total_price }} TZS</dd>
                 </div>
             </dl>
+        </div>
+
+        <div class="mt-6 rounded-3xl border border-slate-100 bg-white p-6 text-left shadow-[0_20px_60px_rgba(5,128,199,0.08)] sm:p-8">
+            <div class="flex items-start gap-3">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-hocet text-white shadow-lg shadow-hocet/25">
+                    <i class="ph ph-wallet text-lg"></i>
+                </span>
+                <div>
+                    <h2 class="font-display text-lg font-bold text-ink">Delivery Status &amp; Payment</h2>
+                    <p class="mt-1 text-xs leading-relaxed text-ink/55">Pay with the HOCET Secondary School numbers below, then share your receipt with us.</p>
+                </div>
+            </div>
+
+            <div class="mt-5 grid gap-3 sm:grid-cols-2">
+                <div class="rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
+                    <div class="flex items-center gap-3">
+                        <img src="{% static 'images/payments/airtel.svg' %}" alt="Airtel Money" class="h-8 w-auto rounded object-contain" loading="lazy">
+                        <p class="font-display text-sm font-bold text-ink">Airtel Money (Lipa Namba)</p>
+                    </div>
+                    <p class="mt-3 font-display text-xl font-extrabold tabular-nums tracking-tight text-ink">{{ payment.airtel_number }}</p>
+                    <p class="mt-1 text-xs text-ink/55">Name: <span class="font-semibold text-ink/75">{{ payment.account_name }}</span></p>
+                </div>
+                <div class="rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
+                    <div class="flex items-center gap-3">
+                        <img src="{% static 'images/payments/nmb.png' %}" alt="NMB Bank" class="h-8 w-auto rounded object-contain" loading="lazy">
+                        <p class="font-display text-sm font-bold text-ink">NMB Bank</p>
+                    </div>
+                    <p class="mt-3 font-display text-xl font-extrabold tabular-nums tracking-tight text-ink">{{ payment.nmb_number }}</p>
+                    <p class="mt-1 text-xs text-ink/55">Name: <span class="font-semibold text-ink/75">{{ payment.account_name }}</span></p>
+                </div>
+            </div>
+
+            <p class="mt-4 rounded-xl bg-hocet-soft px-4 py-3 text-xs leading-relaxed text-hocet">
+                After paying, share your receipt on WhatsApp so our team can confirm your order quickly.
+            </p>
+
+            <div class="mt-5 flex flex-wrap gap-3">
+                <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="inline-flex h-11 items-center gap-2 rounded-full bg-[#25D366] px-6 font-display text-sm font-semibold text-white shadow-lg shadow-[#25D366]/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#1ebe5b]">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.1-.2 0-.4.1-.5l.5-.6c.1-.2.1-.3 0-.5l-.7-1.6c-.1-.3-.2-.3-.4-.3h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.7 2.7 4.2 3.7 2 .8 2.4.6 2.9.6.4 0 1.4-.6 1.6-1.1.2-.6.2-1 .2-1.1-.1-.2-.2-.2-.4-.3Z"/></svg>
+                    Share Receipt via WhatsApp
+                </a>
+                <a href="{% url 'core:contact' %}" class="inline-flex h-11 items-center gap-2 rounded-full border-2 border-hocet/20 bg-white px-6 font-display text-sm font-semibold text-hocet transition-colors hover:border-hocet hover:bg-hocet-soft">
+                    {% include "partials/icon.html" with name="mail" icon_class="h-4 w-4" %}
+                    Contact Us
+                </a>
+            </div>
         </div>
 
         <div class="mt-9 flex flex-wrap items-center justify-center gap-3">

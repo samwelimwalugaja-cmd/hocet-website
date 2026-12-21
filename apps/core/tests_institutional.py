@@ -85,7 +85,7 @@ class InstitutionalPublicPagesTests(TestCase):
         self.assertContains(transparency, "Building Trust Through Accountability")
 
     def test_gallery_pages_are_paginated(self):
-        for index in range(8):
+        for index in range(14):
             Video.objects.create(
                 title="Gallery video %d" % index,
                 video_url="https://youtu.be/abc123",
@@ -93,7 +93,7 @@ class InstitutionalPublicPagesTests(TestCase):
             )
         response = self.client.get(reverse("core:video_gallery"))
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(response.context["videos"]), 6)
+        self.assertEqual(len(response.context["videos"]), 12)
         self.assertContains(response, "1 of 2")
         second = self.client.get(reverse("core:video_gallery") + "?page=2")
         self.assertEqual(len(second.context["videos"]), 2)

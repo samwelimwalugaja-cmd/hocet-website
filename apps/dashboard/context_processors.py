@@ -20,6 +20,12 @@ def dashboard_context(request):
         group = "home"
     elif url_name.startswith("trash") or url_name.startswith("restore"):
         group = "trash"
+    elif url_name.startswith("traffic_analytics"):
+        group = "analytics"
+    elif url_name.startswith("payment"):
+        group = "payments"
+    elif url_name.startswith("social_link"):
+        group = "social"
     elif url_name == "manage_section":
         group = section
     elif url_name.startswith("video"):
@@ -54,6 +60,8 @@ def dashboard_context(request):
         group = "children"
     elif url_name in ("profile", "settings"):
         group = "account"
+    elif url_name.startswith("chatbot_settings"):
+        group = "chatbot_settings"
     elif url_name.startswith("chatbot_faq"):
         group = "chatbot_faq"
     else:

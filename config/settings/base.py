@@ -56,6 +56,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.dashboard.middleware.VisitTrackingMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "csp.middleware.CSPMiddleware",
@@ -79,6 +80,9 @@ TEMPLATES = [
                 "apps.core.context_processors.navigation",
                 "apps.core.context_processors.ui_labels",
                 "apps.core.context_processors.site_settings",
+                "apps.core.context_processors.donation_payments",
+                "apps.core.context_processors.news_highlights",
+                "apps.core.context_processors.social_links",
                 "apps.core.context_processors.homepage_content",
                 "apps.core.context_processors.dynamic_navigation",
                 "apps.core.context_processors.site_copy",
@@ -151,6 +155,8 @@ RECAPTCHA_PRIVATE_KEY = os.getenv("RECAPTCHA_PRIVATE_KEY", "")
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
 CHATWIDGET_KNOWLEDGE_BASE = BASE_DIR / "chatwidget" / "data" / "hocet_info.json"
 CHATWIDGET_DEFAULT_LANGUAGE = "en"
 CHATWIDGET_MATCH_THRESHOLD = float(os.getenv("CHATWIDGET_MATCH_THRESHOLD", "80"))

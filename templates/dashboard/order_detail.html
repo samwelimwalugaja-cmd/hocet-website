@@ -26,7 +26,7 @@
       <div class="col-md-6">
         <h6 class="text-muted mb-2">{% translate 'Product' %}</h6>
         <div class="table-user-name">{{ order.product.title }}</div>
-        <div class="table-user-email">{{ order.quantity }} × {{ order.get_unit_display }}</div>
+        <div class="table-user-email">{{ order.quantity_display }}</div>
       </div>
       <div class="col-md-6">
         <h6 class="text-muted mb-2">{% translate 'Delivery Date' %}</h6>

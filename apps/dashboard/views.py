@@ -3,6 +3,7 @@ import os
 import shutil
 import tempfile
 import zipfile
+from datetime import timedelta
 
 from PIL import Image
 
@@ -13,7 +14,8 @@ from django.contrib.auth.views import LoginView
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.core.files import File
-from django.db.models import Q
+from django.db.models import Count, Q
+from django.db.models.functions import TruncDate
 from django.http import Http404, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
@@ -40,10 +42,13 @@ from apps.core.home_content import (
     SECTIONS,
     TEXT_SEED,
     VALUE_SEED,
+    clear_cache,
 )
 from apps.core.models import (
     AboutPage,
     ChildWelfarePage,
+    ChatbotQuestion,
+    ChatbotSettings,
     CommunityOutreachPage,
     ContactFormField,
     ContactMessage,
@@ -65,18 +70,22 @@ from apps.core.models import (
     PageExtraSection,
     PageVisibility,
     PartnershipInquiry,
+    PaymentMethod,
+    PaymentSettings,
     Program,
     PurposePage,
     Report,
     SafeguardingPolicy,
     SiteSettings,
     SiteText,
+    SocialMediaLink,
     SuccessStory,
     Trustee,
     Video,
     VolunteerApplication,
 )
 from apps.core.contact_email import send_test_email
+from apps.core.image_utils import compress_image_file
 from apps.core.page_editing import PAGE_URLS, PUBLIC_PAGES, get_page, page_label
 from apps.core.sms import send_sms
 from apps.core.translate import summarize_for_field
@@ -96,6 +105,7 @@ from .forms import (
     ContactRecipientFormSet,
     ChildWelfarePageForm,
     ChatbotFaqForm,
+    ChatbotSettingsForm,
     CommunityOutreachPageForm,
     CustomPageForm,
     CustomPageCtaFormSet,
@@ -112,9 +122,12 @@ from .forms import (
     LeaderForm,
     LegalDocumentForm,
     NavItemForm,
+    NavigationMenuLabelsForm,
     NewsForm,
     PageEditorForm,
     PageExtraSectionForm,
+    PaymentMethodForm,
+    PaymentSettingsForm,
     ProductForm,
     ProgramForm,
     PurposePageForm,
@@ -123,6 +136,7 @@ from .forms import (
     SafeguardingPolicyForm,
     SchoolProjectForm,
     SiteSettingsForm,
+    SocialMediaLinkForm,
     SiteTextForm,
     StaffAuthenticationForm,
     StaffPasswordForm,
@@ -132,6 +146,7 @@ from .forms import (
     TrusteeForm,
     VideoForm,
 )
+from .models import PageVisit
 
 
 class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
@@ -514,6 +529,94 @@ class StaffDashboardView(StaffRequiredMixin, TemplateView):
         context["recent_orders"] = Order.objects.select_related("product")[:5]
         context["active_projects"] = Project.objects.filter(status=Project.Status.ACTIVE)[:5]
         return context
+
+
+class TrafficAnalyticsView(StaffRequiredMixin, TemplateView):
+    """Website traffic overview for the staff portal."""
+
+    template_name = "dashboard/analytics.html"
+    allowed_ranges = (7, 30, 90)
+    default_range = 30
+
+    def _selected_range(self):
+        try:
+            value = int(self.request.GET.get("range", self.default_range))
+        except (TypeError, ValueError):
+            return self.default_range
+        return value if value in self.allowed_ranges else self.default_range
+
+    @staticmethod
+    def _unique_visitors(queryset):
+        return (
+            queryset.exclude(ip_address__isnull=True)
+            .values("ip_address")
+            .distinct()
+            .count()
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        today = timezone.localdate()
+        selected = self._selected_range()
+
+        visits = PageVisit.objects.all()
+
+        week_start = today - timedelta(days=today.weekday())
+        last_week_start = week_start - timedelta(days=7)
+        month_start = today.replace(day=1)
+
+        context["stats"] = {
+            "today": self._unique_visitors(visits.filter(visited_at__date=today)),
+            "yesterday": self._unique_visitors(
+                visits.filter(visited_at__date=today - timedelta(days=1))
+            ),
+            "this_week": self._unique_visitors(
+                visits.filter(visited_at__date__gte=week_start)
+            ),
+            "this_month": self._unique_visitors(
+                visits.filter(visited_at__date__gte=month_start)
+            ),
+        }
+
+        start = today - timedelta(days=selected - 1)
+        daily_rows = (
+            visits.filter(visited_at__date__gte=start, visited_at__date__lte=today)
+            .annotate(day=TruncDate("visited_at"))
+            .values("day")
+            .annotate(visitors=Count("ip_address", distinct=True))
+            .order_by("day")
+        )
+        daily_counts = {row["day"]: row["visitors"] for row in daily_rows}
+        days = [start + timedelta(days=offset) for offset in range(selected)]
+
+        context["line_chart"] = {
+            "labels": [day.strftime("%d %b") for day in days],
+            "values": [daily_counts.get(day, 0) for day in days],
+            "label": f"Visitors - last {selected} days",
+        }
+
+        this_week = self._unique_visitors(
+            visits.filter(visited_at__date__gte=week_start)
+        )
+        last_week = self._unique_visitors(
+            visits.filter(
+                visited_at__date__gte=last_week_start,
+                visited_at__date__lt=week_start,
+            )
+        )
+        context["bar_chart"] = {
+            "labels": ["Last week", "This week"],
+            "values": [last_week, this_week],
+        }
+        context["week_change"] = this_week - last_week
+
+        context["period"] = selected
+        context["period_options"] = [
+            (value, f"Last {value} Days") for value in self.allowed_ranges
+        ]
+        context["total_visits"] = visits.count()
+        return context
+
 
 
 class HomepageEditorView(StaffRequiredMixin, TemplateView):
@@ -1259,7 +1362,8 @@ class EventPhotoUploadView(StaffRequiredMixin, View):
         for index, upload in enumerate(uploads):
             name = upload.name.rsplit(".", 1)[0]
             title = name.replace("_", " ").replace("-", " ").strip().title()
-            EventPhoto.objects.create(album=album, image=upload, title=title, order=index)
+            image = compress_image_file(upload, max_kb=500, allow_download=True)
+            EventPhoto.objects.create(album=album, image=image, title=title, order=index)
         messages.success(request, f"{len(uploads)} photo(s) uploaded and published.")
         return redirect("dashboard:event_photos", pk=album.pk)
 
@@ -1343,6 +1447,13 @@ class EventPhotoUpdateView(StaffRequiredMixin, UpdateView):
         return context
 
     def form_valid(self, form):
+        if "image" in form.changed_data and form.instance.image:
+            form.instance.image = compress_image_file(
+                form.instance.image,
+                max_kb=500,
+                allow_download=form.instance.allow_download,
+                prefer_webp=True,
+            )
         messages.success(self.request, "Photo details have been saved.")
         return super().form_valid(form)
 
@@ -1370,12 +1481,14 @@ class NavigationManageView(StaffRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context.setdefault("menu_label_form", NavigationMenuLabelsForm())
         items = NavItem.objects.select_related("page")
         grouped = {}
         for item in items:
             grouped.setdefault(item.get_menu_display(), []).append(
                 {
-                    "label": item.label,
+                    "label": item.name,
+                    "icon": item.icon,
                     "link": item.link,
                     "pk": item.pk,
                     "is_active": item.is_active,
@@ -1393,6 +1506,7 @@ class NavigationManageView(StaffRequiredMixin, TemplateView):
             grouped.setdefault(page.get_nav_menu_display(), []).append(
                 {
                     "label": page.nav_label or page.title,
+                    "icon": "",
                     "link": page.get_absolute_url(),
                     "pk": page.pk,
                     "is_active": True,
@@ -1408,6 +1522,16 @@ class NavigationManageView(StaffRequiredMixin, TemplateView):
         ]
         context["total_items"] = items.count() + pages.count()
         return context
+
+    def post(self, request, *args, **kwargs):
+        form = NavigationMenuLabelsForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Menu names have been saved and published.")
+            return redirect("dashboard:navigation")
+        return self.render_to_response(
+            self.get_context_data(menu_label_form=form)
+        )
 
 
 class NavItemCreateView(StaffRequiredMixin, CreateView):
@@ -1436,7 +1560,7 @@ class NavItemUpdateView(StaffRequiredMixin, UpdateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["form_heading"] = f"Edit: {self.object.label}"
+        context["form_heading"] = f"Edit: {self.object.name}"
         context["cancel_url"] = reverse("dashboard:navigation")
         return context
 
@@ -1448,7 +1572,7 @@ class NavItemUpdateView(StaffRequiredMixin, UpdateView):
         return reverse("dashboard:navigation")
 
 
-class NavItemDeleteView(StaffRequiredMixin, DeleteView):
+class NavItemDeleteView(StaffRequiredMixin, SoftDeleteMixin, DeleteView):
     model = NavItem
     template_name = "dashboard/confirm_delete.html"
 
@@ -1458,13 +1582,191 @@ class NavItemDeleteView(StaffRequiredMixin, DeleteView):
         context["cancel_url"] = reverse("dashboard:navigation")
         return context
 
-    def delete(self, request, *args, **kwargs):
-        self.object = self.get_object()
-        messages.success(request, f"{self.object.label} has been removed from the menu.")
-        return super().delete(request, *args, **kwargs)
+    def form_valid(self, form):
+        name = self.object.name
+        response = super().form_valid(form)
+        clear_cache()
+        messages.success(
+            self.request,
+            f"{name} has been removed from the menu. You can restore it from the Trash.",
+        )
+        return response
 
     def get_success_url(self):
         return reverse("dashboard:navigation")
+
+
+class PaymentMethodManageView(StaffRequiredMixin, ListView):
+    model = PaymentMethod
+    template_name = "dashboard/payment_method_list.html"
+    context_object_name = "payment_methods"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {
+            "title": "Payment Methods",
+            "subtitle": "Manage the donation numbers and logos shown on the Donate pages.",
+        }
+        return context
+
+
+class PaymentMethodCreateView(StaffRequiredMixin, CreateView):
+    model = PaymentMethod
+    form_class = PaymentMethodForm
+    template_name = "dashboard/form.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {"title": "Add Payment Method"}
+        context["form_heading"] = "Add Payment Method"
+        context["cancel_url"] = reverse("dashboard:payment_method_list")
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, "Payment method has been added.")
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse("dashboard:payment_method_list")
+
+
+class PaymentMethodUpdateView(StaffRequiredMixin, UpdateView):
+    model = PaymentMethod
+    form_class = PaymentMethodForm
+    template_name = "dashboard/form.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {"title": f"Edit: {self.object.name}"}
+        context["form_heading"] = f"Edit: {self.object.name}"
+        context["cancel_url"] = reverse("dashboard:payment_method_list")
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, "Payment method has been saved.")
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse("dashboard:payment_method_list")
+
+
+class PaymentMethodDeleteView(StaffRequiredMixin, DeleteView):
+    model = PaymentMethod
+    template_name = "dashboard/confirm_delete.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {"title": "Delete Payment Method"}
+        context["cancel_url"] = reverse("dashboard:payment_method_list")
+        return context
+
+    def form_valid(self, form):
+        name = self.object.name
+        response = super().form_valid(form)
+        messages.success(self.request, f"{name} has been deleted.")
+        return response
+
+    def get_success_url(self):
+        return reverse("dashboard:payment_method_list")
+
+
+class PaymentSettingsUpdateView(StaffRequiredMixin, UpdateView):
+    model = PaymentSettings
+    form_class = PaymentSettingsForm
+    template_name = "dashboard/payment_settings.html"
+
+    def get_object(self, queryset=None):
+        return PaymentSettings.load()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {
+            "title": "Payment Settings",
+            "subtitle": "Numbers shown on the shop delivery status page.",
+        }
+        context["cancel_url"] = reverse("dashboard:payment_method_list")
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, "Payment settings have been saved.")
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse("dashboard:payment_settings")
+
+
+class SocialMediaLinkManageView(StaffRequiredMixin, ListView):
+    model = SocialMediaLink
+    template_name = "dashboard/social_link_list.html"
+    context_object_name = "social_links"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {
+            "title": "Social Media",
+            "subtitle": "Links shown in the website header and footer.",
+        }
+        return context
+
+
+class SocialMediaLinkCreateView(StaffRequiredMixin, CreateView):
+    model = SocialMediaLink
+    form_class = SocialMediaLinkForm
+    template_name = "dashboard/form.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {"title": "Add Social Media Link"}
+        context["form_heading"] = "Add Social Media Link"
+        context["cancel_url"] = reverse("dashboard:social_link_list")
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, "Social media link has been added.")
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse("dashboard:social_link_list")
+
+
+class SocialMediaLinkUpdateView(StaffRequiredMixin, UpdateView):
+    model = SocialMediaLink
+    form_class = SocialMediaLinkForm
+    template_name = "dashboard/form.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {"title": f"Edit: {self.object.get_platform_display()}"}
+        context["form_heading"] = f"Edit: {self.object.get_platform_display()}"
+        context["cancel_url"] = reverse("dashboard:social_link_list")
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, "Social media link has been saved.")
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse("dashboard:social_link_list")
+
+
+class SocialMediaLinkDeleteView(StaffRequiredMixin, DeleteView):
+    model = SocialMediaLink
+    template_name = "dashboard/confirm_delete.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {"title": "Delete Social Media Link"}
+        context["cancel_url"] = reverse("dashboard:social_link_list")
+        return context
+
+    def form_valid(self, form):
+        name = self.object.get_platform_display()
+        response = super().form_valid(form)
+        messages.success(self.request, f"{name} link has been deleted.")
+        return response
+
+    def get_success_url(self):
+        return reverse("dashboard:social_link_list")
 
 
 class NewsManageView(StaffRequiredMixin, SearchableMixin, ListView):
@@ -2013,6 +2315,10 @@ class HeroCreateView(StaffRequiredMixin, CreateView):
         return context
 
     def form_valid(self, form):
+        if "image" in form.changed_data and form.instance.image:
+            form.instance.image = compress_image_file(
+                form.instance.image, max_kb=200, allow_download=False, prefer_webp=True
+            )
         messages.success(self.request, str(UI["hero_saved"]))
         return super().form_valid(form)
 
@@ -2033,6 +2339,10 @@ class HeroUpdateView(StaffRequiredMixin, UpdateView):
         return context
 
     def form_valid(self, form):
+        if "image" in form.changed_data and form.instance.image:
+            form.instance.image = compress_image_file(
+                form.instance.image, max_kb=200, allow_download=False, prefer_webp=True
+            )
         messages.success(self.request, str(UI["hero_saved"]))
         return super().form_valid(form)
 
@@ -2254,6 +2564,7 @@ TRASH_MODELS = {
     "partner_inquiry": (PartnershipInquiry, "dashboard:partner_inquiry_list", "full_name"),
     "success_story": (SuccessStory, "dashboard:success_story_list", "title"),
     "volunteer": (VolunteerApplication, "dashboard:volunteer_list", "full_name"),
+    "nav_item": (NavItem, "dashboard:navigation", "label"),
 }
 
 
@@ -3155,6 +3466,32 @@ class ChatbotFaqDeleteView(StaffRequiredMixin, SoftDeleteMixin, DeleteView):
 
     def get_success_url(self):
         return reverse("dashboard:chatbot_faq_list")
+
+
+class ChatbotSettingsView(StaffRequiredMixin, UpdateView):
+    model = ChatbotSettings
+    form_class = ChatbotSettingsForm
+    template_name = "dashboard/chatbot_settings.html"
+
+    def get_object(self, queryset=None):
+        return ChatbotSettings.load()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {
+            "title": "Chatbot Settings",
+            "subtitle": "Change the HOCET instructions used by the AI assistant.",
+        }
+        context["recent_questions"] = ChatbotQuestion.objects.all()[:50]
+        context["cancel_url"] = reverse("dashboard:chatbot_faq_list")
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, "Chatbot settings have been saved.")
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse("dashboard:chatbot_settings")
 
 
 class PageVisibilityManageView(StaffRequiredMixin, TemplateView):

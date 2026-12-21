@@ -349,6 +349,7 @@ document.addEventListener("alpine:init", () => {
       ).map((image) => ({
         src: image.getAttribute("src"),
         name: image.getAttribute("data-download-name") || "hocet-photo.jpg",
+        downloadable: image.getAttribute("data-allow-download") !== "false",
       }));
 
       this.$watch("isOpen", (value) => {
@@ -500,12 +501,16 @@ document.addEventListener("alpine:init", () => {
     unit: "",
     quantity: 1,
     unitPrices: {},
+    unitLabels: {},
 
     init() {
       const options = this.$el.querySelectorAll("[data-unit-option]");
 
       options.forEach((option) => {
         this.unitPrices[option.value] = Number(option.dataset.unitPrice) || 0;
+        const label = option.closest("label");
+        const labelText = label ? label.querySelector("[data-unit-label]") : null;
+        this.unitLabels[option.value] = labelText ? labelText.textContent.trim() : "";
       });
 
       const initialUnit = this.$el.dataset.initialUnit || "";
@@ -527,6 +532,10 @@ document.addEventListener("alpine:init", () => {
 
     get currentPrice() {
       return Number(this.unitPrices[this.unit] || 0);
+    },
+
+    get currentUnitLabel() {
+      return this.unitLabels[this.unit] || "";
     },
 
     get currentQuantity() {
@@ -733,4 +742,18 @@ document.addEventListener("DOMContentLoaded", () => {
       disable: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     });
   }
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("img[data-blur-up]").forEach((image) => {
+    const reveal = () => {
+      image.classList.remove("opacity-0");
+      image.classList.add("opacity-100");
+    };
+    if (image.complete && image.naturalWidth) {
+      reveal();
+    } else {
+      image.addEventListener("load", reveal, { once: true });
+    }
+  });
 });

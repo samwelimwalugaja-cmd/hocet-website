@@ -6,7 +6,15 @@
 {% block meta_description %}{{ home_text.meta_description }}{% endblock %}
 
 {% block extra_head %}
-<link rel="preload" as="image" href="{% if hero_slides %}{{ hero_slides.0.image_url }}{% else %}{{ home_image.hero_fallback }}{% endif %}">
+{% if hero_slides %}
+{% with first=hero_slides.0 %}
+{% if first.image_url|has_webp %}<link rel="preload" as="image" href="{{ first.image_url|webp_url }}" type="image/webp" fetchpriority="high">
+{% else %}<link rel="preload" as="image" href="{{ first.image_url }}" fetchpriority="high">{% endif %}
+{% endwith %}
+{% else %}
+{% if home_image.hero_fallback|has_webp %}<link rel="preload" as="image" href="{{ home_image.hero_fallback|webp_url }}" type="image/webp" fetchpriority="high">
+{% else %}<link rel="preload" as="image" href="{{ home_image.hero_fallback }}" fetchpriority="high">{% endif %}
+{% endif %}
 {% if home_sections %}
 <style>
 {% for key, row in home_sections.items %}[data-home-section="{{ key }}"]{order:{{ row.order }};}{% endfor %}
@@ -26,9 +34,19 @@
 >
     <div class="absolute inset-0" aria-hidden="true">
         {% for slide in hero_slides %}
-        <img src="{{ slide.image_url }}" alt="{{ slide.display_alt_text }}" width="1920" height="1280" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}" decoding="async" class="absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-[2000ms] ease-in-out {% if not forloop.first %}opacity-0{% endif %}" x-bind:class="active === {{ forloop.counter0 }} ? 'opacity-100' : 'opacity-0'">
+        <div class="absolute inset-0 bg-cover bg-center transition-opacity duration-[2000ms] ease-in-out {% if not forloop.first %}opacity-0{% endif %}" style="background-image:url('{{ slide.image_url|blur_url }}')" x-bind:class="active === {{ forloop.counter0 }} ? 'opacity-100' : 'opacity-0'">
+            <picture>
+                {% if slide.image_url|has_webp %}<source srcset="{{ slide.image_url|webp_url }}" type="image/webp">{% endif %}
+                <img src="{{ slide.image_url }}" alt="{{ slide.display_alt_text }}" width="1920" height="1280" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}" decoding="async" fetchpriority="{% if forloop.first %}high{% else %}low{% endif %}" data-blur-up class="h-full w-full object-cover object-center opacity-0 transition-opacity duration-700 ease-out">
+            </picture>
+        </div>
         {% empty %}
-        <img src="{{ home_image.hero_fallback }}" alt="" width="1920" height="1280" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover object-center">
+        <div class="absolute inset-0 bg-cover bg-center" style="background-image:url('{{ home_image.hero_fallback|blur_url }}')">
+            <picture>
+                {% if home_image.hero_fallback|has_webp %}<source srcset="{{ home_image.hero_fallback|webp_url }}" type="image/webp">{% endif %}
+                <img src="{{ home_image.hero_fallback }}" alt="" width="1920" height="1280" fetchpriority="high" decoding="async" data-blur-up class="h-full w-full object-cover object-center opacity-0 transition-opacity duration-700 ease-out">
+            </picture>
+        </div>
         {% endfor %}
     </div>
 
@@ -608,7 +626,7 @@
             <div class="flex flex-col self-start overflow-hidden rounded-3xl border border-white bg-white shadow-[0_25px_70px_rgba(5,128,199,0.12)]">
                 <div class="relative w-full overflow-hidden bg-slate-100">
                     <iframe
-                        src="{{ home_text.contact_map_embed }}"
+                        src="{{ site_settings.map_embed_url|default:home_text.contact_map_embed }}"
                         width="100%"
                         height="400"
                         title="{{ home_text.contact_map_title }}"
