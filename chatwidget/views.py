@@ -125,6 +125,8 @@ class ChatAPIView(View):
         if len(message) > 1000:
             return JsonResponse({"error": "Message is too long."}, status=400)
 
+        user_timezone = str(payload.get("timezone", "") or "").strip()[:64]
+
         history = payload.get("history", [])
         if not isinstance(history, list):
             history = []
@@ -185,6 +187,7 @@ class ChatAPIView(View):
                     context=_faq_context(),
                     language=language,
                     model_name=chatbot_settings.model_name or None,
+                    user_timezone=user_timezone,
                 )
                 source = "gemini"
             else:

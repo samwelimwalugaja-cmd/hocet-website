@@ -110,7 +110,9 @@ def _process_contact(request, form, success_url):
 
 
 def home(request):
-    projects = Project.objects.filter(is_featured=True).order_by("order", "-created_at")[:3]
+    projects = Project.objects.filter(
+        is_featured=True, status=Project.Status.ACTIVE
+    ).order_by("order", "-created_at")[:3]
 
     if request.method == "POST":
         form = ContactForm(request.POST)

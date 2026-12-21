@@ -20,6 +20,13 @@ document.addEventListener("DOMContentLoaded", () => {
   let typingBubble = null;
   let lastMessage = "";
   let conversationHistory = [];
+  let userTimezone = "Africa/Dar_es_Salaam";
+  try {
+    userTimezone =
+      Intl.DateTimeFormat().resolvedOptions().timeZone || userTimezone;
+  } catch (error) {
+    userTimezone = "Africa/Dar_es_Salaam";
+  }
   try {
     const stored = JSON.parse(window.sessionStorage.getItem("hocetChatHistory") || "[]");
     if (Array.isArray(stored)) conversationHistory = stored;
@@ -156,7 +163,11 @@ document.addEventListener("DOMContentLoaded", () => {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message, history: conversationHistory.slice(-8) }),
+        body: JSON.stringify({
+          message,
+          history: conversationHistory.slice(-8),
+          timezone: userTimezone,
+        }),
       });
       const data = await response.json();
       if (!response.ok) {

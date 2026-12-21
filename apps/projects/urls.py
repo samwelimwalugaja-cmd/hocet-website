@@ -5,6 +5,7 @@ from . import views
 app_name = "projects"
 
 urlpatterns = [
+    path("", views.all_projects, name="all_projects"),
     path(
         "donations/thank-you/<uuid:reference>/",
         views.donation_thanks,

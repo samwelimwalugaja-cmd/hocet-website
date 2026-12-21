@@ -1,6 +1,10 @@
 import json
+from datetime import datetime as real_datetime
+from pathlib import Path
 from unittest.mock import patch
+from zoneinfo import ZoneInfo
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
@@ -404,3 +408,58 @@ class GeminiAssistantTests(TestCase):
         self.assertEqual(
             ChatbotSettings.load().system_prompt, "You are the HOCET helper."
         )
+
+
+class TimezoneGreetingTests(TestCase):
+    def _post(self, message, **extra):
+        payload = {"message": message}
+        payload.update(extra)
+        return self.client.post(
+            "/chatwidget/api/",
+            data=json.dumps(payload),
+            content_type="application/json",
+        )
+
+    def test_prompt_uses_user_local_time_for_greeting(self):
+        with patch("chatwidget.gemini_utils.datetime") as mock_datetime:
+            mock_datetime.now.return_value = real_datetime(
+                2026, 1, 1, 15, 30, tzinfo=ZoneInfo("UTC")
+            )
+            prompt = build_prompt("HOCET", "ctx", "en", user_timezone="UTC")
+        self.assertIn("15:30", prompt)
+        self.assertIn("(UTC)", prompt)
+        self.assertIn(
+            "Use the correct greeting based on the user's local time: Good afternoon.",
+            prompt,
+        )
+
+    def test_prompt_uses_swahili_evening_greeting(self):
+        with patch("chatwidget.gemini_utils.datetime") as mock_datetime:
+            mock_datetime.now.return_value = real_datetime(
+                2026, 1, 1, 20, 0, tzinfo=ZoneInfo("Africa/Dar_es_Salaam")
+            )
+            prompt = build_prompt("HOCET", "", "sw")
+        self.assertIn("Habari za jioni", prompt)
+
+    def test_invalid_timezone_falls_back_to_dar_es_salaam(self):
+        prompt = build_prompt("HOCET", "", "en", user_timezone="Not/AZone")
+        self.assertIn("Africa/Dar_es_Salaam", prompt)
+
+    @override_settings(GEMINI_API_KEY="test-key")
+    @patch("chatwidget.views.get_gemini_response", return_value="Hello!")
+    def test_timezone_is_forwarded_to_gemini(self, mock_gemini):
+        self._post("Hello HOCET, how are you today?", timezone="Asia/Tokyo")
+        self.assertEqual(
+            mock_gemini.call_args.kwargs["user_timezone"], "Asia/Tokyo"
+        )
+
+    def test_chat_js_sends_the_browser_timezone(self):
+        script = (
+            Path(settings.BASE_DIR)
+            / "chatwidget"
+            / "static"
+            / "chatwidget"
+            / "chat.js"
+        ).read_text(encoding="utf-8")
+        self.assertIn("resolvedOptions().timeZone", script)
+        self.assertIn("timezone: userTimezone", script)

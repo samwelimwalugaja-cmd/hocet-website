@@ -1,8 +1,12 @@
 import logging
+from datetime import datetime
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.conf import settings
 
 logger = logging.getLogger(__name__)
+
+DEFAULT_TIMEZONE = "Africa/Dar_es_Salaam"
 
 
 class GeminiServiceError(Exception):
@@ -13,8 +17,29 @@ def is_configured():
     return bool(getattr(settings, "GEMINI_API_KEY", ""))
 
 
-def build_prompt(system_prompt, context, language):
+def local_time_context(user_timezone, language):
+    """Return (timezone name, local time, greeting) for the visitor."""
+    timezone_name = str(user_timezone or "").strip() or DEFAULT_TIMEZONE
+    try:
+        tz = ZoneInfo(timezone_name)
+    except (ZoneInfoNotFoundError, ValueError, TypeError):
+        timezone_name = DEFAULT_TIMEZONE
+        tz = ZoneInfo(timezone_name)
+
+    now = datetime.now(tz)
+    hour = now.hour
+    if hour < 12:
+        greeting = "Habari za asubuhi" if language == "sw" else "Good morning"
+    elif hour < 18:
+        greeting = "Habari za mchana" if language == "sw" else "Good afternoon"
+    else:
+        greeting = "Habari za jioni" if language == "sw" else "Good evening"
+    return timezone_name, now, greeting
+
+
+def build_prompt(system_prompt, context, language, user_timezone=DEFAULT_TIMEZONE):
     language_name = "Kiswahili" if language == "sw" else "English"
+    timezone_name, now, greeting = local_time_context(user_timezone, language)
     return "\n\n".join(
         [
             (system_prompt or "").strip(),
@@ -23,6 +48,12 @@ def build_prompt(system_prompt, context, language):
             "If the answer is not in the CONTEXT, say you do not have that information "
             "and suggest contacting info@hocet.or.tz.",
             "Never invent dates, names, amounts, phone numbers or addresses.",
+            f"The user's local time is {now:%H:%M} ({timezone_name}).",
+            f"Use the correct greeting based on the user's local time: {greeting}.",
+            "If the user says 'habari' or 'hello', reply with the correct greeting "
+            "based on their local time.",
+            f"Do not say 'Good morning' if it is afternoon or evening in the user's "
+            f"timezone ({timezone_name}).",
             "CONTEXT:",
             context or "(no extra context)",
         ]
@@ -36,6 +67,7 @@ def get_gemini_response(
     context="",
     language="en",
     model_name=None,
+    user_timezone=DEFAULT_TIMEZONE,
 ):
     if not is_configured():
         raise GeminiServiceError("not_configured")
@@ -45,7 +77,9 @@ def get_gemini_response(
     except ImportError as exc:
         raise GeminiServiceError("not_installed") from exc
 
-    prompt = build_prompt(system_prompt, context, language)
+    prompt = build_prompt(
+        system_prompt, context, language, user_timezone=user_timezone
+    )
 
     contents = []
     for turn in history or []:

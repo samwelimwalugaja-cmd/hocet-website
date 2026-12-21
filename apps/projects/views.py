@@ -1,4 +1,6 @@
 from django.contrib import messages
+from django.core.paginator import Paginator
+from django.db.models import Case, IntegerField, Q, Value, When
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
@@ -7,6 +9,50 @@ from apps.core.sponsorship import SPONSORSHIP, get_child
 
 from .forms import DonationPledgeForm
 from .models import DonationPledge, Project
+
+
+def all_projects(request):
+    status = (request.GET.get("status") or "").strip()
+    query = (request.GET.get("q") or "").strip()
+
+    projects = Project.objects.all()
+    if status in dict(Project.Status.choices):
+        projects = projects.filter(status=status)
+    if query:
+        projects = projects.filter(
+            Q(title__icontains=query)
+            | Q(title_en__icontains=query)
+            | Q(summary__icontains=query)
+            | Q(description__icontains=query)
+        )
+
+    projects = projects.annotate(
+        status_priority=Case(
+            When(status=Project.Status.ACTIVE, then=Value(0)),
+            default=Value(1),
+            output_field=IntegerField(),
+        )
+    ).order_by("status_priority", "order", "-created_at")
+
+    page_obj = Paginator(projects, 9).get_page(request.GET.get("page"))
+    return render(
+        request,
+        "pages/all_projects.html",
+        {
+            "page": {
+                "title": "Our Projects",
+                "eyebrow": "Projects",
+                "subtitle": "Explore the projects that support HOCET children, the school and the community.",
+            },
+            "projects": page_obj.object_list,
+            "page_obj": page_obj,
+            "statuses": Project.Status.choices,
+            "active_status": status,
+            "search_query": query,
+            "total_count": Project.objects.count(),
+            "filtered_count": page_obj.paginator.count,
+        },
+    )
 
 
 def donate(request, slug):
