@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var DEFAULT_MAX_KB = 500;
+  var DEFAULT_MAX_KB = 200;
 
   function targetBytes(container) {
     var kb = parseInt(container.getAttribute("data-max-kb"), 10);
@@ -16,7 +16,7 @@
     return new Promise(function (resolve, reject) {
       var reader = new FileReader();
       reader.onload = function () { resolve(reader.result); };
-      reader.onerror = reject;
+      reader.onerror = function () { reject(new Error("The file could not be read.")); };
       reader.readAsDataURL(file);
     });
   }
@@ -25,18 +25,26 @@
     return new Promise(function (resolve, reject) {
       var image = new Image();
       image.onload = function () { resolve(image); };
-      image.onerror = reject;
+      image.onerror = function () { reject(new Error("The image could not be loaded.")); };
       image.src = src;
     });
   }
 
   function canvasToBlob(canvas, type, quality) {
-    return new Promise(function (resolve) {
-      canvas.toBlob(function (blob) { resolve(blob); }, type, quality);
+    return new Promise(function (resolve, reject) {
+      try {
+        canvas.toBlob(function (blob) {
+          if (blob) resolve(blob);
+          else reject(new Error("The browser could not encode this image."));
+        }, type, quality);
+      } catch (error) {
+        reject(error);
+      }
     });
   }
 
   function setInputFile(input, file, index) {
+    if (!input) return false;
     try {
       var transfer = new DataTransfer();
       var files = input.files ? Array.prototype.slice.call(input.files) : [];
@@ -63,9 +71,20 @@
     return input && input.files && input.files[0] ? input.files[0] : null;
   }
 
-  function showHint(container, message) {
+  function setStatus(container, message, kind) {
     var hint = container.querySelector("[data-media-hint]");
-    if (hint) hint.textContent = message;
+    if (!hint) {
+      hint = document.createElement("span");
+      hint.className = "w-full text-[11px]";
+      hint.setAttribute("data-media-hint", "");
+      container.appendChild(hint);
+    }
+    hint.classList.remove("text-ink/50", "text-hocet", "text-emerald-600", "text-red-600", "font-semibold");
+    if (kind === "success") hint.classList.add("text-emerald-600", "font-semibold");
+    else if (kind === "error") hint.classList.add("text-red-600", "font-semibold");
+    else if (kind === "info") hint.classList.add("text-hocet");
+    else hint.classList.add("text-ink/50");
+    hint.textContent = message;
   }
 
   function fileBaseName(name) {
@@ -139,6 +158,23 @@
     });
   }
 
+  function updateFieldPreview(container, file) {
+    var fieldId = container.dataset.fieldId;
+    if (!fieldId || !file) return;
+    var wrap = document.querySelector('[data-preview-for="' + fieldId + '"]');
+    if (!wrap) return;
+    readAsDataURL(file).then(function (src) {
+      var img = wrap.querySelector("img");
+      if (!img) {
+        img = document.createElement("img");
+        img.className = "h-16 w-16 rounded-lg border border-gray-100 object-cover";
+        img.alt = "Current image";
+        wrap.appendChild(img);
+      }
+      img.src = src;
+    });
+  }
+
   function checkSize(container) {
     var warning = container.querySelector("[data-size-warning]");
     var file = currentFile(container);
@@ -155,102 +191,122 @@
     return form ? form.querySelector('input[name$="allow_download"]') : null;
   }
 
-  function outputFormat(source) {
-    return source.type === "image/png" ? "image/png" : "image/jpeg";
-  }
-
   function extensionFor(type) {
-    return type === "image/png" ? ".png" : ".jpg";
+    if (type === "image/png") return ".png";
+    if (type === "image/webp") return ".webp";
+    return ".jpg";
   }
 
-  function finishConversion(container, source, blob, type, extension, limit, label) {
-    if (!blob) return;
-    var output = new File([blob], fileBaseName(source.name) + extension, {
+  function finishConversion(container, source, blob, type, limit, label) {
+    if (!blob) {
+      setStatus(container, label + " failed: no image data was produced.", "error");
+      return;
+    }
+    var output = new File([blob], fileBaseName(source.name) + extensionFor(type), {
       type: blob.type || type,
       lastModified: Date.now()
     });
-    if (setInputFile(source.input, output, source.index)) updatePreview(container, output);
+    if (!setInputFile(source.input, output, source.index)) {
+      setStatus(container, "Could not apply the new image in this browser.", "error");
+      return;
+    }
+    updatePreview(container, output);
+    updateFieldPreview(container, output);
     var message = label + ": " + formatKb(output.size);
     message += output.size <= limit
       ? " (within " + formatKb(limit) + " limit)."
       : " - still above " + formatKb(limit) + ". Try a smaller image.";
-    showHint(container, message);
+    setStatus(container, message, output.size <= limit ? "success" : "error");
   }
 
-  function compress(container) {
-    var limit = targetBytes(container);
-    resolveSource(container).then(function (source) {
-      if (!source) return showHint(container, "Choose an image first to compress it.");
-      return loadImage(source.src).then(function (image) {
-        var type = outputFormat(source);
-        var quality = 0.92;
+  function encodeAtScale(image, type, scale, quality) {
+    var width = Math.max(1, Math.round((image.naturalWidth || image.width) * scale));
+    var height = Math.max(1, Math.round((image.naturalHeight || image.height) * scale));
+    var canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    var context = canvas.getContext("2d");
+    if (!context) return Promise.reject(new Error("Canvas is not supported."));
+    if (type === "image/jpeg") {
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, width, height);
+    }
+    context.drawImage(image, 0, 0, width, height);
+    return canvasToBlob(canvas, type, quality);
+  }
 
-        function attempt() {
-          var canvas = document.createElement("canvas");
-          canvas.width = image.width;
-          canvas.height = image.height;
-          var context = canvas.getContext("2d");
-          if (type === "image/jpeg") {
-            context.fillStyle = "#ffffff";
-            context.fillRect(0, 0, canvas.width, canvas.height);
-          }
-          context.drawImage(image, 0, 0);
-          return canvasToBlob(canvas, type, quality).then(function (blob) {
-            if (blob.size <= limit || quality <= 0.6 || type === "image/png") {
-              return finishConversion(container, source, blob, type, extensionFor(type), limit, "New size");
-            }
-            quality -= 0.06;
-            return attempt();
-          });
+  function encodeWithinLimit(image, type, limit) {
+    var scale = 1;
+    var best = null;
+
+    function tryScale() {
+      var qualities = type === "image/png" ? [null] : [0.9, 0.8, 0.7, 0.6, 0.5, 0.4];
+      var index = 0;
+
+      function tryQuality() {
+        if (index >= qualities.length) {
+          if (scale <= 0.45) return Promise.resolve(best);
+          scale *= 0.85;
+          return tryScale();
         }
+        var quality = qualities[index++];
+        return encodeAtScale(image, type, scale, quality).then(function (blob) {
+          if (!best || blob.size < best.size) best = blob;
+          if (blob.size <= limit) return blob;
+          return tryQuality();
+        });
+      }
 
-        return attempt();
+      return tryQuality();
+    }
+
+    return tryScale();
+  }
+
+  function compressImage(container) {
+    var limit = targetBytes(container);
+    setStatus(container, "Compressing image...", "info");
+    resolveSource(container).then(function (source) {
+      if (!source) throw new Error("choose an image first.");
+      return loadImage(source.src).then(function (image) {
+        var type = source.type === "image/png" ? "image/png" : "image/jpeg";
+        return encodeWithinLimit(image, type, limit).then(function (blob) {
+          finishConversion(container, source, blob, type, limit, "New size");
+        });
       });
-    }).catch(function () {
-      showHint(container, "Image could not be compressed. Please choose another image.");
+    }).catch(function (error) {
+      setStatus(container, "Compression failed: " + (error && error.message ? error.message : "please try another image."), "error");
     });
   }
 
-  function convertWebp(container) {
+  function convertToWebP(container) {
     var limit = targetBytes(container);
     var download = allowDownloadField(container);
     if (download && download.checked) {
-      return showHint(container, "Allow Download is on, so the image stays JPG/PNG. Untick it to convert to WebP.");
+      setStatus(container, "Allow Download is on, so the image stays JPG/PNG. Untick it to convert to WebP.", "error");
+      return;
     }
+    setStatus(container, "Converting to WebP...", "info");
     resolveSource(container).then(function (source) {
-      if (!source) return showHint(container, "Choose an image first to convert it.");
+      if (!source) throw new Error("choose an image first.");
       return loadImage(source.src).then(function (image) {
-        var quality = 0.9;
-
-        function attempt() {
-          var canvas = document.createElement("canvas");
-          canvas.width = image.width;
-          canvas.height = image.height;
-          canvas.getContext("2d").drawImage(image, 0, 0);
-          return canvasToBlob(canvas, "image/webp", quality).then(function (blob) {
-            if (blob.size <= limit || quality <= 0.7) {
-              return finishConversion(container, source, blob, "image/webp", ".webp", limit, "Converted to WebP");
-            }
-            quality -= 0.05;
-            return attempt();
-          });
-        }
-
-        return attempt();
+        return encodeWithinLimit(image, "image/webp", limit).then(function (blob) {
+          finishConversion(container, source, blob, "image/webp", limit, "Converted to WebP");
+        });
       });
-    }).catch(function () {
-      showHint(container, "This image could not be converted to WebP.");
+    }).catch(function (error) {
+      setStatus(container, "WebP conversion failed: " + (error && error.message ? error.message : "please try another image."), "error");
     });
   }
 
-  function openCrop(container) {
+  function cropImage(container) {
     resolveSource(container).then(function (source) {
-      if (!source) return showHint(container, "Choose an image first, or crop the current image after uploading one.");
-      loadImage(source.src).then(function () {
+      if (!source) throw new Error("choose an image first.");
+      return loadImage(source.src).then(function () {
         showCrop(container, source);
-      }).catch(function () {
-        showHint(container, "The current image could not be opened for cropping.");
       });
+    }).catch(function (error) {
+      setStatus(container, "Cropping failed: " + (error && error.message ? error.message : "choose an image first."), "error");
     });
   }
 
@@ -296,8 +352,18 @@
     var image = overlay.querySelector("[data-crop-image]");
     var box = overlay.querySelector("[data-crop-box]");
     var edges = overlay.querySelectorAll("[data-crop-edge]");
+    var closed = false;
 
-    function close() { document.body.removeChild(overlay); }
+    function close() {
+      if (closed) return;
+      closed = true;
+      document.removeEventListener("keydown", onKeyDown);
+      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    }
+    function onKeyDown(event) {
+      if (event.key === "Escape") close();
+    }
+    document.addEventListener("keydown", onKeyDown);
     overlay.querySelectorAll("[data-crop-close]").forEach(function (button) {
       button.addEventListener("click", close);
     });
@@ -393,14 +459,25 @@
       canvas.height = Math.round(sh);
       canvas.getContext("2d").drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
       var type = source.type === "image/png" ? "image/png" : "image/jpeg";
-      var extension = type === "image/png" ? ".png" : ".jpg";
       canvasToBlob(canvas, type, 0.92).then(function (blob) {
-        if (!blob) return;
-        var output = new File([blob], fileBaseName(source.name) + extension, {
+        if (!blob) {
+          setStatus(container, "Cropping failed: no image data was produced.", "error");
+          return;
+        }
+        var output = new File([blob], fileBaseName(source.name) + extensionFor(type), {
           type: blob.type || type,
           lastModified: Date.now()
         });
-        if (setInputFile(source.input, output, source.index)) updatePreview(container, output);
+        if (setInputFile(source.input, output, source.index)) {
+          updatePreview(container, output);
+          updateFieldPreview(container, output);
+          setStatus(container, "Cropped image: " + formatKb(output.size), "success");
+        } else {
+          setStatus(container, "Could not apply the cropped image in this browser.", "error");
+        }
+        close();
+      }).catch(function () {
+        setStatus(container, "Cropping failed. Please try another image.", "error");
         close();
       });
     });
@@ -434,7 +511,9 @@
 
       function updateName() {
         var files = input.files ? Array.prototype.slice.call(input.files) : [];
-        nameLabel.textContent = files.length ? files.map(function (file) { return file.name; }).join(", ") : "No image selected";
+        nameLabel.textContent = files.length
+          ? files.map(function (file) { return file.name + " (" + formatKb(file.size) + ")"; }).join(", ")
+          : "No image selected";
       }
 
       input.addEventListener("change", updateName);
@@ -447,10 +526,12 @@
       var input = findControl(container, 'input[type="file"]');
       if (!input || container.dataset.mediaReady) return;
       container.dataset.mediaReady = "true";
+
       input.addEventListener("change", function () {
         checkSize(container);
         updatePreview(container, currentFile(container));
       });
+
       var compressButton = container.querySelector("[data-compress-button]");
       var webpButton = container.querySelector("[data-webp-button]");
       var cropButton = container.querySelector("[data-crop-button]");
@@ -472,9 +553,6 @@
           }
         }
         if (webpButton) {
-          if (!webpButton.dataset.originalLabel) {
-            webpButton.dataset.originalLabel = webpButton.innerHTML;
-          }
           var blocked = download && download.checked;
           webpButton.disabled = !!blocked;
           webpButton.title = blocked
@@ -483,9 +561,15 @@
         }
       }
 
-      if (compressButton) compressButton.addEventListener("click", function () { compress(container); });
-      if (webpButton) webpButton.addEventListener("click", function () { convertWebp(container); });
-      if (cropButton) cropButton.addEventListener("click", function () { openCrop(container); });
+      if (compressButton) {
+        compressButton.addEventListener("click", function () { compressImage(container); });
+      }
+      if (webpButton) {
+        webpButton.addEventListener("click", function () { convertToWebP(container); });
+      }
+      if (cropButton) {
+        cropButton.addEventListener("click", function () { cropImage(container); });
+      }
       if (download) download.addEventListener("change", refreshButtons);
       input.addEventListener("change", refreshButtons);
       var file = currentFile(container);
@@ -500,11 +584,13 @@
     if (!endpoint) return;
 
     document.querySelectorAll("[data-ai-field]").forEach(function (container) {
+      if (container.dataset.aiReady) return;
       var field = findControl(container, "textarea, input[type=text], input:not([type])");
       var tools = container.querySelector("[data-ai-tools]");
       var button = container.querySelector("[data-ai-button]");
       var hint = container.querySelector("[data-ai-hint]");
       if (!field || !tools || !button) return;
+      container.dataset.aiReady = "true";
 
       function checkLength() {
         var words = (field.value || "").trim().split(/\s+/).filter(Boolean).length;
@@ -676,12 +762,10 @@
   }
 
   window.HOCETMediaTools = {
-    refresh: function () {
-      initFileInputs();
-      initMediaTools();
-      initAITools();
-      initIconPickers();
-    }
+    compressImage: function (container) { compressImage(container); },
+    convertToWebP: function (container) { convertToWebP(container); },
+    cropImage: function (container) { cropImage(container); },
+    refresh: init
   };
 
   if (document.readyState === "loading") {

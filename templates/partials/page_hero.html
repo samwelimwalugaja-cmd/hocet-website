@@ -1,20 +1,24 @@
 {% load i18n content_tags %}
+{% with hero=page.image|page_image %}
 <section data-pb-section="hero" class="relative isolate flex min-h-[300px] items-center overflow-hidden bg-[#02263c] lg:min-h-[320px]" aria-labelledby="page-hero-title">
-    <div class="absolute inset-0 bg-cover bg-center" style="background-image:url('{{ page.image|page_image|blur_url }}')">
+    {% if hero %}
+    <div class="absolute inset-0 bg-cover bg-center" {% if hero|blur_url %}style="background-image:url('{{ hero|blur_url }}')"{% endif %}>
         <picture>
-            {% if page.image|page_image|has_webp %}<source srcset="{{ page.image|page_image|webp_url }}" type="image/webp">{% endif %}
+            {% if hero|has_webp %}<source srcset="{{ hero|webp_url }}" type="image/webp">{% endif %}
             <img
-                src="{{ page.image|page_image }}"
+                src="{{ hero }}"
                 alt="{{ page.image_alt }}"
                 width="1920"
                 height="1280"
                 fetchpriority="high"
                 decoding="async"
-                data-blur-up
-                class="h-full w-full object-cover object-center opacity-0 transition-opacity duration-700 ease-out"
+                class="h-full w-full object-cover object-center"
             >
         </picture>
     </div>
+    {% else %}
+    <div class="absolute inset-0 bg-gradient-to-br from-[#02263c] via-[#04557f] to-[#0580c7]" aria-hidden="true"></div>
+    {% endif %}
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#02263c]/95 via-[#033a5c]/85 to-[#0580c7]/40" aria-hidden="true"></div>
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#02263c]/65 via-transparent to-[#02263c]/20" aria-hidden="true"></div>
     <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-25 [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]" aria-hidden="true"></div>
@@ -56,3 +60,4 @@
 
     <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-hocet via-sky-300 to-hocet" aria-hidden="true"></div>
 </section>
+{% endwith %}

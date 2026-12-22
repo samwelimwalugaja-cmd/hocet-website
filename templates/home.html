@@ -8,8 +8,10 @@
 {% block extra_head %}
 {% if hero_slides %}
 {% with first=hero_slides.0 %}
+{% if first.image_url %}
 {% if first.image_url|has_webp %}<link rel="preload" as="image" href="{{ first.image_url|webp_url }}" type="image/webp" fetchpriority="high">
 {% else %}<link rel="preload" as="image" href="{{ first.image_url }}" fetchpriority="high">{% endif %}
+{% endif %}
 {% endwith %}
 {% else %}
 {% if home_image.hero_fallback|has_webp %}<link rel="preload" as="image" href="{{ home_image.hero_fallback|webp_url }}" type="image/webp" fetchpriority="high">
@@ -34,19 +36,23 @@
 >
     <div class="absolute inset-0" aria-hidden="true">
         {% for slide in hero_slides %}
-        <div class="absolute inset-0 bg-cover bg-center transition-opacity duration-[2000ms] ease-in-out {% if not forloop.first %}opacity-0{% endif %}" style="background-image:url('{{ slide.image_url|blur_url }}')" x-bind:class="active === {{ forloop.counter0 }} ? 'opacity-100' : 'opacity-0'">
+        {% if slide.image_url %}
+        <div class="absolute inset-0 bg-cover bg-center transition-opacity duration-[2000ms] ease-in-out {% if not forloop.first %}opacity-0{% endif %}" {% if slide.image_url|blur_url %}style="background-image:url('{{ slide.image_url|blur_url }}')"{% endif %} x-bind:class="active === {{ forloop.counter0 }} ? 'opacity-100' : 'opacity-0'">
             <picture>
                 {% if slide.image_url|has_webp %}<source srcset="{{ slide.image_url|webp_url }}" type="image/webp">{% endif %}
-                <img src="{{ slide.image_url }}" alt="{{ slide.display_alt_text }}" width="1920" height="1280" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}" decoding="async" fetchpriority="{% if forloop.first %}high{% else %}low{% endif %}" data-blur-up class="h-full w-full object-cover object-center opacity-0 transition-opacity duration-700 ease-out">
+                <img src="{{ slide.image_url }}" alt="{{ slide.display_alt_text }}" width="1920" height="1280" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}" decoding="async" fetchpriority="{% if forloop.first %}high{% else %}low{% endif %}" class="h-full w-full object-cover object-center">
             </picture>
         </div>
+        {% endif %}
         {% empty %}
-        <div class="absolute inset-0 bg-cover bg-center" style="background-image:url('{{ home_image.hero_fallback|blur_url }}')">
+        {% if home_image.hero_fallback %}
+        <div class="absolute inset-0 bg-cover bg-center" {% if home_image.hero_fallback|blur_url %}style="background-image:url('{{ home_image.hero_fallback|blur_url }}')"{% endif %}>
             <picture>
                 {% if home_image.hero_fallback|has_webp %}<source srcset="{{ home_image.hero_fallback|webp_url }}" type="image/webp">{% endif %}
-                <img src="{{ home_image.hero_fallback }}" alt="" width="1920" height="1280" fetchpriority="high" decoding="async" data-blur-up class="h-full w-full object-cover object-center opacity-0 transition-opacity duration-700 ease-out">
+                <img src="{{ home_image.hero_fallback }}" alt="" width="1920" height="1280" fetchpriority="high" decoding="async" class="h-full w-full object-cover object-center">
             </picture>
         </div>
+        {% endif %}
         {% endfor %}
     </div>
 

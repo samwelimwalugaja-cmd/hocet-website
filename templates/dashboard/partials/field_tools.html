@@ -24,7 +24,7 @@
     <i class="ph ph-crop"></i> {% translate 'Crop Image' %}
   </button>
   <span class="w-full text-[11px] text-ink/50" data-file-name>{% translate 'No image selected' %}</span>
-  <span class="w-full text-[11px] text-ink/50" data-media-hint>{% if crop_size %}{% translate 'Recommended crop size' %}: {{ crop_size }} {% translate 'pixels.' %} {% endif %}{% translate 'Compress keeps your dimensions and file format. Target:' %} <strong>{{ max_kb|default:500 }}KB</strong>. {% translate 'WebP is optional and gives the smallest file.' %}</span>
+  <span class="w-full text-[11px] text-ink/50" data-media-hint role="status" aria-live="polite">{% if crop_size %}{% translate 'Recommended crop size' %}: {{ crop_size }} {% translate 'pixels.' %} {% endif %}{% translate 'Compress keeps your dimensions and file format. Target:' %} <strong>{{ max_kb|default:500 }}KB</strong>. {% translate 'WebP is optional and gives the smallest file.' %}</span>
   <span class="hidden w-full rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-700" data-size-warning>{% translate 'This image is larger than the recommended limit. Compress it before saving.' %}</span>
   <img alt="{% translate 'Image preview' %}" class="hidden mt-2 h-28 w-28 rounded-lg border border-gray-100 object-cover" data-media-preview>
 </div>
