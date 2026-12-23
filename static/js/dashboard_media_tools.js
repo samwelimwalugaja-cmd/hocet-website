@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var DEFAULT_MAX_KB = 200;
+  var DEFAULT_MAX_KB = 500;
 
   function targetBytes(container) {
     var kb = parseInt(container.getAttribute("data-max-kb"), 10);
@@ -62,8 +62,24 @@
   }
 
   function findControl(container, selector) {
-    return container.querySelector(selector) ||
-      (container.parentElement ? container.parentElement.querySelector(selector) : null);
+    var direct = container.querySelector(selector);
+    if (direct) return direct;
+    if (selector === 'input[type="file"]' && container.dataset.fieldId) {
+      var byId = document.getElementById(container.dataset.fieldId);
+      if (byId) return byId;
+    }
+    var scope = container.closest("[data-field-wrapper], .ce-field, .mb-3") || container.parentElement;
+    while (scope) {
+      var found = scope.querySelector(selector);
+      if (found) return found;
+      scope = scope.parentElement;
+    }
+    return null;
+  }
+
+  function toolButton(container, attribute, id) {
+    return container.querySelector("[" + attribute + "]") ||
+      (id ? document.getElementById(id) : null);
   }
 
   function currentFile(container) {
@@ -267,7 +283,7 @@
     var limit = targetBytes(container);
     setStatus(container, "Compressing image...", "info");
     resolveSource(container).then(function (source) {
-      if (!source) throw new Error("choose an image first.");
+      if (!source) throw new Error("Choose an image first.");
       return loadImage(source.src).then(function (image) {
         var type = source.type === "image/png" ? "image/png" : "image/jpeg";
         return encodeWithinLimit(image, type, limit).then(function (blob) {
@@ -288,7 +304,7 @@
     }
     setStatus(container, "Converting to WebP...", "info");
     resolveSource(container).then(function (source) {
-      if (!source) throw new Error("choose an image first.");
+      if (!source) throw new Error("Choose an image first.");
       return loadImage(source.src).then(function (image) {
         return encodeWithinLimit(image, "image/webp", limit).then(function (blob) {
           finishConversion(container, source, blob, "image/webp", limit, "Converted to WebP");
@@ -301,7 +317,7 @@
 
   function cropImage(container) {
     resolveSource(container).then(function (source) {
-      if (!source) throw new Error("choose an image first.");
+      if (!source) throw new Error("Choose an image first.");
       return loadImage(source.src).then(function () {
         showCrop(container, source);
       });
@@ -313,12 +329,12 @@
   function showCrop(container, source) {
     var src = String(source.src).replace(/"/g, "&quot;");
     var target = container.dataset.cropSize || "";
-    var match = /^(\d+)\s*[x×]\s*(\d+)$/i.exec(target.trim());
+    var match = /^(\d+)\s*[xÃ—]\s*(\d+)$/i.exec(target.trim());
     var targetWidth = match ? parseInt(match[1], 10) : 0;
     var targetHeight = match ? parseInt(match[2], 10) : 0;
     var targetRatio = targetWidth && targetHeight ? targetWidth / targetHeight : 0;
     var initialAdvice = targetRatio
-      ? "AI advice: this image area works best at " + targetWidth + "×" + targetHeight +
+      ? "AI advice: this image area works best at " + targetWidth + "Ã—" + targetHeight +
         " pixels. Drag the sides of the frame to resize it, then save the crop."
       : "AI advice: drag the sides of the frame to resize, then save the crop to update the image.";
     var overlay = document.createElement("div");
@@ -375,10 +391,10 @@
       var difference = Math.abs(ratio - targetRatio) / targetRatio;
       if (difference <= 0.12) {
         advice.textContent = "AI advice: this crop now matches the recommended " +
-          targetWidth + "×" + targetHeight + " pixel shape for this image area. Save Crop to apply it.";
+          targetWidth + "Ã—" + targetHeight + " pixel shape for this image area. Save Crop to apply it.";
         advice.className = "rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold leading-relaxed text-emerald-700";
       } else {
-        advice.textContent = "AI advice: drag the sides to resize the frame closer to " + targetWidth + "×" +
+        advice.textContent = "AI advice: drag the sides to resize the frame closer to " + targetWidth + "Ã—" +
           targetHeight + " pixels so the photo fits this section neatly.";
         advice.className = "rounded-lg bg-hocet-soft/50 px-3 py-2 text-xs font-medium leading-relaxed text-hocet";
       }
@@ -446,18 +462,29 @@
     updateAdvice();
 
     overlay.querySelector("[data-crop-apply]").addEventListener("click", function () {
-      var bounds = image.getBoundingClientRect();
-      var stageBounds = stage.getBoundingClientRect();
-      var scaleX = image.naturalWidth / bounds.width;
-      var scaleY = image.naturalHeight / bounds.height;
-      var sx = Math.max(0, (box.offsetLeft + stageBounds.left - bounds.left) * scaleX);
-      var sy = Math.max(0, (box.offsetTop + stageBounds.top - bounds.top) * scaleY);
-      var sw = Math.max(1, Math.min(box.offsetWidth * scaleX, image.naturalWidth - sx));
-      var sh = Math.max(1, Math.min(box.offsetHeight * scaleY, image.naturalHeight - sy));
+      var imageBounds = image.getBoundingClientRect();
+      var boxBounds = box.getBoundingClientRect();
+      if (!imageBounds.width || !imageBounds.height) {
+        setStatus(container, "Cropping failed: the image is not visible.", "error");
+        close();
+        return;
+      }
+      var scaleX = image.naturalWidth / imageBounds.width;
+      var scaleY = image.naturalHeight / imageBounds.height;
+      var sx = Math.max(0, (boxBounds.left - imageBounds.left) * scaleX);
+      var sy = Math.max(0, (boxBounds.top - imageBounds.top) * scaleY);
+      var sw = Math.max(1, Math.min(boxBounds.width * scaleX, image.naturalWidth - sx));
+      var sh = Math.max(1, Math.min(boxBounds.height * scaleY, image.naturalHeight - sy));
       var canvas = document.createElement("canvas");
       canvas.width = Math.round(sw);
       canvas.height = Math.round(sh);
-      canvas.getContext("2d").drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+      var context = canvas.getContext("2d");
+      if (!context) {
+        setStatus(container, "Cropping failed: canvas is not supported.", "error");
+        close();
+        return;
+      }
+      context.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
       var type = source.type === "image/png" ? "image/png" : "image/jpeg";
       canvasToBlob(canvas, type, 0.92).then(function (blob) {
         if (!blob) {
@@ -522,7 +549,7 @@
   }
 
   function initMediaTools() {
-    document.querySelectorAll("[data-image-tools]").forEach(function (container) {
+    document.querySelectorAll("[data-image-tools], [data-media-tools]").forEach(function (container) {
       var input = findControl(container, 'input[type="file"]');
       if (!input || container.dataset.mediaReady) return;
       container.dataset.mediaReady = "true";
@@ -532,32 +559,28 @@
         updatePreview(container, currentFile(container));
       });
 
-      var compressButton = container.querySelector("[data-compress-button]");
-      var webpButton = container.querySelector("[data-webp-button]");
-      var cropButton = container.querySelector("[data-crop-button]");
+      var compressButton = toolButton(container, "data-compress-button", "compress-btn");
+      var webpButton = toolButton(container, "data-webp-button", "webp-btn");
+      var cropButton = toolButton(container, "data-crop-button", "crop-btn");
       var download = allowDownloadField(container);
 
       function refreshButtons() {
         var file = currentFile(container);
         var limit = targetBytes(container);
+        var hasImage = !!file || !!existingImage(container);
         if (compressButton) {
-          if (!compressButton.dataset.originalLabel) {
-            compressButton.dataset.originalLabel = compressButton.innerHTML;
-          }
-          if (file && file.size <= limit) {
-            compressButton.disabled = true;
-            compressButton.textContent = "Image is already optimized";
-          } else {
-            compressButton.disabled = false;
-            compressButton.innerHTML = compressButton.dataset.originalLabel;
-          }
+          compressButton.title = file && file.size <= limit
+            ? "Already under " + formatKb(limit) + "; compressing again may reduce it further."
+            : "Compress the image to fit under " + formatKb(limit) + ".";
         }
         if (webpButton) {
           var blocked = download && download.checked;
-          webpButton.disabled = !!blocked;
           webpButton.title = blocked
-            ? "Allow Download is on: the image stays JPG/PNG."
-            : "";
+            ? "Allow Download is on: the image stays JPG/PNG. Untick it to convert to WebP."
+            : "Convert the image to WebP for a smaller file.";
+        }
+        if (cropButton) {
+          cropButton.title = hasImage ? "Crop the image." : "Choose an image first.";
         }
       }
 

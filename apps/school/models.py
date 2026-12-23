@@ -5,6 +5,41 @@ from apps.core.models import SoftDeleteModel
 from apps.shop.models import Product
 
 
+class SchoolMilestone(SoftDeleteModel):
+    """A timeline milestone shown on the School History page."""
+
+    year = models.CharField(max_length=10)
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    image = models.ImageField(upload_to="school/milestones/", blank=True)
+    order = models.IntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["order", "year", "pk"]
+        verbose_name = "school milestone"
+        verbose_name_plural = "school milestones"
+
+    def __str__(self):
+        return f"{self.year} - {self.title}"
+
+    @property
+    def display_title(self):
+        return self.title
+
+    @property
+    def image_url(self):
+        name = str(self.image) if self.image else ""
+        if not name:
+            return ""
+        if name.startswith(("http://", "https://", "/")):
+            return name
+        if name.startswith("img/"):
+            url = static(name)
+            return url if url.startswith("/") else f"/{url}"
+        return self.image.url
+
+
 class SchoolProject(SoftDeleteModel):
     class Form(models.TextChoices):
         ALL = "all", "Form 1–4"

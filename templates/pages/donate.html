@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n content_tags %}
+{% load static i18n content_tags %}
 
 {% block title %}{{ page.title }} | HOCET — {% translate "Hananasif Orphanage Centre" %}{% endblock %}
 {% block meta_description %}{{ page.subtitle }}{% endblock %}
@@ -29,7 +29,7 @@
                     {{ page.intro.eyebrow }}
                 </p>
                 <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ page.intro.heading }}</h2>
-                <div class="mt-5 space-y-4">
+                <div class="mt-5 space-y-4 text-{{ page.intro.text_align|default:'left' }}">
                     {% for paragraph in page.intro.paragraphs %}
                     <p class="text-pretty text-[15px] leading-relaxed text-ink/70 sm:text-base">{{ paragraph }}</p>
                     {% endfor %}
@@ -50,6 +50,75 @@
 </section>
 
 {% include "partials/payment_methods.html" %}
+
+<section class="relative isolate overflow-hidden bg-white py-16 sm:py-20" aria-labelledby="recurring-title">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -left-24 top-1/4 h-72 w-72 rounded-full bg-hocet-soft blur-3xl" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-14">
+            <div class="rounded-[2rem] border border-white bg-white p-5 shadow-[0_35px_90px_rgba(5,128,199,0.12)] sm:p-8">
+                <div class="flex flex-col gap-3 border-b border-slate-100 pb-6 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-hocet text-white shadow-lg shadow-hocet/25">
+                            {% include "partials/icon.html" with name="heart" icon_class="h-6 w-6" %}
+                        </span>
+                        <div>
+                            <h2 id="recurring-title" class="font-display text-lg font-extrabold text-ink">{% translate "Recurring Donation" %}</h2>
+                            <p class="mt-0.5 text-xs text-slate-500">{% translate "Give every month and keep HOCET's care running." %}</p>
+                        </div>
+                    </div>
+                    <span class="inline-flex w-fit items-center gap-1.5 rounded-full bg-hocet-soft px-3.5 py-1.5 text-[11px] font-semibold text-hocet">
+                        <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                        {% translate "Monthly" %}
+                    </span>
+                </div>
+
+                {% if recent_donation %}
+                <div class="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">{% translate "Recurring donation created" %}</p>
+                    <p class="mt-2 font-display text-xl font-extrabold tracking-wide text-ink">{{ recent_donation.donation_code }}</p>
+                    <p class="mt-1 text-xs leading-relaxed text-emerald-800">
+                        {% translate "Keep this donation code safe. Use it to check, extend or cancel your monthly donation." %}
+                    </p>
+                    <p class="mt-2 text-xs font-semibold text-emerald-800">{{ recent_donation.amount }} TZS / {% translate "month" %} &middot; {{ recent_donation.duration_label }}</p>
+                </div>
+                {% endif %}
+
+                <div class="mt-6">
+                    {% include "partials/recurring_donation_form.html" %}
+                </div>
+            </div>
+
+            <aside class="space-y-5 lg:self-start">
+                <div class="relative overflow-hidden rounded-3xl bg-hocet p-6 text-white shadow-[0_25px_70px_rgba(5,128,199,0.25)]">
+                    <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-40" aria-hidden="true"></div>
+                    <div class="relative">
+                        <h3 class="font-display text-lg font-bold">{% translate "Already giving monthly?" %}</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-white/75">{% translate "Check your donation status, extend the duration or cancel at any time." %}</p>
+                        <button type="button" data-recurring-open class="mt-5 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-6 font-display text-sm font-semibold text-hocet transition-colors hover:bg-hocet-soft">
+                            {% include "partials/icon.html" with name="search" icon_class="h-4 w-4" %}
+                            {% translate "Check My Recurring Donation" %}
+                        </button>
+                    </div>
+                </div>
+
+                <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
+                    <p class="flex items-center gap-2 text-xs font-semibold text-slate-500">
+                        {% include "partials/icon.html" with name="lock" icon_class="h-4 w-4 text-hocet" %}
+                        {% translate "Safe and flexible" %}
+                    </p>
+                    <ul class="mt-4 space-y-3 text-xs leading-relaxed text-ink/65">
+                        <li class="flex items-start gap-2.5"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600">{% include "partials/icon.html" with name="check" icon_class="h-3 w-3" %}</span>{% translate "Choose 3, 6, 12 months or give ongoing." %}</li>
+                        <li class="flex items-start gap-2.5"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600">{% include "partials/icon.html" with name="check" icon_class="h-3 w-3" %}</span>{% translate "Pay by mobile money or card." %}</li>
+                        <li class="flex items-start gap-2.5"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600">{% include "partials/icon.html" with name="check" icon_class="h-3 w-3" %}</span>{% translate "Extend or cancel whenever you need." %}</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+{% include "partials/recurring_donation_modal.html" %}
 
 <section class="relative isolate overflow-hidden bg-hocet-soft/40 py-16 sm:py-20">
     <div class="pointer-events-none absolute inset-0 bg-grid opacity-50" aria-hidden="true"></div>
@@ -160,4 +229,8 @@
         </div>
     </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/recurring_donations.js' %}" defer></script>
 {% endblock %}

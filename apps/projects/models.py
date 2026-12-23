@@ -3,10 +3,10 @@ import uuid
 from django.db import models
 from django.urls import reverse
 
-from apps.core.models import SoftDeleteModel, TimeStampedModel
+from apps.core.models import SoftDeleteModel, TextAlignModel, TimeStampedModel
 
 
-class Project(SoftDeleteModel):
+class Project(TextAlignModel, SoftDeleteModel):
     class Status(models.TextChoices):
         ACTIVE = "active", "Active"
         COMPLETED = "completed", "Completed"
@@ -103,9 +103,7 @@ class DonationPledge(SoftDeleteModel):
 
     class PaymentMethod(models.TextChoices):
         MOBILE_MONEY = "mobile_money", "Mobile Money"
-        BANK_TRANSFER = "bank_transfer", "Bank Transfer"
         CARD = "card", "Card"
-        PAYPAL = "paypal", "PayPal"
 
     class MobileNetwork(models.TextChoices):
         MPESA = "mpesa", "M-Pesa"
@@ -114,9 +112,11 @@ class DonationPledge(SoftDeleteModel):
         HALOPESA = "halopesa", "Halopesa"
 
     class RecurringInterval(models.TextChoices):
+        WEEKLY = "weekly", "Weekly"
         MONTHLY = "monthly", "Monthly"
         QUARTERLY = "quarterly", "Quarterly"
-        YEARLY = "yearly", "Yearly"
+        BIANNUAL = "biannual", "Bi-annually"
+        YEARLY = "yearly", "Annually"
 
     class SubscriptionStatus(models.TextChoices):
         NONE = "none", "Not recurring"

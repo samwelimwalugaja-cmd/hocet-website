@@ -1,0 +1,25 @@
+<div id="card-coming-soon" data-card-modal hidden class="fixed inset-0 z-[120] flex items-center justify-center p-4">
+    <div data-card-modal-backdrop class="absolute inset-0 bg-slate-900/55 backdrop-blur-sm" aria-hidden="true"></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="card-coming-soon-title" aria-describedby="card-coming-soon-text" class="relative w-full max-w-md overflow-hidden rounded-[1.75rem] bg-white shadow-2xl shadow-slate-900/30 ring-1 ring-black/5">
+        <div class="relative overflow-hidden bg-hocet px-6 py-6 text-white sm:px-7">
+            <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-30" aria-hidden="true"></div>
+            <div class="relative flex items-start gap-4">
+                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/15 text-white backdrop-blur">
+                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path stroke-linecap="round" d="M2.5 10h19"/><path stroke-linecap="round" d="M6 15h3"/></svg>
+                </span>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-white/70">HOCET Payments</p>
+                    <h2 id="card-coming-soon-title" class="mt-1 font-display text-xl font-extrabold leading-snug">Card Payment Coming Soon</h2>
+                </div>
+            </div>
+        </div>
+        <div class="px-6 py-6 sm:px-7">
+            <p id="card-coming-soon-text" class="text-sm leading-relaxed text-ink/70">
+                Card payment is coming soon. For now, please use Mobile Money to make your donation or purchase. We are working with our bank to bring you this service soon.
+            </p>
+            <button type="button" data-card-modal-close class="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full bg-hocet px-6 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/25 transition-colors hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                OK
+            </button>
+        </div>
+    </div>
+</div>

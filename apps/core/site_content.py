@@ -490,8 +490,8 @@ DONATION_DETAILS = {
     ],
     "methods_heading": "Ways to Give",
     "methods": [
-        "Airtel Money and NMB Bank for HOCET Secondary School.",
         "CRDB Bank, YAS and Vodacom M-Pesa for the HOCET Head Office.",
+        "Airtel Money and NMB Bank for HOCET Secondary School.",
         "Online pledges through the donation form on this website.",
         "Contact our office to verify any payment details before giving.",
     ],

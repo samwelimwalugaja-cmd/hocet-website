@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% translate "Waiting for Payment" %} | HOCET{% endblock %}
+
+{% block extra_head %}{% if should_refresh %}<meta http-equiv="refresh" content="15">{% endif %}{% endblock %}
+
+{% block content %}
+<section class="relative isolate overflow-hidden bg-white py-16 sm:py-24">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-[0_20px_60px_rgba(5,128,199,0.10)] sm:p-10">
+            <div class="flex flex-col items-center text-center">
+                {% if order.payment_status == 'paid' %}
+                <div class="grid h-16 w-16 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+                    {% include "partials/icon.html" with name="check" icon_class="h-8 w-8" %}
+                </div>
+                <h1 class="mt-6 font-display text-3xl font-extrabold tracking-tight text-ink">{% translate "Payment received" %}</h1>
+                {% elif order.payment_status == 'pending_confirmation' %}
+                <div class="grid h-16 w-16 place-items-center rounded-full bg-amber-50 text-amber-600">
+                    {% include "partials/icon.html" with name="clock" icon_class="h-8 w-8" %}
+                </div>
+                <h1 class="mt-6 font-display text-3xl font-extrabold tracking-tight text-ink">{% translate "Payment confirmation pending" %}</h1>
+                {% elif expired %}
+                <div class="grid h-16 w-16 place-items-center rounded-full bg-red-50 font-display text-2xl font-extrabold text-red-600">!</div>
+                <h1 class="mt-6 font-display text-3xl font-extrabold tracking-tight text-ink">{% translate "Invoice expired" %}</h1>
+                {% elif order.payment_status == 'failed' %}
+                <div class="grid h-16 w-16 place-items-center rounded-full bg-red-50 font-display text-2xl font-extrabold text-red-600">!</div>
+                <h1 class="mt-6 font-display text-3xl font-extrabold tracking-tight text-ink">{% translate "Payment failed" %}</h1>
+                {% else %}
+                <div class="grid h-16 w-16 place-items-center rounded-full bg-hocet-soft text-hocet">
+                    <span class="h-8 w-8 animate-spin rounded-full border-4 border-hocet/25 border-t-hocet" aria-hidden="true"></span>
+                </div>
+                <h1 class="mt-6 font-display text-3xl font-extrabold tracking-tight text-ink">{% translate "Waiting for Payment" %}</h1>
+                {% endif %}
+
+                <p class="mt-4 max-w-xl text-pretty text-sm leading-relaxed text-ink/65 sm:text-base">
+                    {% if order.payment_status == 'paid' %}
+                    {% translate "Your payment has been confirmed. Your order is now being prepared." %}
+                    {% elif expired %}
+                    {% translate "Invoice has expired. Please re-order the item." %}
+                    {% elif order.payment_status == 'pending_confirmation' %}
+                    {% translate "We received your notice. Our staff is checking your payment and will confirm it shortly." %}
+                    {% elif order.payment_status == 'failed' %}
+                    {% translate "The payment was not completed. You can try again or contact us for help." %}
+                    {% else %}
+                    {% translate "Please confirm the payment on your phone. Your order will be completed once the payment succeeds." %}
+                    {% endif %}
+                </p>
+            </div>
+
+            <dl class="mt-8 space-y-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-5 text-sm">
+                <div class="flex items-center justify-between gap-4 border-b border-slate-200/70 pb-3">
+                    <dt class="text-ink/55">{% translate "Order number" %}</dt>
+                    <dd class="font-display font-bold tabular-nums text-ink">{{ order.order_number|default:order.pk }}</dd>
+                </div>
+                <div class="flex items-center justify-between gap-4 border-b border-slate-200/70 pb-3">
+                    <dt class="text-ink/55">{% translate "Amount" %}</dt>
+                    <dd class="font-display text-lg font-extrabold tabular-nums text-hocet">{{ order.total_price }} TZS</dd>
+                </div>
+                <div class="flex items-center justify-between gap-4 border-b border-slate-200/70 pb-3">
+                    <dt class="text-ink/55">{% translate "Payment status" %}</dt>
+                    <dd>
+                        {% if order.payment_status == 'paid' %}
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">{% translate "Paid" %}</span>
+                        {% elif order.payment_status == 'pending_confirmation' %}
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700">{% translate "Awaiting confirmation" %}</span>
+                        {% elif order.payment_status == 'failed' %}
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-700">{% translate "Failed" %}</span>
+                        {% else %}
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700">{% translate "Pending" %}</span>
+                        {% endif %}
+                    </dd>
+                </div>
+                {% if order.expires_at and order.payment_status != 'paid' %}
+                <div class="flex items-center justify-between gap-4 border-b border-slate-200/70 pb-3">
+                    <dt class="text-ink/55">{% translate "Invoice expiry" %}</dt>
+                    <dd class="text-right font-semibold text-ink">
+                        {% if expired %}
+                        <span class="text-red-600">{% translate "Expired" %}</span>
+                        {% else %}
+                        <span data-countdown data-expires-at="{{ order.expires_at|date:'c' }}">{% blocktranslate with hours=remaining_hours %}Invoice expires in {{ hours }} hours{% endblocktranslate %}</span>
+                        {% endif %}
+                    </dd>
+                </div>
+                {% endif %}
+                {% if transaction %}
+                <div class="flex items-center justify-between gap-4 border-b border-slate-200/70 pb-3">
+                    <dt class="text-ink/55">{% translate "Provider" %}</dt>
+                    <dd class="font-semibold text-ink">{{ transaction.provider|default:"-" }}</dd>
+                </div>
+                {% endif %}
+                <div class="flex items-center justify-between gap-4">
+                    <dt class="text-ink/55">{% translate "Phone" %}</dt>
+                    <dd class="font-semibold text-ink">{{ order.phone }}</dd>
+                </div>
+            </dl>
+
+            {% if card_payment %}
+            <div class="mt-5 rounded-2xl border border-hocet/20 bg-hocet-soft/60 p-5">
+                <p class="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-hocet">
+                    <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                    {% translate "Card payment" %}
+                </p>
+                <p class="mt-2 text-sm font-semibold text-ink">{{ card_payment.card_number }} &middot; {{ card_payment.card_holder_name }}</p>
+                <p class="mt-1 text-xs text-ink/60">{% translate "Expiry" %} {{ card_payment.expiry_display }} &middot; {{ card_payment.amount }} TZS</p>
+                <p class="mt-2">
+                    {% if card_payment.status == 'success' %}
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">{% translate "Card payment received" %}</span>
+                    {% elif card_payment.status == 'failed' %}
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-700">{% translate "Card payment failed" %}</span>
+                    {% else %}
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700">{% translate "Card payment pending" %}</span>
+                    {% endif %}
+                </p>
+                {% if card_payment.status == 'pending' %}
+                <p class="mt-3 rounded-lg bg-white/70 px-3 py-2 text-xs leading-relaxed text-ink/60">{% translate "Card payment is coming soon. Please use Mobile Money for now." %}</p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% if not expired and order.payment_status == 'pending' and order.payment_method == 'mobile_money' %}
+            <p class="mt-5 rounded-xl bg-hocet-soft px-4 py-3 text-xs leading-relaxed text-hocet">
+                {% translate "This page refreshes automatically. Keep your phone nearby and enter your mobile money PIN when asked." %}
+            </p>
+            {% endif %}
+
+            <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+                {% if expired %}
+                <a href="{% url 'shop:checkout' pk=order.product_id %}" class="inline-flex h-11 items-center gap-2 rounded-full bg-hocet px-6 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark">
+                    {% translate "Re-order" %}
+                    {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4" %}
+                </a>
+                {% else %}
+                <a href="{{ request.path }}" class="inline-flex h-11 items-center gap-2 rounded-full bg-hocet px-6 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark" data-check-status>
+                    {% include "partials/icon.html" with name="clock" icon_class="h-4 w-4" %}
+                    {% translate "Check Status" %}
+                </a>
+                <a href="{% url 'shop:order_success' pk=order.pk %}" class="inline-flex h-11 items-center gap-2 rounded-full border-2 border-hocet/20 bg-white px-6 font-display text-sm font-semibold text-hocet transition-colors hover:border-hocet hover:bg-hocet-soft">
+                    {% translate "View order details" %}
+                </a>
+                {% endif %}
+                <a href="{% url 'shop:order_invoice' order_number=order.order_number %}" target="_blank" rel="noopener" class="inline-flex h-11 items-center gap-2 rounded-full border-2 border-hocet/20 bg-white px-6 font-display text-sm font-semibold text-hocet transition-colors hover:border-hocet hover:bg-hocet-soft">
+                    {% include "partials/icon.html" with name="download" icon_class="h-4 w-4" %}
+                    {% translate "View Invoice (PDF)" %}
+                </a>
+                <a href="{% url 'shop:order_invoice' order_number=order.order_number %}?download=1" class="inline-flex h-11 items-center gap-2 rounded-full border-2 border-hocet/20 bg-white px-6 font-display text-sm font-semibold text-hocet transition-colors hover:border-hocet hover:bg-hocet-soft">
+                    {% include "partials/icon.html" with name="download" icon_class="h-4 w-4" %}
+                    {% translate "Download Invoice" %}
+                </a>
+                <a href="{% url 'core:contact' %}" class="inline-flex h-11 items-center rounded-full border-2 border-hocet/20 bg-white px-6 font-display text-sm font-semibold text-hocet transition-colors hover:border-hocet hover:bg-hocet-soft">
+                    {% translate "Contact Us" %}
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/shop_checkout.js' %}" defer></script>
+{% endblock %}

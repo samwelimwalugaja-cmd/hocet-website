@@ -1,0 +1,68 @@
+{% load i18n %}
+<div id="sponsorship-lookup-modal" class="fixed inset-0 z-[95] hidden items-center justify-center p-4" data-sponsorship-modal aria-hidden="true">
+    <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" data-sponsorship-close aria-hidden="true"></div>
+    <div class="relative w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="sponsorship-lookup-title">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 bg-hocet px-5 py-4 text-white">
+            <h2 id="sponsorship-lookup-title" class="font-display text-base font-bold">{% translate "Check My Sponsorship" %}</h2>
+            <button type="button" data-sponsorship-close class="grid h-8 w-8 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="{% translate 'Close' %}">
+                {% include "partials/icon.html" with name="x" icon_class="h-4 w-4" %}
+            </button>
+        </div>
+        <div class="p-5">
+            <p class="text-sm text-ink/60">{% translate "Enter your sponsorship code to see the child you support and your sponsorship status." %}</p>
+            <form class="mt-4 flex gap-2" data-sponsorship-lookup-form data-lookup-url="{% url 'shop:sponsorship_lookup' %}" data-action-url="{% url 'shop:sponsorship_action' %}">
+                {% csrf_token %}
+                <label class="sr-only" for="sponsorship-code-input">{% translate "Sponsorship code" %}</label>
+                <input id="sponsorship-code-input" name="donation_code" type="text" required autocomplete="off" placeholder="HOCET-SPO-2026-0001" class="block min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold uppercase tracking-wide text-ink outline-none transition-colors placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:border-hocet focus:bg-white focus:ring-2 focus:ring-hocet/20">
+                <button type="submit" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-hocet px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-hocet/25 transition-colors hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                    {% translate "Find" %}
+                </button>
+            </form>
+            <div class="mt-4" data-sponsorship-result aria-live="polite"></div>
+        </div>
+    </div>
+</div>
+
+<template data-sponsorship-card-template>
+    <div class="overflow-hidden rounded-2xl border border-hocet/20 bg-white">
+        <div class="bg-hocet px-4 py-3 text-white">
+            <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-white/75">{% translate "Sponsorship" %}</p>
+            <p class="font-display text-sm font-extrabold tabular-nums" data-slot="code"></p>
+        </div>
+        <dl class="space-y-2 p-4 text-sm">
+            <div class="flex items-center justify-between gap-3">
+                <dt class="text-ink/55">{% translate "Child" %}</dt>
+                <dd class="text-right font-semibold text-ink" data-slot="child"></dd>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+                <dt class="text-ink/55">{% translate "Monthly amount" %}</dt>
+                <dd class="font-extrabold tabular-nums text-hocet" data-slot="amount"></dd>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+                <dt class="text-ink/55">{% translate "Duration" %}</dt>
+                <dd class="font-semibold text-ink" data-slot="duration"></dd>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+                <dt class="text-ink/55">{% translate "Remaining" %}</dt>
+                <dd class="font-semibold text-ink" data-slot="remaining"></dd>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+                <dt class="text-ink/55">{% translate "Status" %}</dt>
+                <dd><span class="inline-flex rounded-full px-3 py-1 text-[11px] font-bold" data-slot="status"></span></dd>
+            </div>
+        </dl>
+        <p class="mx-4 mb-2 hidden rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700" data-slot="message"></p>
+        <div class="flex flex-wrap gap-2 border-t border-slate-100 p-4">
+            <button type="button" data-action="extend" class="inline-flex items-center gap-1.5 rounded-full bg-hocet px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-hocet-dark">
+                {% translate "Extend" %}
+            </button>
+            <button type="button" data-action="cancel" class="inline-flex items-center gap-1.5 rounded-full border-2 border-red-200 px-4 py-2 text-xs font-semibold text-red-600 transition-colors hover:border-red-400 hover:bg-red-50">
+                {% translate "Cancel" %}
+            </button>
+        </div>
+    </div>
+</template>
+
+<template data-sponsorship-error-template>
+    <p class="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700" data-slot="message"></p>
+</template>

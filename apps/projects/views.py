@@ -6,6 +6,8 @@ from django.utils import timezone
 
 from apps.core.content import UI
 from apps.core.sponsorship import SPONSORSHIP, get_child
+from apps.shop import card_gateway
+from apps.shop.forms import CardDetailsForm
 
 from .forms import DonationPledgeForm
 from .models import DonationPledge, Project
@@ -58,15 +60,27 @@ def all_projects(request):
 def donate(request, slug):
     project = get_object_or_404(Project, slug=slug)
 
+    card_form = CardDetailsForm(request.POST or None)
     if request.method == "POST":
         form = DonationPledgeForm(request.POST)
-        if form.is_valid():
+        card_requested = (
+            request.POST.get("payment_method") == DonationPledge.PaymentMethod.CARD
+        )
+        if form.is_valid() and (not card_requested or card_form.is_valid()):
             pledge = form.save(commit=False)
             pledge.project = project
             child = get_child(request.POST.get("child_slug", ""))
             if child:
                 pledge.child_slug = child["slug"]
             pledge.save()
+            if card_requested:
+                _payment, paid, message = card_gateway.create_card_payment(
+                    card_form, donation=pledge, amount=pledge.amount
+                )
+                if paid:
+                    messages.success(request, message)
+                else:
+                    messages.info(request, message)
             return redirect("projects:donation_thanks", reference=pledge.reference)
     else:
         try:
@@ -74,11 +88,17 @@ def donate(request, slug):
         except (TypeError, ValueError):
             initial_amount = 20000
         form = DonationPledgeForm(initial={"amount": max(1000, initial_amount)})
+        card_form = CardDetailsForm()
 
     return render(
         request,
         "pages/project_donate.html",
-        {"project": project, "form": form},
+        {
+            "project": project,
+            "form": form,
+            "card_form": card_form,
+            "card_gateway_ready": card_gateway.is_configured(),
+        },
     )
 
 

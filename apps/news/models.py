@@ -6,10 +6,10 @@ from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.core.models import SoftDeleteModel
+from apps.core.models import SoftDeleteModel, TextAlignModel
 
 
-class Post(SoftDeleteModel):
+class Post(TextAlignModel, SoftDeleteModel):
     title = models.CharField(max_length=200)
     title_en = models.CharField(max_length=200, blank=True)
     slug = models.SlugField(max_length=220, unique=True)
@@ -77,18 +77,13 @@ class Post(SoftDeleteModel):
 
     @property
     def is_new(self):
-        if not self.is_highlighted:
-            return False
         anchor = self.publish_date or self.created_at
-        return anchor >= timezone.now() - timedelta(
-            days=self.highlight_duration_days
-        )
+        days = self.highlight_duration_days if self.is_highlighted else 7
+        return anchor >= timezone.now() - timedelta(days=days)
 
     @classmethod
     def has_active_highlights(cls):
-        recent = cls.objects.filter(
-            is_published=True, is_highlighted=True
-        ).order_by("-publish_date")[:50]
+        recent = cls.objects.filter(is_published=True).order_by("-publish_date")[:50]
         return any(post.is_new for post in recent)
 
     @property

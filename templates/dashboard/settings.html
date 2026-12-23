@@ -85,6 +85,15 @@
             <div class="col-md-6">{% include "dashboard/partials/field.html" with field=site_form.favicon %}</div>
           </div>
 
+          <h6 class="mt-4 mb-3 fw-bold text-hocet">{% translate 'School Logo' %}</h6>
+          <p class="text-muted small">{% translate 'This logo is shown on HOCET Secondary School pages (history, our school, staff and projects). Leave it empty to use the default blue HOCET logo.' %}</p>
+          <div class="profile-photo-upload mb-4">
+            <div class="profile-avatar-preview" data-preview-for="{{ site_form.school_logo.id_for_label }}">
+              {% if site_form.instance.school_logo %}<img src="{{ site_form.instance.school_logo.url }}" alt="">{% else %}<img src="{{ site_form.instance.school_logo_url }}" alt="">{% endif %}
+            </div>
+            <div>{% include "dashboard/partials/field.html" with field=site_form.school_logo %}</div>
+          </div>
+
           <h6 class="mt-4 mb-3 fw-bold text-hocet">{% translate 'Colour Palette' %}</h6>
           <p class="text-muted small">{% translate 'Pick a colour or type a hex code. Changes apply to the whole website.' %}</p>
           <div class="row">

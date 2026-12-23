@@ -60,9 +60,7 @@ class DonationPledgeForm(forms.ModelForm):
         label=t("Njia ya Malipo", "Payment Method"),
         choices=[
             (DonationPledge.PaymentMethod.MOBILE_MONEY, t("Mobile Money", "Mobile Money")),
-            (DonationPledge.PaymentMethod.BANK_TRANSFER, t("Benki", "Bank Transfer")),
             (DonationPledge.PaymentMethod.CARD, t("Kadi", "Card")),
-            (DonationPledge.PaymentMethod.PAYPAL, t("PayPal", "PayPal")),
         ],
         initial=DonationPledge.PaymentMethod.MOBILE_MONEY,
         widget=forms.RadioSelect(),
@@ -110,9 +108,11 @@ class DonationPledgeForm(forms.ModelForm):
         label=t("Mzunguko wa mchango", "Giving frequency"),
         required=False,
         choices=[
-            (DonationPledge.RecurringInterval.MONTHLY, t("Kila mwezi", "Monthly")),
-            (DonationPledge.RecurringInterval.QUARTERLY, t("Kila robo mwaka", "Quarterly")),
-            (DonationPledge.RecurringInterval.YEARLY, t("Kila mwaka", "Yearly")),
+            (DonationPledge.RecurringInterval.MONTHLY, "Monthly (Kila mwezi)"),
+            (DonationPledge.RecurringInterval.WEEKLY, "Weekly (Kila wiki)"),
+            (DonationPledge.RecurringInterval.QUARTERLY, "Quarterly (Kila baada ya miezi 3)"),
+            (DonationPledge.RecurringInterval.BIANNUAL, "Bi-annually (Kila baada ya miezi 6)"),
+            (DonationPledge.RecurringInterval.YEARLY, "Annually (Kila mwaka)"),
         ],
         initial=DonationPledge.RecurringInterval.MONTHLY,
         widget=forms.Select(

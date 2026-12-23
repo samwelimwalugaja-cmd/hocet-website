@@ -91,6 +91,9 @@ class DashboardAccessTests(TestCase):
             "child_list",
             "child_create",
             "order_list",
+            "card_payment_list",
+            "recurring_donation_list",
+            "sponsorship_list",
             "contact_list",
         ]
         for name in names:
@@ -393,7 +396,7 @@ class NewDashboardFeaturesTests(TestCase):
         send.assert_called_once()
         message = send.call_args.args[1]
         self.assertIn("confirmed", message.lower())
-        self.assertIn("Asante kwa kusaidia HOCET", message)
+        self.assertIn("Thank you for supporting HOCET", message)
 
     def test_profile_update_cannot_change_email(self):
         self.assertNotIn("email", StaffProfileForm().fields)
@@ -1738,6 +1741,22 @@ class PaymentMethodTests(TestCase):
         self.assertContains(response, "HOCET Head Office")
         self.assertContains(response, "HANANASIF ORPHANAGE CENTRE TRUST FUND")
 
+    def test_donate_page_lists_head_office_before_school(self):
+        response = self.client.get(reverse("core:donate"))
+        groups = response.context["payment_methods"]
+        self.assertEqual(
+            [group["label"] for group in groups],
+            ["HOCET Head Office", "HOCET Secondary (School Projects)"],
+        )
+        self.assertEqual(
+            [method.name for method in groups[0]["methods"]],
+            ["CRDB Bank", "YAS (Mix by YAS)", "Vodacom (M-Pesa)"],
+        )
+        self.assertEqual(
+            [method.name for method in groups[1]["methods"]],
+            ["Airtel Money", "NMB Bank"],
+        )
+
     def test_inactive_method_is_hidden_from_donate_page(self):
         method = PaymentMethod.objects.get(account_number="13626580")
         method.is_active = False
@@ -2046,12 +2065,13 @@ class CompactFormTemplateTests(TestCase):
             username="compact.staff", password="StrongPass123!", is_staff=True
         )
 
-    def test_generic_staff_form_is_compact_and_centered(self):
+    def test_generic_staff_form_is_full_height_and_centered(self):
         self.client.force_login(self.staff)
         response = self.client.get(reverse("dashboard:news_create"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "max-h-[78vh]")
-        self.assertContains(response, "overflow-y-auto")
+        self.assertNotContains(response, "max-h-[78vh]")
+        self.assertNotContains(response, "overflow-y-auto")
+        self.assertContains(response, "bg-[#0580c7]")
         self.assertContains(response, "md:grid-cols-2")
         self.assertContains(response, "data-live-form")
 

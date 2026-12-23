@@ -1,8 +1,21 @@
+from datetime import timedelta
+
 from django.core.cache import cache
+from django.utils import timezone
 
 from .content import UI, PAGES
 from .home_content import get_core_values, get_images, get_texts, image_alt, text_value
-from .models import CustomPage, NavItem, PaymentMethod, SiteSettings, SocialMediaLink
+from .models import (
+    CustomPage,
+    EventAlbum,
+    EventPhoto,
+    NavDropdown,
+    NavItem,
+    PaymentMethod,
+    SiteSettings,
+    SocialMediaLink,
+    Video,
+)
 from .site_content import DONATION_DETAILS, HOME_VALUES
 
 
@@ -45,20 +58,27 @@ def site_settings(request):
 
 def donation_payments(request):
     """Active payment channels for the Donate pages, grouped by category."""
+    labels = dict(PaymentMethod.Category.choices)
+    ordered = [PaymentMethod.Category.HEAD_OFFICE, PaymentMethod.Category.SCHOOL]
+    ordered += [category for category in labels if category not in ordered]
     groups = []
-    for category, label in PaymentMethod.Category.choices:
-        methods = list(
-            PaymentMethod.objects.filter(is_active=True, category=category)
-        )
+    for category in ordered:
+        methods = list(PaymentMethod.objects.filter(is_active=True, category=category))
         if methods:
-            groups.append({"label": label, "methods": methods})
+            groups.append({"label": labels[category], "methods": methods})
     return {"payment_methods": groups}
 
 
 def news_highlights(request):
     from apps.news.models import Post
 
-    return {"has_new_news": Post.has_active_highlights()}
+    since = timezone.now() - timedelta(days=7)
+    return {
+        "has_new_news": Post.has_active_highlights(),
+        "has_new_events": EventAlbum.objects.filter(created_at__gte=since).exists(),
+        "has_new_gallery": EventPhoto.objects.filter(created_at__gte=since).exists(),
+        "has_new_videos": Video.objects.filter(created_at__gte=since).exists(),
+    }
 
 
 def social_links(request):
@@ -97,6 +117,36 @@ def dynamic_navigation(request):
     for key in grouped:
         grouped[key].sort(key=lambda item: (item["order"], item["label"]))
     return {"dynamic_nav": grouped}
+
+
+def navbar_menus(request):
+    """Staff-managed dropdowns, columns and links for the public header."""
+    menus = {}
+    dropdowns = (
+        NavDropdown.objects.filter(is_active=True)
+        .prefetch_related("columns__links", "links")
+        .order_by("order", "pk")
+    )
+    for dropdown in dropdowns:
+        columns = []
+        if dropdown.layout_type == NavDropdown.Layout.COLUMNS:
+            for column in dropdown.columns.filter(is_active=True):
+                columns.append(
+                    {
+                        "title": column.title,
+                        "links": list(column.links.filter(is_active=True)),
+                    }
+                )
+        menus[dropdown.slug] = {
+            "slug": dropdown.slug,
+            "title": dropdown.title,
+            "layout_type": dropdown.layout_type,
+            "columns": columns,
+            "links": list(dropdown.links.filter(is_active=True)),
+        }
+    built_in = {"about", "programs", "news", "involved", "gallery", "projects"}
+    extra = [menu for slug, menu in menus.items() if slug not in built_in]
+    return {"navbar_menus": menus, "extra_nav_dropdowns": extra}
 
 
 def site_copy(request):

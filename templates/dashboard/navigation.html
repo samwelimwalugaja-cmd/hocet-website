@@ -33,6 +33,99 @@
     </div>
   </div>
 
+  <section class="ce-group">
+    <div class="ce-group-head"><h2>{% translate 'Navbar Dropdowns' %}</h2><span>{{ nav_dropdowns|length }} {% translate 'dropdowns' %}</span></div>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <a href="{% url 'dashboard:nav_dropdown_create' %}" class="btn btn-primary btn-sm"><i class="ph ph-plus me-1"></i> {% translate 'Add Dropdown' %}</a>
+    </div>
+
+    <div class="row g-3">
+      {% for dropdown in nav_dropdowns %}
+      <div class="col-12">
+        <div class="ce-card">
+          <div class="ce-card-head d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h2 class="ce-card-title mb-0">
+              {{ dropdown.title }}
+              <span class="badge bg-info">{{ dropdown.get_layout_type_display }}</span>
+              <small class="text-muted">/{{ dropdown.slug }}</small>
+              {% if not dropdown.is_active %}<span class="badge bg-secondary">{% translate 'Hidden' %}</span>{% endif %}
+            </h2>
+            <span class="d-flex gap-1">
+              <a href="{% url 'dashboard:nav_move' 'dropdown' dropdown.pk 'up' %}" class="btn btn-sm btn-outline-secondary" title="{% translate 'Move Up' %}"><i class="ph ph-arrow-up"></i></a>
+              <a href="{% url 'dashboard:nav_move' 'dropdown' dropdown.pk 'down' %}" class="btn btn-sm btn-outline-secondary" title="{% translate 'Move Down' %}"><i class="ph ph-arrow-down"></i></a>
+              <a href="{% url 'dashboard:nav_dropdown_edit' dropdown.pk %}" class="btn btn-sm btn-outline-secondary" title="{% translate 'Edit' %}"><i class="ph ph-pencil-simple"></i></a>
+              <a href="{% url 'dashboard:nav_dropdown_delete' dropdown.pk %}" class="btn btn-sm btn-outline-danger" title="{% translate 'Delete' %}"><i class="ph ph-trash"></i></a>
+            </span>
+          </div>
+          <div class="ce-card-body">
+            {% if dropdown.layout_type == 'columns' %}
+            <div class="row g-3">
+              {% for column in dropdown.columns.all %}
+              <div class="col-md-4">
+                <div class="h-100 rounded border border-gray-100 bg-white p-3">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <strong class="text-ink">{{ column.title }}</strong>
+                    <span class="d-flex gap-1">
+                      <a href="{% url 'dashboard:nav_move' 'column' column.pk 'up' %}" class="btn btn-sm btn-outline-secondary" title="{% translate 'Move Up' %}"><i class="ph ph-arrow-up"></i></a>
+                      <a href="{% url 'dashboard:nav_move' 'column' column.pk 'down' %}" class="btn btn-sm btn-outline-secondary" title="{% translate 'Move Down' %}"><i class="ph ph-arrow-down"></i></a>
+                      <a href="{% url 'dashboard:nav_column_edit' column.pk %}" class="btn btn-sm btn-outline-secondary" title="{% translate 'Edit' %}"><i class="ph ph-pencil-simple"></i></a>
+                      <a href="{% url 'dashboard:nav_column_delete' column.pk %}" class="btn btn-sm btn-outline-danger" title="{% translate 'Delete' %}"><i class="ph ph-trash"></i></a>
+                    </span>
+                  </div>
+                  <ul class="list-unstyled mb-2">
+                    {% for link in column.links.all %}
+                    <li class="d-flex justify-content-between align-items-center gap-2 border-bottom py-1">
+                      <span class="small {% if link.is_header %}fw-bold text-uppercase text-muted{% endif %}">
+                        {% if link.icon_class %}<i class="{{ link.icon_class }} me-1"></i>{% endif %}{{ link.title }}
+                      </span>
+                      <span class="d-flex gap-1">
+                        <a href="{% url 'dashboard:nav_move' 'link' link.pk 'up' %}" class="text-secondary" title="{% translate 'Move Up' %}"><i class="ph ph-arrow-up"></i></a>
+                        <a href="{% url 'dashboard:nav_move' 'link' link.pk 'down' %}" class="text-secondary" title="{% translate 'Move Down' %}"><i class="ph ph-arrow-down"></i></a>
+                        <a href="{% url 'dashboard:nav_link_edit' link.pk %}" class="text-secondary" title="{% translate 'Edit' %}"><i class="ph ph-pencil-simple"></i></a>
+                        <a href="{% url 'dashboard:nav_link_delete' link.pk %}" class="text-danger" title="{% translate 'Delete' %}"><i class="ph ph-trash"></i></a>
+                      </span>
+                    </li>
+                    {% empty %}
+                    <li class="small text-muted">{% translate 'No links yet.' %}</li>
+                    {% endfor %}
+                  </ul>
+                  <a href="{% url 'dashboard:nav_link_create' %}?column={{ column.pk }}" class="btn btn-sm btn-outline-primary"><i class="ph ph-plus me-1"></i> {% translate 'Add Link' %}</a>
+                </div>
+              </div>
+              {% empty %}
+              <div class="col-12"><p class="small text-muted mb-0">{% translate 'No columns yet. Add a column to group links like HOCET SHOP or HOCET SECONDARY.' %}</p></div>
+              {% endfor %}
+            </div>
+            <a href="{% url 'dashboard:nav_column_create' %}?dropdown={{ dropdown.pk }}" class="btn btn-sm btn-outline-secondary mt-3"><i class="ph ph-plus me-1"></i> {% translate 'Add Column' %}</a>
+            {% else %}
+            <ul class="list-unstyled mb-2">
+              {% for link in dropdown.links.all %}
+              <li class="d-flex justify-content-between align-items-center gap-2 border-bottom py-1">
+                <span class="small {% if link.is_header %}fw-bold text-uppercase text-muted{% endif %}">
+                  {% if link.icon_class %}<i class="{{ link.icon_class }} me-1"></i>{% endif %}{{ link.title }}
+                </span>
+                <span class="d-flex gap-1">
+                  <a href="{% url 'dashboard:nav_move' 'link' link.pk 'up' %}" class="text-secondary" title="{% translate 'Move Up' %}"><i class="ph ph-arrow-up"></i></a>
+                  <a href="{% url 'dashboard:nav_move' 'link' link.pk 'down' %}" class="text-secondary" title="{% translate 'Move Down' %}"><i class="ph ph-arrow-down"></i></a>
+                  <a href="{% url 'dashboard:nav_link_edit' link.pk %}" class="text-secondary" title="{% translate 'Edit' %}"><i class="ph ph-pencil-simple"></i></a>
+                  <a href="{% url 'dashboard:nav_link_delete' link.pk %}" class="text-danger" title="{% translate 'Delete' %}"><i class="ph ph-trash"></i></a>
+                </span>
+              </li>
+              {% empty %}
+              <li class="small text-muted">{% translate 'No links yet.' %}</li>
+              {% endfor %}
+            </ul>
+            <a href="{% url 'dashboard:nav_link_create' %}?dropdown={{ dropdown.pk }}" class="btn btn-sm btn-outline-primary"><i class="ph ph-plus me-1"></i> {% translate 'Add Link' %}</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12"><div class="alert alert-info">{% translate 'No navbar dropdowns yet. Add one to start building the menu.' %}</div></div>
+      {% endfor %}
+    </div>
+  </section>
+
   {% if menu_label_form %}
   <div class="ce-card mb-4">
     <div class="ce-card-head"><h2 class="ce-card-title"><i class="ph ph-text-aa me-1"></i> {% translate 'Menu names' %}</h2></div>

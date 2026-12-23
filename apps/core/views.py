@@ -6,11 +6,24 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.staticfiles import finders
 from django.core.paginator import Paginator
+from django.db.models import Q
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
+from apps.children.models import Child
 from apps.projects.forms import DonationPledgeForm
-from apps.projects.models import Project
+from apps.projects.models import DonationPledge, Project
+from apps.shop import card_gateway
+from apps.shop.forms import (
+    CardDetailsForm,
+    FullSponsorshipForm,
+    RecurringDonationForm,
+    SponsorshipForm,
+)
+from apps.shop.models import FullSponsorshipRequest, RecurringDonation, Sponsorship
+from apps.shop.recurring import create_recurring_donation
+from apps.shop.sponsorships import create_sponsorship
 from apps.team.models import StaffMember
 
 from .contact_email import send_contact_email
@@ -177,17 +190,180 @@ def content_page(request, page_key):
     )
 
 
+def school_history(request):
+    page = {
+        "title": "School History",
+        "eyebrow": "HOCET Secondary School",
+        "subtitle": (
+            "The story of HOCET Secondary School, from its founding in 2007 "
+            "to the learning community it is today."
+        ),
+        "image": "img/news/sample-history.jpg",
+        "image_alt": "HOCET Secondary School history",
+        "parent": "About Us",
+        "parent_url": "core:about",
+    }
+    timeline = [
+        {
+            "year": "2007",
+            "title": "HOCET Secondary School is founded",
+            "body": (
+                "Historical institutional records identify 2007 as the year "
+                "HOCET Secondary School was co-founded by HOCET and Kujali "
+                "International, opening its doors to orphaned and vulnerable "
+                "children in Shungubweni."
+            ),
+        },
+        {
+            "year": "2008",
+            "title": "First classrooms and boarding",
+            "body": (
+                "The school grew from its first classrooms into a home away "
+                "from home, providing accommodation, meals and care alongside "
+                "secondary education."
+            ),
+        },
+        {
+            "year": "2012",
+            "title": "Expanding the learning environment",
+            "body": (
+                "New facilities, teaching resources and school projects were "
+                "introduced to give students practical skills and a safer place "
+                "to learn."
+            ),
+        },
+        {
+            "year": "2016",
+            "title": "NECTA examination centre",
+            "body": (
+                "The school was registered as a NECTA examination centre "
+                "(centre number S5661), allowing its students to sit national "
+                "examinations on campus."
+            ),
+        },
+        {
+            "year": "2020",
+            "title": "Resilience through challenging seasons",
+            "body": (
+                "Staff and students adapted to difficult years with a focus on "
+                "continuity of learning, student welfare and community support."
+            ),
+        },
+        {
+            "year": "2024",
+            "title": "A growing school community",
+            "body": (
+                "Leadership, teachers and support staff now work together "
+                "across academic programs, projects and student life."
+            ),
+        },
+        {
+            "year": "Today",
+            "title": "Learning, care and opportunity",
+            "body": (
+                "HOCET Secondary School continues to combine education with "
+                "care, guidance and opportunity for every child."
+            ),
+        },
+    ]
+    from apps.school.models import SchoolMilestone
+
+    facts = [
+        {"label": "Founded", "value": "2007"},
+        {"label": "Registration", "value": SiteSettings.load().school_reg_number},
+        {"label": "NECTA Centre", "value": SiteSettings.load().necta_centre_number},
+        {"label": "Location", "value": "Shungubweni, Dar es Salaam"},
+    ]
+    milestones = list(SchoolMilestone.objects.filter(is_active=True))
+    return render(
+        request,
+        "pages/school_history.html",
+        {
+            "page": page,
+            "timeline": timeline,
+            "milestones": milestones,
+            "facts": facts,
+        },
+    )
+
+
+def coming_soon(request):
+    return render(
+        request,
+        "pages/coming_soon.html",
+        {"page_title": request.GET.get("title", "Coming Soon")},
+    )
+
+
 def donate(request):
     projects = Project.objects.all()
+    recurring_form = RecurringDonationForm(request.POST or None)
+    if request.method == "POST" and request.POST.get("form_type") == "recurring":
+        if recurring_form.is_valid():
+            recurring = create_recurring_donation(recurring_form)
+            request.session["recent_donation_code"] = recurring.donation_code
+            messages.success(
+                request,
+                f"Recurring donation {recurring.donation_code} created. "
+                "Keep this code to check, extend or cancel it.",
+            )
+            return redirect("core:donate")
+
+    recent_code = request.session.pop("recent_donation_code", None)
+    recent_donation = (
+        RecurringDonation.objects.filter(donation_code=recent_code).first()
+        if recent_code
+        else None
+    )
     return render(
         request,
         "pages/donate.html",
-        {"page": _get_page("donate"), "projects": projects},
+        {
+            "page": _get_page("donate"),
+            "projects": projects,
+            "recurring_form": recurring_form,
+            "recent_donation": recent_donation,
+        },
     )
 
 
 def sponsor_child(request):
     children, page_obj = _paged(request, SPONSORSHIP["children"], 6)
+    child_options = [
+        (item["slug"], f"{item['name']} ({item['short_name']})")
+        for item in SPONSORSHIP["children"]
+    ]
+    sponsorship_form = SponsorshipForm(
+        request.POST or None, child_options=child_options
+    )
+    if request.method == "POST" and request.POST.get("form_type") == "sponsorship":
+        if sponsorship_form.is_valid():
+            child_data = get_child(sponsorship_form.cleaned_data["child_slug"])
+            child_obj, _created = Child.objects.get_or_create(
+                slug=child_data["slug"],
+                defaults={
+                    "name": child_data["name"],
+                    "full_name": child_data["name"],
+                    "is_active": True,
+                },
+            )
+            sponsorship = create_sponsorship(sponsorship_form, child_obj)
+            request.session["recent_sponsorship_code"] = sponsorship.donation_code
+            messages.success(
+                request,
+                "Your sponsorship request was received. "
+                "It is waiting for approval from HOCET Head Office.",
+            )
+            return redirect("core:sponsor_child")
+
+    recent_code = request.session.pop("recent_sponsorship_code", None)
+    recent_sponsorship = (
+        Sponsorship.objects.select_related("child")
+        .filter(donation_code=recent_code)
+        .first()
+        if recent_code
+        else None
+    )
     return render(
         request,
         "pages/sponsor_a_child.html",
@@ -197,6 +373,8 @@ def sponsor_child(request):
             "children": children,
             "page_obj": page_obj,
             "total_children": len(SPONSORSHIP["children"]),
+            "sponsorship_form": sponsorship_form,
+            "recent_sponsorship": recent_sponsorship,
         },
     )
 
@@ -221,6 +399,59 @@ def sponsor_child_detail(request, child_slug):
     )
 
 
+def full_sponsorship(request, child_slug):
+    child = get_child(child_slug)
+    if child is None:
+        raise Http404("Child not found")
+
+    form = FullSponsorshipForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        full_request = form.save(commit=False)
+        child_obj, _created = Child.objects.get_or_create(
+            slug=child["slug"],
+            defaults={
+                "name": child["name"],
+                "full_name": child["name"],
+                "is_active": True,
+            },
+        )
+        full_request.child = child_obj
+        full_request.status = FullSponsorshipRequest.Status.PENDING_APPROVAL
+        full_request.save()
+        messages.success(
+            request,
+            "Your Full Sponsorship request has been received. "
+            "Complete the payment below while our team reviews it.",
+        )
+        return redirect(
+            f"{reverse('core:donation_form')}?amount={full_request.amount_per_month}"
+            f"&child={child_slug}"
+        )
+
+    return render(
+        request,
+        "pages/full_sponsorship.html",
+        {
+            "page": {
+                "title": f"Full Sponsorship for {child['name']}",
+                "eyebrow": "Become a Guardian",
+                "subtitle": (
+                    "Stand with this child as a guardian and support their "
+                    "education all the way to Form Six or college."
+                ),
+                "image": child["after_image"],
+                "image_alt": child["after_alt"],
+                "parent": "Sponsor a Child",
+                "parent_url": "core:sponsor_child",
+            },
+            "child": child,
+            "form": form,
+            "story": SPONSORSHIP,
+            "monthly_amount": 50000,
+        },
+    )
+
+
 def donation_form(request):
     project = (
         Project.objects.filter(status=Project.Status.ACTIVE)
@@ -230,9 +461,13 @@ def donation_form(request):
     )
     child = get_child(request.POST.get("child_slug") or request.GET.get("child"))
 
+    card_form = CardDetailsForm(request.POST or None)
     if request.method == "POST":
         form = DonationPledgeForm(request.POST)
-        if form.is_valid():
+        card_requested = (
+            request.POST.get("payment_method") == DonationPledge.PaymentMethod.CARD
+        )
+        if form.is_valid() and (not card_requested or card_form.is_valid()):
             if project is None:
                 messages.error(request, str(UI["donation_unavailable"]))
             else:
@@ -241,6 +476,14 @@ def donation_form(request):
                 if child:
                     pledge.child_slug = child["slug"]
                 pledge.save()
+                if card_requested:
+                    _payment, paid, message = card_gateway.create_card_payment(
+                        card_form, donation=pledge, amount=pledge.amount
+                    )
+                    if paid:
+                        messages.success(request, message)
+                    else:
+                        messages.info(request, message)
                 return redirect("projects:donation_thanks", reference=pledge.reference)
     else:
         try:
@@ -253,6 +496,13 @@ def donation_form(request):
             initial["is_recurring"] = True
             initial["recurring_interval"] = "monthly"
         form = DonationPledgeForm(initial=initial)
+
+    display_project = None
+    requested_project = request.GET.get("project")
+    if requested_project:
+        display_project = (
+            Project.objects.filter(slug=requested_project).first() or project
+        )
 
     page = dict(_get_page("donate"))
     page.update(
@@ -274,7 +524,10 @@ def donation_form(request):
         {
             "page": page,
             "form": form,
+            "card_form": card_form,
+            "card_gateway_ready": card_gateway.is_configured(),
             "project": project,
+            "display_project": display_project,
             "sponsor_child": child,
             "story": SPONSORSHIP,
         },
@@ -662,8 +915,16 @@ def success_stories_page(request):
     stories = SuccessStory.objects.filter(status=SuccessStory.Status.PUBLISHED)
     categories = SuccessStory.Category.choices
     category = request.GET.get("category", "")
+    query = request.GET.get("q", "").strip()
     if category and category in dict(categories):
         stories = stories.filter(category=category)
+    if query:
+        stories = stories.filter(
+            Q(title__icontains=query)
+            | Q(summary__icontains=query)
+            | Q(story__icontains=query)
+            | Q(category__icontains=query)
+        )
     featured = stories.filter(is_featured=True).first()
     remaining = stories.exclude(pk=featured.pk) if featured else stories
     remaining, page_obj = _paged(request, remaining, 6)
@@ -682,6 +943,7 @@ def success_stories_page(request):
             "page_obj": page_obj,
             "categories": categories,
             "active_category": category,
+            "search_query": query,
         },
     )
 
@@ -692,7 +954,7 @@ def success_story_detail(request, pk):
     )
     return render(
         request,
-        "pages/story_detail.html",
+        "pages/success_story_detail.html",
         {
             "page": {
                 "title": story.title,
@@ -711,9 +973,12 @@ def success_story_detail(request, pk):
 def video_gallery_page(request):
     videos = Video.objects.filter(is_active=True, status=Video.Status.PUBLISHED)
     category = request.GET.get("category", "")
+    query = request.GET.get("q", "").strip()
     categories = Video.Category.choices
     if category and category in dict(categories):
         videos = videos.filter(category=category)
+    if query:
+        videos = videos.filter(Q(title__icontains=query) | Q(description__icontains=query))
     videos, page_obj = _paged(request, videos, 12)
     return render(
         request,
@@ -729,6 +994,7 @@ def video_gallery_page(request):
             "page_obj": page_obj,
             "categories": categories,
             "active_category": category,
+            "search_query": query,
         },
     )
 

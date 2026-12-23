@@ -1,0 +1,96 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block dash_content %}
+<div class="card">
+  <div class="dash-card-header">
+    <div>
+      <h5 class="dash-card-title">{{ page.title }}</h5>
+      <span class="dash-card-subtitle">{{ page.subtitle }}</span>
+    </div>
+  </div>
+  <div class="card-body border-bottom d-flex flex-wrap gap-2 align-items-center">
+    <a href="?status=pending_approval" class="btn btn-sm {% if selected_status == 'pending_approval' %}btn-warning{% else %}btn-outline-warning{% endif %}">
+      <i class="ph ph-hourglass me-1"></i>{% translate 'Pending requests' %} ({{ pending_count }})
+    </a>
+    <a href="?status=active" class="btn btn-sm {% if selected_status == 'active' %}btn-success{% else %}btn-outline-success{% endif %}">
+      <i class="ph ph-heart me-1"></i>{% translate 'Active sponsorships' %} ({{ active_count }})
+    </a>
+    <form class="search-form d-flex flex-wrap gap-2 align-items-center ms-auto" method="get" action="">
+      <select name="status" class="form-select form-select-sm" style="max-width: 200px" onchange="this.form.submit()">
+        <option value="">{% translate 'All sponsorships' %}</option>
+        {% for value, label in statuses %}
+        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>{% translate 'Code' %}</th>
+            <th>{% translate 'Sponsor' %}</th>
+            <th>{% translate 'Child' %}</th>
+            <th>{% translate 'Type' %}</th>
+            <th>{% translate 'Duration' %}</th>
+            <th>{% translate 'Monthly amount' %}</th>
+            <th>{% translate 'Status' %}</th>
+            <th>{% translate 'Approved by' %}</th>
+            <th class="text-end">{{ ui.news_actions }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for sponsorship in sponsorships %}
+          <tr>
+            <td><div class="table-user-name">{{ sponsorship.donation_code }}</div><div class="table-user-email">{{ sponsorship.created_at|date:"d M Y" }}</div></td>
+            <td><div class="table-user-name">{{ sponsorship.sponsor_name }}</div><div class="table-user-email">{{ sponsorship.sponsor_phone }}{% if sponsorship.sponsor_email %} · {{ sponsorship.sponsor_email }}{% endif %}</div><div class="table-user-email">{{ sponsorship.get_sponsor_relationship_display }}</div></td>
+            <td><div class="table-user-name">{{ sponsorship.child.full_name }}</div><div class="table-user-email">{{ sponsorship.child.class_level|default:"" }}</div></td>
+            <td>{{ sponsorship.get_sponsorship_type_display }}</td>
+            <td>{{ sponsorship.duration_label }}{% if sponsorship.end_date %}<div class="table-user-email">{{ sponsorship.remaining_label }}</div>{% endif %}</td>
+            <td class="tabular-nums">{{ sponsorship.amount_per_month }} TZS<div class="table-user-email">{{ sponsorship.get_payment_method_display }}</div></td>
+            <td>
+              {% if sponsorship.status == 'active' %}<span class="badge badge-soft-success">{% translate 'Active' %}</span>
+              {% elif sponsorship.status == 'pending_approval' %}<span class="badge badge-soft-warning">{% translate 'Pending approval' %}</span>
+              {% elif sponsorship.status == 'paused' %}<span class="badge badge-soft-info">{% translate 'Paused' %}</span>
+              {% elif sponsorship.status == 'completed' %}<span class="badge badge-soft-secondary">{% translate 'Completed' %}</span>
+              {% else %}<span class="badge badge-soft-danger">{% translate 'Cancelled' %}</span>{% endif %}
+            </td>
+            <td>{% if sponsorship.approved_by %}<div class="table-user-name">{{ sponsorship.approved_by }}</div><div class="table-user-email">{{ sponsorship.approved_at|date:"d M Y, H:i" }}</div>{% else %}-{% endif %}</td>
+            <td class="text-end">
+              <div class="d-flex justify-content-end gap-2 flex-wrap">
+                {% if sponsorship.status == 'pending_approval' %}
+                <form method="post" action="{% url 'dashboard:sponsorship_action' pk=sponsorship.pk %}">{% csrf_token %}<input type="hidden" name="action" value="approve"><button type="submit" class="btn btn-sm btn-success">{% translate 'Approve' %}</button></form>
+                <form method="post" action="{% url 'dashboard:sponsorship_action' pk=sponsorship.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reject"><button type="submit" class="btn btn-sm btn-outline-danger">{% translate 'Reject' %}</button></form>
+                {% else %}
+                  {% if sponsorship.status == 'active' %}
+                  <form method="post" action="{% url 'dashboard:sponsorship_action' pk=sponsorship.pk %}">{% csrf_token %}<input type="hidden" name="action" value="pause"><button type="submit" class="btn btn-sm btn-outline-warning">{% translate 'Pause' %}</button></form>
+                  {% elif sponsorship.status == 'paused' %}
+                  <form method="post" action="{% url 'dashboard:sponsorship_action' pk=sponsorship.pk %}">{% csrf_token %}<input type="hidden" name="action" value="resume"><button type="submit" class="btn btn-sm btn-outline-success">{% translate 'Resume' %}</button></form>
+                  {% endif %}
+                  {% if sponsorship.status != 'cancelled' %}
+                  <form method="post" action="{% url 'dashboard:sponsorship_action' pk=sponsorship.pk %}">{% csrf_token %}<input type="hidden" name="action" value="cancel"><button type="submit" class="btn btn-sm btn-outline-danger">{% translate 'Cancel' %}</button></form>
+                  {% endif %}
+                  {% if sponsorship.status == 'active' or sponsorship.status == 'paused' %}
+                  <form method="post" action="{% url 'dashboard:sponsorship_action' pk=sponsorship.pk %}" class="d-flex gap-1">{% csrf_token %}
+                    <input type="hidden" name="action" value="record-payment">
+                    <input type="text" name="transaction_id" class="form-control form-control-sm" style="max-width: 120px" placeholder="{% translate 'Reference' %}">
+                    <button type="submit" class="btn btn-sm btn-success">{% translate 'Confirm payment' %}</button>
+                  </form>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="9" class="text-center text-muted py-5">{% translate 'No sponsorships yet.' %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

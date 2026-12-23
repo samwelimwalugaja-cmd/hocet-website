@@ -17,7 +17,7 @@
                 {{ page.eyebrow }}
             </p>
             <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ section.heading }}</h2>
-            <div class="mt-6 space-y-4">
+            <div class="mt-6 space-y-4 text-{{ section.text_align|default:'left' }}">
                 {% for paragraph in section.paragraphs %}
                 <p class="text-pretty text-[15px] leading-relaxed text-ink/70 sm:text-base">{{ paragraph }}</p>
                 {% endfor %}

@@ -1,0 +1,74 @@
+{% load i18n %}
+<form method="post" action="{% url 'core:sponsor_child' %}" class="space-y-5" data-sponsorship-form>
+    {% csrf_token %}
+    <input type="hidden" name="form_type" value="sponsorship">
+
+    {% if sponsorship_form.non_field_errors %}
+    <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        {% for error in sponsorship_form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="grid gap-4 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+            <label for="{{ sponsorship_form.child_slug.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-ink">{{ sponsorship_form.child_slug.label }}</label>
+            {{ sponsorship_form.child_slug }}
+            {% for error in sponsorship_form.child_slug.errors %}<p class="mt-1 text-[11px] font-medium text-red-600">{{ error }}</p>{% endfor %}
+        </div>
+        <div>
+            <label for="{{ sponsorship_form.sponsor_name.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-ink">{{ sponsorship_form.sponsor_name.label }}</label>
+            {{ sponsorship_form.sponsor_name }}
+            {% for error in sponsorship_form.sponsor_name.errors %}<p class="mt-1 text-[11px] font-medium text-red-600">{{ error }}</p>{% endfor %}
+        </div>
+        <div>
+            <label for="{{ sponsorship_form.sponsor_email.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-ink">{{ sponsorship_form.sponsor_email.label }}</label>
+            {{ sponsorship_form.sponsor_email }}
+            {% for error in sponsorship_form.sponsor_email.errors %}<p class="mt-1 text-[11px] font-medium text-red-600">{{ error }}</p>{% endfor %}
+        </div>
+        <div>
+            <label for="{{ sponsorship_form.sponsor_phone.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-ink">{{ sponsorship_form.sponsor_phone.label }}</label>
+            {{ sponsorship_form.sponsor_phone }}
+            {% for error in sponsorship_form.sponsor_phone.errors %}<p class="mt-1 text-[11px] font-medium text-red-600">{{ error }}</p>{% endfor %}
+        </div>
+        <div>
+            <label for="{{ sponsorship_form.sponsor_relationship.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-ink">{{ sponsorship_form.sponsor_relationship.label }}</label>
+            {{ sponsorship_form.sponsor_relationship }}
+            {% for error in sponsorship_form.sponsor_relationship.errors %}<p class="mt-1 text-[11px] font-medium text-red-600">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="sm:col-span-2">
+            <label for="{{ sponsorship_form.sponsor_address.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-ink">{{ sponsorship_form.sponsor_address.label }}</label>
+            {{ sponsorship_form.sponsor_address }}
+            {% for error in sponsorship_form.sponsor_address.errors %}<p class="mt-1 text-[11px] font-medium text-red-600">{{ error }}</p>{% endfor %}
+        </div>
+        <div>
+            <label for="{{ sponsorship_form.sponsorship_type.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-ink">{{ sponsorship_form.sponsorship_type.label }}</label>
+            {{ sponsorship_form.sponsorship_type }}
+            {% for error in sponsorship_form.sponsorship_type.errors %}<p class="mt-1 text-[11px] font-medium text-red-600">{{ error }}</p>{% endfor %}
+        </div>
+        <div>
+            <label for="{{ sponsorship_form.duration.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-ink">{{ sponsorship_form.duration.label }}</label>
+            {{ sponsorship_form.duration }}
+            {% for error in sponsorship_form.duration.errors %}<p class="mt-1 text-[11px] font-medium text-red-600">{{ error }}</p>{% endfor %}
+        </div>
+        <div>
+            <label for="{{ sponsorship_form.duration_years.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-ink">{{ sponsorship_form.duration_years.label }}</label>
+            {{ sponsorship_form.duration_years }}
+            {% for error in sponsorship_form.duration_years.errors %}<p class="mt-1 text-[11px] font-medium text-red-600">{{ error }}</p>{% endfor %}
+        </div>
+        <div>
+            <label for="{{ sponsorship_form.amount_per_month.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-ink">{{ sponsorship_form.amount_per_month.label }}</label>
+            {{ sponsorship_form.amount_per_month }}
+            {% for error in sponsorship_form.amount_per_month.errors %}<p class="mt-1 text-[11px] font-medium text-red-600">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="sm:col-span-2">
+            <label for="{{ sponsorship_form.payment_method.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-ink">{{ sponsorship_form.payment_method.label }}</label>
+            {{ sponsorship_form.payment_method }}
+            {% for error in sponsorship_form.payment_method.errors %}<p class="mt-1 text-[11px] font-medium text-red-600">{{ error }}</p>{% endfor %}
+        </div>
+    </div>
+
+    <button type="submit" class="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-hocet px-6 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+        {% include "partials/icon.html" with name="heart" icon_class="h-4 w-4" %}
+        {% translate "Submit Sponsorship Request" %}
+    </button>
+</form>

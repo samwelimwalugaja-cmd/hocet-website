@@ -71,7 +71,7 @@
 <section class="relative isolate overflow-hidden bg-white py-16 sm:py-20">
     <div class="pointer-events-none absolute inset-0 bg-grid opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
     <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="space-y-6 text-[15px] leading-[1.85] text-ink/75 sm:text-base">
+        <div class="space-y-6 text-[15px] leading-[1.85] text-ink/75 sm:text-base text-{{ custom_page.text_align|default:'left' }}">
             {% for paragraph in custom_page.paragraphs %}
             <p>{{ paragraph }}</p>
             {% empty %}

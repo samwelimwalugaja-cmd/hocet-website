@@ -1,0 +1,86 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block dash_content %}
+<div class="card">
+  <div class="dash-card-header">
+    <div>
+      <h5 class="dash-card-title">{{ page.title }}</h5>
+      <span class="dash-card-subtitle">{{ page.subtitle }}</span>
+    </div>
+    {% if pending_count %}<span class="badge bg-warning text-dark">{{ pending_count }} {% translate 'pending' %}</span>{% endif %}
+  </div>
+
+  <div class="card-body border-bottom">
+    <form class="d-flex flex-wrap gap-2 align-items-center" method="get" action="">
+      <div class="search-form flex-grow-1" style="min-width: 220px">
+        <button type="submit" aria-label="{% translate 'Search' %}"><i class="ph ph-magnifying-glass"></i></button>
+        <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="{% translate 'Search guardian or child...' %}">
+      </div>
+      <select name="status" class="form-select form-select-sm" style="max-width: 210px" onchange="this.form.submit()">
+        <option value="">{% translate 'All statuses' %}</option>
+        {% for value, label in statuses %}
+        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-sm btn-primary">{% translate 'Search' %}</button>
+    </form>
+  </div>
+
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>{% translate 'Child' %}</th>
+            <th>{% translate 'Guardian' %}</th>
+            <th>{% translate 'Duration' %}</th>
+            <th>{% translate 'Monthly amount' %}</th>
+            <th>{% translate 'Status' %}</th>
+            <th class="text-end">{% translate 'Actions' %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in requests %}
+          <tr>
+            <td>
+              <div class="table-user-name">{{ item.child_name }}</div>
+              <div class="table-user-email">{{ item.child.class_level|default:'' }}</div>
+            </td>
+            <td>
+              <div class="table-user-name">{{ item.sponsor_name }}</div>
+              <div class="table-user-email">{{ item.sponsor_phone }}{% if item.sponsor_email %} &middot; {{ item.sponsor_email }}{% endif %}</div>
+              <div class="table-user-email">{{ item.get_guardian_relationship_display }}</div>
+            </td>
+            <td>{{ item.duration_label }}</td>
+            <td class="tabular-nums">{{ item.amount_per_month }} TZS</td>
+            <td>
+              {% if item.status == 'active' %}<span class="badge badge-soft-success">{% translate 'Active' %}</span>
+              {% elif item.status == 'pending_approval' %}<span class="badge badge-soft-warning">{% translate 'Pending approval' %}</span>
+              {% elif item.status == 'rejected' %}<span class="badge badge-soft-danger">{% translate 'Rejected' %}</span>
+              {% elif item.status == 'completed' %}<span class="badge badge-soft-info">{% translate 'Completed' %}</span>
+              {% else %}<span class="badge badge-soft-secondary">{% translate 'Cancelled' %}</span>{% endif %}
+              {% if item.approved_at %}<div class="table-user-email">{{ item.approved_at|date:"d M Y" }}</div>{% endif %}
+            </td>
+            <td class="text-end">
+              {% if item.status == 'pending_approval' %}
+              <div class="d-flex justify-content-end gap-2">
+                <form method="post" action="{% url 'dashboard:full_sponsorship_action' pk=item.pk action='approve' %}">{% csrf_token %}<button type="submit" class="btn btn-sm btn-success"><i class="ph ph-check me-1"></i>{% translate 'Approve' %}</button></form>
+                <form method="post" action="{% url 'dashboard:full_sponsorship_action' pk=item.pk action='reject' %}">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger"><i class="ph ph-x me-1"></i>{% translate 'Reject' %}</button></form>
+              </div>
+              {% else %}
+              <span class="text-muted small">{% if item.approved_by %}{{ item.approved_by.get_full_name|default:item.approved_by.username }}{% else %}&mdash;{% endif %}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-5">{% translate 'No Full Sponsorship requests yet.' %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

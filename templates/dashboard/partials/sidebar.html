@@ -140,6 +140,7 @@
               <li><a class="nav-link {% if request.GET.active == '0' %}active{% endif %}" href="{% url 'dashboard:school_project_list' %}?active=0">{% translate 'Suspended Projects' %}</a></li>
             </ul>
           </li>
+          <li><a class="nav-link {% if nav_url_name == 'school_milestone_list' %}active{% endif %}" href="{% url 'dashboard:school_milestone_list' %}">{% translate 'School History Milestones' %}</a></li>
           <li><a class="nav-link {% if nav_section == 'programs' %}active{% endif %}" href="{% url 'dashboard:manage_section' section='programs' %}">{% translate 'Website Section' %}</a></li>
         </ul>
       </li>
@@ -207,6 +208,7 @@
               <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='get-involved/fundraising' %}">{% translate 'Fundraising' %}</a></li>
               <li><a class="nav-link {% if nav_url_name == 'partner_inquiry_list' %}active{% endif %}" href="{% url 'dashboard:partner_inquiry_list' %}">{% translate 'Partnership Inquiries' %}</a></li>
               <li><a class="nav-link {% if nav_url_name == 'volunteer_list' %}active{% endif %}" href="{% url 'dashboard:volunteer_list' %}">{% translate 'Volunteer Applications' %}</a></li>
+              <li><a class="nav-link {% if nav_url_name == 'full_sponsorship_list' %}active{% endif %}" href="{% url 'dashboard:full_sponsorship_list' %}">{% translate 'Full Sponsorship Requests' %}</a></li>
             </ul>
           </li>
           <li class="has-submenu">
@@ -333,6 +335,9 @@
           <li><a class="nav-link {% if nav_group == 'orders' and not request.GET.fulfilled %}active{% endif %}" href="{% url 'dashboard:order_list' %}">{% translate 'All Orders' %}</a></li>
           <li><a class="nav-link {% if request.GET.fulfilled == '0' %}active{% endif %}" href="{% url 'dashboard:order_list' %}?fulfilled=0">{% translate 'Pending Orders' %}</a></li>
           <li><a class="nav-link {% if request.GET.fulfilled == '1' %}active{% endif %}" href="{% url 'dashboard:order_list' %}?fulfilled=1">{% translate 'Fulfilled Orders' %}</a></li>
+          <li><a class="nav-link" href="{% url 'dashboard:card_payment_list' %}">{% translate 'Card Payments' %}</a></li>
+          <li><a class="nav-link" href="{% url 'dashboard:recurring_donation_list' %}">{% translate 'Recurring Donations' %}</a></li>
+          <li><a class="nav-link" href="{% url 'dashboard:sponsorship_list' %}">{% translate 'Sponsorships' %}</a></li>
         </ul>
       </li>
 

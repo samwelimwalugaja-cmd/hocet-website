@@ -172,6 +172,14 @@ def field_label(path):
     return " / ".join(_humanize(part) for part in parts)
 
 
+def _align_target(path):
+    """Return the section key that owns a text field's alignment."""
+    parts = path.split(".")
+    if parts[0] == "sections" and len(parts) > 1 and parts[1].isdigit():
+        return f"sections.{parts[1]}"
+    return parts[0] if len(parts) > 1 else ""
+
+
 def _set_path(data, path, value, create=False):
     parts = path.split(".")
     node = data
@@ -242,6 +250,9 @@ def get_page(key):
             _set_path(data, override.path, Localized(override.value, override.value), create=True)
         else:
             _set_path(data, override.path, override.value, create=True)
+        align_target = _align_target(override.path)
+        if align_target and override.text_align:
+            _set_path(data, f"{align_target}.text_align", override.text_align, create=True)
 
     if key == "about/legal" and not any(
         str(item.path).startswith("sections.0.bullets") for item in overrides
@@ -263,7 +274,11 @@ def _apply_extra_sections(page_key, data):
     if not isinstance(sections, list):
         return
     for row in PageExtraSection.objects.filter(page_key=page_key, is_visible=True):
-        section = {"heading": row.heading, "paragraphs": row.paragraph_list}
+        section = {
+            "heading": row.heading,
+            "paragraphs": row.paragraph_list,
+            "text_align": row.text_align,
+        }
         if row.image:
             section["image"] = row.image
             section["image_alt"] = row.image_alt
@@ -343,6 +358,12 @@ def collect_fields(page_key):
             page_key=page_key, kind=PageContentOverride.Kind.IMAGE
         )
     }
+    text_aligns = {
+        row.path: row.text_align
+        for row in PageContentOverride.objects.filter(
+            page_key=page_key, kind=PageContentOverride.Kind.TEXT
+        )
+    }
     fields = []
     consumed_alts = set()
     image_paths = set()
@@ -391,6 +412,7 @@ def collect_fields(page_key):
                     "value": _resolved_text(resolved, path, value),
                     "base_value": str(value),
                     "is_long": len(str(value)) > 110 or "paragraph" in path,
+                    "text_align": text_aligns.get(path, "left"),
                     "alt_path": "",
                     "alt_value": "",
                     "base_alt": "",
@@ -409,6 +431,7 @@ def collect_fields(page_key):
                         "value": _resolved_text(resolved, path, value),
                         "base_value": str(value),
                         "is_long": len(value) > 110 or "paragraph" in path,
+                        "text_align": text_aligns.get(path, "left"),
                         "alt_path": "",
                         "alt_value": "",
                         "base_alt": "",

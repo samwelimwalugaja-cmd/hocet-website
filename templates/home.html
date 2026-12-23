@@ -28,7 +28,7 @@
 {% block content %}
 <div id="home-sections" class="flex flex-col">
 <section data-home-section="hero"
-    class="relative isolate flex min-h-[58vh] items-center overflow-hidden bg-[#02263c] sm:min-h-[60vh] lg:min-h-[60vh]"
+    class="relative isolate flex min-h-[70vh] items-center overflow-hidden bg-[#02263c] sm:min-h-[60vh] lg:min-h-[60vh]"
     x-data="heroSlider({{ hero_slides|length }})"
     x-on:mouseenter="stop"
     x-on:mouseleave="start"
@@ -56,7 +56,7 @@
         {% endfor %}
     </div>
 
-    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0580c7]/80 via-[#0580c7]/40 to-transparent" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0580c7]/60 via-[#0580c7]/30 to-transparent sm:from-[#0580c7]/80 sm:via-[#0580c7]/40" aria-hidden="true"></div>
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#02263c]/35 via-transparent to-transparent" aria-hidden="true"></div>
     <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-20 [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]" aria-hidden="true"></div>
     <div class="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-hocet/20 blur-3xl" aria-hidden="true"></div>
@@ -72,7 +72,7 @@
                 {{ home_text.hero_eyebrow }} · {{ home_text.hero_centre }}
             </span>
 
-            <h1 class="mt-4 text-balance font-display text-[2.1rem] font-extrabold leading-[1.06] tracking-tight text-white drop-shadow-[0_2px_16px_rgba(2,38,60,0.55)] sm:text-5xl lg:text-[3.5rem]">
+            <h1 class="mt-4 text-balance font-display text-3xl font-extrabold leading-[1.06] tracking-tight text-white drop-shadow-[0_2px_16px_rgba(2,38,60,0.55)] sm:text-5xl lg:text-[3.5rem]">
                 {{ home_text.hero_heading_top }}
                 {% if home_text.hero_heading_highlight %}
                 <span class="relative inline-block text-sky-300">
@@ -85,18 +85,18 @@
                 {{ home_text.hero_heading_bottom }}
             </h1>
 
-            <p class="mt-4 max-w-xl text-pretty text-[15px] leading-relaxed text-white/90 drop-shadow-[0_2px_12px_rgba(2,38,60,0.5)] sm:mt-5 sm:text-base lg:text-lg">
+            <p class="mt-4 max-w-xl text-pretty text-sm leading-relaxed text-white/90 drop-shadow-[0_2px_12px_rgba(2,38,60,0.5)] sm:mt-5 sm:text-base lg:text-lg">
                 {{ home_text.hero_intro }}
             </p>
 
             <div class="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:items-center">
-                <a href="{% url 'core:about_history' %}" class="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-white px-7 font-display text-sm font-semibold text-hocet shadow-xl shadow-black/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-soft hover:shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#02263c] sm:h-[52px] sm:px-8">
+                <a href="{% url 'core:about_history' %}" class="group inline-flex w-full items-center justify-center gap-2.5 rounded-full py-3 sm:w-auto sm:py-2.5 bg-white px-7 font-display text-sm font-semibold text-hocet shadow-xl shadow-black/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-soft hover:shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#02263c] sm:h-[52px] sm:px-8">
                     {{ home_text.hero_more_label }}
                     <svg class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h15m0 0-6-6m6 6-6 6"/>
                     </svg>
                 </a>
-                <a href="{% url 'core:donate' %}" class="group inline-flex h-12 items-center justify-center gap-2.5 rounded-full border-2 border-white/50 px-7 font-display text-sm font-semibold text-white backdrop-blur transition-all duration-300 hover:border-white hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#02263c] sm:h-[52px] sm:px-8">
+                <a href="{% url 'core:donate' %}" class="group inline-flex w-full items-center justify-center gap-2.5 rounded-full py-3 sm:w-auto sm:py-2.5 border-2 border-white/50 px-7 font-display text-sm font-semibold text-white backdrop-blur transition-all duration-300 hover:border-white hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#02263c] sm:h-[52px] sm:px-8">
                     <svg class="h-[18px] w-[18px] transition-transform duration-300 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.3 4.5 13a4.8 4.8 0 0 1 0-6.8 4.8 4.8 0 0 1 6.8 0l.7.7.7-.7a4.8 4.8 0 0 1 6.8 6.8L12 20.3Z"/>
                     </svg>

@@ -126,6 +126,11 @@
                   {% endif %}
                   {% if item.main.help_text %}<div class="form-text text-muted small mt-1">{{ item.main.help_text }}</div>{% endif %}
                   {% for error in item.main.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                  {% if item.align %}
+                  <label class="form-label mt-3" for="{{ item.align.id_for_label }}">{{ item.align.label }}</label>
+                  {{ item.align }}
+                  {% for error in item.align.errors %}<div class="field-error invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                  {% endif %}
                   {% if item.alt %}
                   <label class="form-label mt-3" for="{{ item.alt.id_for_label }}">{{ item.alt.label }}</label>
                   {{ item.alt }}
@@ -198,7 +203,7 @@
                 </div>
                 {% endfor %}
               </div>
-              <button type="button" class="btn btn-outline-primary btn-sm" data-formset-add data-prefix="form_fields" data-max="30">{% translate 'Add another field' %}</button>
+              <button type="button" class="btn btn-primary btn-sm" data-formset-add data-prefix="form_fields" data-max="30">{% translate 'Add another field' %}</button>
               <template id="contact-field-empty">
                 <div class="ce-field ce-field-full mb-4" data-formset-row>
                   <div class="ce-grid">
@@ -296,7 +301,7 @@
                 </div>
                 {% endfor %}
               </div>
-              <button type="button" class="btn btn-outline-primary btn-sm" data-formset-add data-prefix="recipients" data-max="50">{% translate 'Add another recipient' %}</button>
+              <button type="button" class="btn btn-primary btn-sm" data-formset-add data-prefix="recipients" data-max="50">{% translate 'Add another recipient' %}</button>
               <template id="contact-recipient-empty">
                 <div class="ce-field ce-field-full mb-3" data-formset-row>
                   <div class="ce-grid">

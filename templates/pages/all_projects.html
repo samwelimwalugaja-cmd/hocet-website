@@ -1,11 +1,13 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load static i18n %}
 
 {% block title %}Our Projects | HOCET{% endblock %}
 {% block meta_description %}Explore the active and completed projects that support HOCET children, the school and the community.{% endblock %}
 
 {% block content %}
 <section class="relative isolate overflow-hidden bg-[#02263c]">
+    <img src="{% static 'img/hero/hero-2.jpg' %}" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover object-center opacity-40">
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#02263c]/95 via-[#033a5c]/85 to-[#0580c7]/45" aria-hidden="true"></div>
     <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-20 [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]" aria-hidden="true"></div>
     <div class="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-hocet/30 blur-3xl" aria-hidden="true"></div>
     <div class="pointer-events-none absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-hocet/20 blur-3xl" aria-hidden="true"></div>

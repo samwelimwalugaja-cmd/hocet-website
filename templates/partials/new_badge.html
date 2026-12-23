@@ -1,0 +1,4 @@
+{% load i18n %}<span class="{% if floating %}absolute -right-2 -top-2 z-10 {% else %}relative ml-1.5 -translate-y-1 {% endif %}inline-flex items-center justify-center align-top">
+    <span class="pointer-events-none absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" aria-hidden="true"></span>
+    <span class="relative inline-flex items-center whitespace-nowrap rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-extrabold uppercase leading-none tracking-wide text-white shadow-sm shadow-red-500/40">{% translate "NEW" %}</span>
+</span>

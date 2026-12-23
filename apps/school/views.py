@@ -2,6 +2,7 @@ from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, render
 
 from apps.core.page_editing import get_page
+from apps.team.models import StaffMember
 
 from .models import SchoolProject
 
@@ -14,6 +15,48 @@ def school_projects(request):
         request,
         "school/projects.html",
         {"page": page, "projects": page_obj.object_list, "page_obj": page_obj},
+    )
+
+
+def school_staff(request):
+    staff = StaffMember.objects.filter(is_active=True)
+    groups = [
+        {
+            "key": "leadership",
+            "label": "School Leadership",
+            "members": staff.filter(group=StaffMember.Group.SCHOOL_LEADERSHIP),
+        },
+        {
+            "key": "teachers",
+            "label": "Teachers",
+            "members": staff.filter(group=StaffMember.Group.TEACHER),
+        },
+        {
+            "key": "support",
+            "label": "Administration & Support",
+            "members": staff.filter(group=StaffMember.Group.HEADQUARTERS),
+        },
+    ]
+    page = {
+        "title": "School Staffs",
+        "eyebrow": "HOCET Secondary School",
+        "subtitle": (
+            "Meet the leadership, teachers and support team who care for and "
+            "educate our students every day."
+        ),
+        "image": "img/news/sample-classrooms.jpg",
+        "image_alt": "HOCET Secondary School staff",
+        "parent": "Our School",
+        "parent_url": "core:our_school",
+    }
+    return render(
+        request,
+        "school/staff.html",
+        {
+            "page": page,
+            "groups": groups,
+            "total_staff": staff.count(),
+        },
     )
 
 

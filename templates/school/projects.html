@@ -10,6 +10,13 @@
 <section class="relative isolate overflow-hidden bg-white py-16 sm:py-20">
     <div class="pointer-events-none absolute inset-0 bg-grid opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
     <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-8 flex items-center gap-3" data-aos="fade-up">
+            <img src="{{ site_settings.school_logo_url }}" alt="HOCET Secondary School logo" class="h-12 w-12 rounded-xl bg-white object-contain p-1 ring-1 ring-slate-100">
+            <div>
+                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">HOCET Secondary School</p>
+                <p class="text-sm font-semibold text-ink/70">{% translate "Learning through practical projects" %}</p>
+            </div>
+        </div>
         {% if page.intro %}
         <div class="mx-auto max-w-7xl">
             <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
@@ -18,7 +25,7 @@
             </p>
             <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ page.intro.heading }}</h2>
             {% for paragraph in page.intro.paragraphs %}
-            <p class="mt-5 text-[15px] leading-relaxed text-ink/70">{{ paragraph }}</p>
+            <p class="mt-5 text-[15px] leading-relaxed text-ink/70 text-{{ page.intro.text_align|default:'left' }}">{{ paragraph }}</p>
             {% endfor %}
         </div>
         {% endif %}

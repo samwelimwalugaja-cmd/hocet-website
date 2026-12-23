@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static i18n %}
 
-{% block title %}{{ project.display_title }} | HOCET â€” {% translate "Hananasif Orphanage Centre" %}{% endblock %}
+{% block title %}{{ project.display_title }} | HOCET - {% translate "Hananasif Orphanage Centre" %}{% endblock %}
 {% block meta_description %}{{ project.display_summary }}{% endblock %}
 
 {% block content %}
@@ -33,7 +33,7 @@
             </span>
             {% endif %}
             <h1 id="project-title" class="mt-5 text-balance font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-6xl">{{ project.display_title }}</h1>
-            <p class="mt-5 max-w-2xl text-pretty text-sm leading-relaxed text-white/80 sm:text-base lg:text-lg">{{ project.display_summary }}</p>
+            <p class="mt-5 max-w-2xl text-pretty text-sm leading-relaxed text-white/80 sm:text-base lg:text-lg text-{{ project.text_align|default:'left' }}">{{ project.display_summary }}</p>
 
             <div class="mt-8 max-w-xl rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur">
                 <div class="flex items-center justify-between text-xs font-semibold text-white/85">
@@ -80,7 +80,7 @@
                 </a>
 
                 <h2 class="mt-6 font-display text-2xl font-bold text-ink sm:text-3xl">{{ ui.project_story }}</h2>
-                <div class="mt-4 space-y-4 text-pretty text-[15px] leading-relaxed text-ink/70">
+                <div class="mt-4 space-y-4 text-pretty text-[15px] leading-relaxed text-ink/70 text-{{ project.text_align|default:'left' }}">
                     {% if project.display_description %}
                     {{ project.display_description|linebreaks }}
                     {% else %}
@@ -179,4 +179,8 @@
 </section>
 
 {% include "partials/payment_methods.html" %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/card_payment.js' %}" defer></script>
 {% endblock %}

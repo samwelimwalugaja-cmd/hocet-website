@@ -1,0 +1,62 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block dash_content %}
+<div class="card">
+  <div class="dash-card-header">
+    <div>
+      <h5 class="dash-card-title">{{ page.title }}</h5>
+      <span class="dash-card-subtitle">{{ page.subtitle }}</span>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'dashboard:product_list' %}" class="btn btn-outline-secondary"><i class="ph ph-arrow-left me-1"></i> {% translate 'Products' %}</a>
+      <a href="{% url 'dashboard:shop_category_create' %}" class="btn btn-primary"><i class="ph ph-plus me-1"></i> {% translate 'Add Category' %}</a>
+    </div>
+  </div>
+  <div class="card-body border-bottom">{% include "dashboard/partials/search_form.html" with placeholder="Search shop categories..." %}</div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>{% translate 'Category' %}</th>
+            <th>{% translate 'Slug' %}</th>
+            <th>{% translate 'Products' %}</th>
+            <th>{% translate 'Order' %}</th>
+            <th>{% translate 'Status' %}</th>
+            <th class="text-end">{% translate 'Actions' %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for category in categories %}
+          <tr>
+            <td>
+              <div class="table-user-name">
+                {% if category.icon_class %}<i class="{{ category.icon_class }} me-1"></i>{% endif %}{{ category.name }}
+              </div>
+              <div class="table-user-email">{{ category.description|truncatechars:70 }}</div>
+            </td>
+            <td><code>{{ category.slug }}</code></td>
+            <td><span class="badge badge-soft-info">{{ category.product_count }}</span></td>
+            <td>{{ category.order }}</td>
+            <td>
+              {% if category.is_active %}<span class="badge badge-soft-success">{% translate 'Active' %}</span>{% else %}<span class="badge badge-soft-secondary">{% translate 'Hidden' %}</span>{% endif %}
+            </td>
+            <td>
+              <div class="d-flex justify-content-end gap-2">
+                <a href="{% url 'dashboard:shop_category_edit' pk=category.pk %}" class="btn btn-sm btn-outline-primary" title="{% translate 'Edit' %}"><i class="ph ph-pencil-simple"></i></a>
+                <a href="{% url 'dashboard:shop_category_delete' pk=category.pk %}" class="btn btn-sm btn-outline-danger" title="{% translate 'Delete' %}"><i class="ph ph-trash"></i></a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-5">{% translate 'No shop categories yet.' %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

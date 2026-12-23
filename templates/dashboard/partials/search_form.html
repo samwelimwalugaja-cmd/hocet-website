@@ -1,0 +1,9 @@
+<form method="get" class="search-form" role="search">
+  <button type="submit" aria-label="Search"><i class="ph ph-magnifying-glass"></i></button>
+  <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="{{ placeholder|default:'Search...' }}" aria-label="{{ placeholder|default:'Search' }}">
+  {% for key, values in request.GET.lists %}
+    {% if key != 'q' and key != 'page' %}
+      {% for value in values %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    {% endif %}
+  {% endfor %}
+</form>

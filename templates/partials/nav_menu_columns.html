@@ -1,0 +1,38 @@
+{% if menu.layout_type == 'columns' and menu.columns %}
+{% if menu.columns|length == 3 %}
+<div class="grid grid-cols-1 divide-y divide-gray-100/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+{% else %}
+<div class="flex divide-x divide-gray-100/60">
+{% endif %}
+    {% for column in menu.columns %}
+    <div class="min-w-0 px-4 first:pl-0 last:pr-0 {% if menu.columns|length != 3 %}flex-1{% endif %}">
+        <p class="mb-2 border-b border-gray-100/60 pb-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-hocet">{{ column.title }}</p>
+        <div class="space-y-0.5">
+            {% for link in column.links %}
+                {% if link.is_header %}
+                <p class="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-widest text-gray-400">{{ link.title }}</p>
+                {% else %}
+                <a href="{{ link.link }}"{% if link.opens_new_tab %} target="_blank" rel="noopener"{% endif %} x-on:click="{{ close_action|default:'close' }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">
+                    {% if link.icon_class %}<i class="{{ link.icon_class }} shrink-0 text-hocet"></i>{% else %}{% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 shrink-0 text-hocet" %}{% endif %}
+                    <span class="whitespace-nowrap">{{ link.title }}</span>
+                </a>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% elif menu.links %}
+<div class="space-y-0.5">
+    {% for link in menu.links %}
+        {% if link.is_header %}
+        <p class="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-widest text-gray-400">{{ link.title }}</p>
+        {% else %}
+        <a href="{{ link.link }}"{% if link.opens_new_tab %} target="_blank" rel="noopener"{% endif %} x-on:click="{{ close_action|default:'close' }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink/75 transition-colors duration-200 hover:bg-gray-50 hover:text-[#0580c7]">
+            {% if link.icon_class %}<i class="{{ link.icon_class }} shrink-0 text-hocet"></i>{% else %}{% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 shrink-0 text-hocet" %}{% endif %}
+            <span class="whitespace-nowrap">{{ link.title }}</span>
+        </a>
+        {% endif %}
+    {% endfor %}
+</div>
+{% endif %}

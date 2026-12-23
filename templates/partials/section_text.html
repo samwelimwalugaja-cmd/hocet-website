@@ -1,4 +1,4 @@
-<div class="space-y-5 text-[15px] leading-[1.85] text-ink/75 sm:text-base" style="text-align:{{ section.text_align }}">
+<div class="space-y-5 text-[15px] leading-[1.85] text-ink/75 sm:text-base" style="text-align:{{ section.text_align|default:'left' }}">
     {% for paragraph in section.paragraphs %}
     <p>{{ paragraph }}</p>
     {% endfor %}

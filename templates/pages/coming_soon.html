@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ page_title }} | HOCET{% endblock %}
+
+{% block content %}
+<section class="relative isolate flex min-h-[calc(100vh-12rem)] items-center overflow-hidden bg-[#02263c] py-20">
+    <div class="absolute inset-0 bg-gradient-to-br from-[#02263c] via-[#04557f] to-[#0580c7]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-30 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -right-24 top-0 h-96 w-96 rounded-full bg-hocet/30 blur-3xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -bottom-24 left-0 h-96 w-96 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+
+    <div class="relative mx-auto w-full max-w-3xl px-4 text-center sm:px-6 lg:px-8">
+        <span class="mx-auto grid h-20 w-20 place-items-center rounded-3xl border border-white/20 bg-white/10 text-white backdrop-blur" data-aos="zoom-in">
+            <svg class="h-9 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+        </span>
+        <h1 class="mt-7 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl" data-aos="fade-up">{{ page_title }}</h1>
+        <p class="mx-auto mt-5 max-w-xl text-pretty text-base leading-relaxed text-white/75" data-aos="fade-up" data-aos-delay="100">
+            {% translate "This page is coming soon. Please check back later." %}
+        </p>
+        <div class="mt-9 flex flex-wrap justify-center gap-3" data-aos="fade-up" data-aos-delay="200">
+            <a href="{% url 'core:home' %}" class="inline-flex h-12 items-center gap-2 rounded-full bg-white px-7 font-display text-sm font-semibold text-hocet shadow-xl transition-all hover:-translate-y-0.5 hover:bg-hocet-soft">
+                {% translate "Back to Home" %}
+            </a>
+            <a href="{% url 'core:contact' %}" class="inline-flex h-12 items-center rounded-full border-2 border-white/40 px-7 font-display text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white/10">
+                {% translate "Contact Us" %}
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

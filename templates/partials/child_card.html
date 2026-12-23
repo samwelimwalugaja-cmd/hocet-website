@@ -45,6 +45,10 @@
                 {{ story.listing.sponsor_cta }}
                 {% include "partials/icon.html" with name="arrow-right" icon_class="h-3.5 w-3.5 transition-transform duration-300 group-hover/btn:translate-x-0.5" %}
             </a>
+            <a href="{% url 'core:full_sponsorship' child.slug %}" class="inline-flex h-10 items-center justify-center gap-2 rounded-full border-2 border-hocet bg-white px-4 font-display text-xs font-bold text-hocet transition-all duration-300 hover:bg-hocet hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                {% include "partials/icon.html" with name="graduation" icon_class="h-4 w-4" %}
+                {% translate "Full Sponsorship" %}
+            </a>
         </div>
     </div>
 </article>

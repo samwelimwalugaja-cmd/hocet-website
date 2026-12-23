@@ -10,9 +10,14 @@
       <h5 class="dash-card-title">{{ page.title }}</h5>
       <span class="dash-card-subtitle">{{ page.subtitle }}</span>
     </div>
-    <a href="{% url 'dashboard:product_create' %}" class="btn btn-primary">
-      <i class="ph ph-plus me-1"></i> {{ ui.add_product }}
-    </a>
+    <div class="d-flex gap-2">
+      <a href="{% url 'dashboard:shop_category_list' %}" class="btn btn-outline-secondary">
+        <i class="ph ph-tag me-1"></i> {% translate 'Shop Categories' %}
+      </a>
+      <a href="{% url 'dashboard:product_create' %}" class="btn btn-primary">
+        <i class="ph ph-plus me-1"></i> {{ ui.add_product }}
+      </a>
+    </div>
   </div>
   <div class="card-body border-bottom">
     <form class="search-form" method="get" action="">

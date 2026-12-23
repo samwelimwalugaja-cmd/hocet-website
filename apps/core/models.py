@@ -34,6 +34,27 @@ class TimeStampedModel(models.Model):
         abstract = True
 
 
+class TextAlign(models.TextChoices):
+    LEFT = "left", "Left"
+    CENTER = "center", "Center"
+    RIGHT = "right", "Right"
+    JUSTIFY = "justify", "Justify"
+
+
+class TextAlignModel(models.Model):
+    """Shared text alignment choice for staff-editable content."""
+
+    text_align = models.CharField(
+        max_length=10,
+        choices=TextAlign.choices,
+        default=TextAlign.LEFT,
+        blank=True,
+    )
+
+    class Meta:
+        abstract = True
+
+
 class SoftDeleteQuerySet(models.QuerySet):
     def alive(self):
         return self.filter(is_deleted=False)
@@ -162,6 +183,11 @@ class SiteSettings(models.Model):
 
     logo = models.ImageField(upload_to="site/", blank=True)
     favicon = models.ImageField(upload_to="site/", blank=True)
+    school_logo = models.ImageField(
+        upload_to="site/",
+        blank=True,
+        help_text="Logo shown on HOCET Secondary School pages.",
+    )
 
     primary_color = models.CharField(max_length=7, default="#0580c7")
     secondary_color = models.CharField(max_length=7, default="#046ea9")
@@ -247,6 +273,12 @@ class SiteSettings(models.Model):
     @property
     def favicon_url(self):
         return self.favicon.url if self.favicon else ""
+
+    @property
+    def school_logo_url(self):
+        if self.school_logo:
+            return self.school_logo.url
+        return static("images/logos/hocet_blue_logo.png")
 
     @property
     def legal_details(self):
@@ -339,7 +371,7 @@ class ContactRecipient(SoftDeleteModel):
         return self.email
 
 
-class AboutPage(models.Model):
+class AboutPage(TextAlignModel, models.Model):
     """Singleton, staff-editable content for the public About HOCET page."""
 
     title = models.CharField(max_length=160, default="About HOCET")
@@ -582,7 +614,7 @@ class MenuLocation(models.TextChoices):
     INVOLVED = "involved", "Get Involved dropdown"
 
 
-class CustomPage(SoftDeleteModel):
+class CustomPage(TextAlignModel, SoftDeleteModel):
     """A staff-created public page with editable hero image and body text."""
 
     class Status(models.TextChoices):
@@ -758,6 +790,7 @@ class CustomPageSection(models.Model):
         LEFT = "left", "Left"
         CENTER = "center", "Centered"
         RIGHT = "right", "Right"
+        JUSTIFY = "justify", "Justified"
 
     class HeadingSide(models.TextChoices):
         TEXT = "text", "Next to the paragraph"
@@ -1128,9 +1161,27 @@ class NavItem(SoftDeleteModel):
     )
     order = models.PositiveSmallIntegerField(default=0)
     is_active = models.BooleanField(default=True)
+    column_group = models.CharField(
+        max_length=120,
+        blank=True,
+        default="",
+        help_text="Optional column heading this link belongs to.",
+    )
+    column_order = models.PositiveSmallIntegerField(default=0)
+    parent = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="children",
+    )
+    is_header = models.BooleanField(
+        default=False,
+        help_text="Show this entry as a column heading instead of a link.",
+    )
 
     class Meta:
-        ordering = ["menu", "order", "label"]
+        ordering = ["menu", "column_order", "order", "label"]
 
     def __str__(self):
         return f"{self.label} ({self.menu})"
@@ -1147,6 +1198,104 @@ class NavItem(SoftDeleteModel):
         if self.page_id:
             return self.page.get_absolute_url()
         return self.url
+
+
+class NavDropdown(models.Model):
+    """A staff-managed dropdown in the public header navigation."""
+
+    class Layout(models.TextChoices):
+        LIST = "list", "List (links one below the other)"
+        COLUMNS = "columns", "Columns (grouped links with headings)"
+
+    title = models.CharField(max_length=120)
+    slug = models.SlugField(
+        max_length=80,
+        unique=True,
+        help_text="Reference used by the website. Use 'involved' to replace the Get Involved dropdown.",
+    )
+    order = models.PositiveSmallIntegerField(default=0)
+    layout_type = models.CharField(
+        max_length=10, choices=Layout.choices, default=Layout.LIST
+    )
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["order", "title"]
+        verbose_name = "navbar dropdown"
+        verbose_name_plural = "navbar dropdowns"
+
+    def __str__(self):
+        return self.title
+
+
+class NavColumn(models.Model):
+    """A column (group of links) inside a columns-type dropdown."""
+
+    dropdown = models.ForeignKey(
+        NavDropdown, on_delete=models.CASCADE, related_name="columns"
+    )
+    title = models.CharField(max_length=120)
+    order = models.PositiveSmallIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["order", "pk"]
+        verbose_name = "navbar column"
+        verbose_name_plural = "navbar columns"
+
+    def __str__(self):
+        return f"{self.dropdown.title}: {self.title}"
+
+
+class NavLink(models.Model):
+    """A single link (or heading) inside a dropdown or column."""
+
+    dropdown = models.ForeignKey(
+        NavDropdown,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="links",
+    )
+    column = models.ForeignKey(
+        NavColumn,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="links",
+    )
+    title = models.CharField(max_length=120)
+    url = models.CharField(max_length=300, blank=True)
+    icon = models.CharField(max_length=60, blank=True, default="")
+    order = models.PositiveSmallIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    is_header = models.BooleanField(
+        default=False,
+        help_text="Show this entry as a column heading instead of a link.",
+    )
+
+    class Meta:
+        ordering = ["order", "pk"]
+        verbose_name = "navbar link"
+        verbose_name_plural = "navbar links"
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def link(self):
+        return self.url or "#"
+
+    @property
+    def icon_class(self):
+        icon = (self.icon or "").strip()
+        if not icon:
+            return ""
+        return icon if icon.startswith("ph ") else f"ph {icon}"
+
+    @property
+    def opens_new_tab(self):
+        return self.url.startswith(("http://", "https://"))
 
 
 class PaymentMethod(models.Model):
@@ -1246,7 +1395,7 @@ class SocialMediaLink(models.Model):
 
 
 
-class PageContentOverride(models.Model):
+class PageContentOverride(TextAlignModel, models.Model):
     """A staff-editable override for one text or image field of a public page."""
 
     class Kind(models.TextChoices):
@@ -1280,7 +1429,7 @@ class PageVisibility(SoftDeleteModel):
         return self.page_key
 
 
-class PageExtraSection(SoftDeleteModel):
+class PageExtraSection(TextAlignModel, SoftDeleteModel):
     page_key = models.CharField(max_length=120)
     heading = models.CharField(max_length=200)
     paragraphs = models.TextField(blank=True)
@@ -1877,11 +2026,20 @@ class SuccessStory(SoftDeleteModel):
         PUBLISHED = "published", "Published"
 
     title = models.CharField(max_length=200)
+    hero_title = models.CharField(max_length=220, blank=True, default="")
+    hero_description = models.TextField(blank=True, default="")
+    hero_image = models.ImageField(upload_to="success-stories/hero/", blank=True)
+    quote = models.TextField(blank=True, default="")
     category = models.CharField(
         max_length=20, choices=Category.choices, default=Category.EDUCATION
     )
     cover_image = models.ImageField(upload_to="success-stories/", blank=True)
+    before_image = models.ImageField(upload_to="success-stories/before/", blank=True)
+    after_image = models.ImageField(upload_to="success-stories/after/", blank=True)
     summary = models.TextField(blank=True)
+    story = models.TextField(blank=True, default="")
+    contribution = models.TextField(blank=True)
+    achievements = models.TextField(blank=True)
     content = models.TextField(blank=True)
     status = models.CharField(
         max_length=10, choices=Status.choices, default=Status.PUBLISHED
@@ -1913,8 +2071,50 @@ class SuccessStory(SoftDeleteModel):
     def excerpt(self):
         return self.summary or self.content[:180]
 
+    @property
+    def hero_title_display(self):
+        return self.hero_title or self.title
 
-class ProgramPageBase(models.Model):
+    @property
+    def hero_description_display(self):
+        return self.hero_description or self.summary or self.excerpt
+
+    @property
+    def hero_image_url(self):
+        if self.hero_image:
+            return self.hero_image.url
+        return self.after_image_url
+
+    @property
+    def before_image_url(self):
+        if self.before_image:
+            return self.before_image.url
+        return self.cover_image.url if self.cover_image else static("img/hero/hero-3.jpg")
+
+    @property
+    def after_image_url(self):
+        if self.after_image:
+            return self.after_image.url
+        return self.cover_image.url if self.cover_image else static("img/hero/hero-1.jpg")
+
+    @property
+    def display_story(self):
+        return self.story or self.content
+
+    @staticmethod
+    def lines(value):
+        return [line.strip() for line in (value or "").splitlines() if line.strip()]
+
+    @property
+    def achievement_list(self):
+        return self.lines(self.achievements)
+
+    @property
+    def contribution_points(self):
+        return self.lines(self.contribution)
+
+
+class ProgramPageBase(TextAlignModel, models.Model):
     """Shared, staff-editable hero content for programme pages."""
 
     title = models.CharField(max_length=160, default="Programme")

@@ -10,6 +10,7 @@ urlpatterns = [
     path("about/", views.about_page, name="about"),
     path("about/mission-vision/", views.purpose_page, name="about_mission_vision"),
     path("about/historia/", views.content_page, {"page_key": "about/historia"}, name="about_history"),
+    path("about/school-history/", views.school_history, name="school_history"),
     path(
         "about/dhamira-na-maono/",
         views.content_page,
@@ -111,6 +112,11 @@ urlpatterns = [
         name="sponsor_child",
     ),
     path(
+        "get-involved/sponsor-a-child/<slug:child_slug>/full-sponsorship/",
+        views.full_sponsorship,
+        name="full_sponsorship",
+    ),
+    path(
         "get-involved/sponsor-a-child/<slug:child_slug>/",
         views.sponsor_child_detail,
         name="sponsor_child_detail",
@@ -122,6 +128,7 @@ urlpatterns = [
         name="volunteer",
     ),
     path("contact/", views.contact, name="contact"),
+    path("coming-soon/", views.coming_soon, name="coming_soon"),
     path("healthz/", views.health_check, name="health_check"),
     path("p/<slug:slug>/", views.custom_page, name="custom_page"),
 

@@ -1,0 +1,24 @@
+{% load i18n %}
+<article class="group flex h-full flex-col overflow-hidden rounded-3xl border border-white bg-white shadow-[0_15px_40px_rgba(5,128,199,0.06)] transition-all duration-300 hover:-translate-y-1.5 hover:border-hocet/20 hover:shadow-[0_25px_60px_rgba(5,128,199,0.14)]">
+    <div class="relative aspect-[16/10] overflow-hidden bg-hocet-soft">
+        <img src="{{ product.image_url }}" alt="{{ product.display_title }}" width="800" height="500" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
+        <span class="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-hocet backdrop-blur">
+            {% if product.shop_category %}{{ product.shop_category.name }}{% else %}{{ product.get_category_display }}{% endif %}
+        </span>
+    </div>
+    <div class="flex flex-1 flex-col p-6">
+        <h3 class="font-display text-lg font-bold text-ink">{{ product.display_title }}</h3>
+        <p class="mt-2 flex-1 text-sm leading-relaxed text-ink/65">{{ product.display_summary|truncatechars:140 }}</p>
+        {% with first=product.unit_options|first %}
+        {% if first %}
+        <p class="mt-4 font-display text-sm font-extrabold text-hocet">{% translate "From" %} {{ first.price_label }} TZS <span class="text-[11px] font-semibold text-ink/40">/ {{ first.label }}</span></p>
+        {% endif %}
+        {% endwith %}
+        <div class="mt-5">
+            <a href="{% url 'shop:product_detail' pk=product.pk %}" class="group/link inline-flex h-10 items-center gap-2 rounded-full bg-hocet px-5 font-display text-xs font-bold text-white shadow-md shadow-hocet/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark hover:shadow-lg hover:shadow-hocet/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                {% translate "View Product" %}
+                {% include "partials/icon.html" with name="arrow-right" icon_class="h-3.5 w-3.5 transition-transform duration-300 group-hover/link:translate-x-0.5" %}
+            </a>
+        </div>
+    </div>
+</article>

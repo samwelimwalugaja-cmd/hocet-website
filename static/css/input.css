@@ -6,6 +6,7 @@
 @source "../../chatwidget/static/chatwidget/**/*.js";
 @source not "../../static/vendor/**";
 @source not "../../staticfiles/**";
+@source inline("text-left text-center text-right text-justify");
 
 @theme {
   --color-hocet: #0580c7;

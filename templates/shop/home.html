@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% translate "HOCET Shop" %} | HOCET{% endblock %}
+{% block meta_description %}{% translate "Shop fresh farm products, livestock and crafts from HOCET Secondary School students." %}{% endblock %}
+
+{% block content %}
+<section class="relative isolate overflow-hidden bg-[#02263c]">
+    <img src="{% static 'img/shop/all.jpg' %}" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover object-center opacity-40">
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#02263c]/95 via-[#033a5c]/85 to-[#0580c7]/50" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-20 [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]" aria-hidden="true"></div>
+
+    <div class="relative mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <p class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-white/85 backdrop-blur">
+            <span class="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true"></span>
+            {% translate "HOCET Secondary School" %}
+        </p>
+        <h1 class="mt-5 max-w-3xl text-balance font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-6xl">{% translate "HOCET Shop" %}</h1>
+        <p class="mt-5 max-w-2xl text-pretty text-sm leading-relaxed text-white/80 sm:text-base">
+            {% translate "Every purchase supports HOCET Secondary School projects and student entrepreneurship." %}
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+            <a href="#products" class="inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 font-display text-sm font-semibold text-hocet shadow-xl transition-all hover:-translate-y-0.5 hover:bg-hocet-soft">
+                {% translate "Browse Products" %}
+                {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4" %}
+            </a>
+            <a href="{% url 'shop:order_lookup' %}" class="inline-flex h-11 items-center gap-2 rounded-full border-2 border-white/40 px-6 font-display text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white/10">
+                {% translate "Check Order Status" %}
+            </a>
+        </div>
+    </div>
+    <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-hocet via-sky-300 to-hocet" aria-hidden="true"></div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-white py-14 sm:py-16">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-8 rounded-[2rem] border border-slate-100 bg-white p-6 shadow-[0_20px_60px_rgba(5,128,199,0.08)] sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-center" data-aos="fade-up">
+            <div>
+                <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                    <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                    {% translate "Why the HOCET Shop exists" %}
+                </p>
+                <h2 class="mt-4 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{% translate "Learning by doing, growing by selling" %}</h2>
+                <p class="mt-3 text-[15px] leading-relaxed text-ink/65">
+                    {% translate "Students at HOCET Secondary School plan, care for and run real projects - poultry, gardens, livestock and crafts. The shop turns that work into practical skills, confidence and income for the school community." %}
+                </p>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <div class="rounded-2xl bg-hocet-soft/70 px-3 py-4 text-center">
+                    <p class="font-display text-xl font-extrabold text-hocet">{{ total_products }}</p>
+                    <p class="mt-1 text-[10px] font-bold uppercase tracking-wider text-ink/50">{% translate "Products" %}</p>
+                </div>
+                <div class="rounded-2xl bg-hocet-soft/70 px-3 py-4 text-center">
+                    <p class="font-display text-xl font-extrabold text-hocet">{{ categories|length }}</p>
+                    <p class="mt-1 text-[10px] font-bold uppercase tracking-wider text-ink/50">{% translate "Categories" %}</p>
+                </div>
+                <div class="rounded-2xl bg-hocet-soft/70 px-3 py-4 text-center">
+                    <p class="font-display text-xl font-extrabold text-hocet">100%</p>
+                    <p class="mt-1 text-[10px] font-bold uppercase tracking-wider text-ink/50">{% translate "Student run" %}</p>
+                </div>
+            </div>
+        </div>
+
+        {% if categories %}
+        <div class="mt-10" data-aos="fade-up">
+            <div class="flex items-end justify-between gap-4">
+                <h2 class="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">{% translate "Shop by category" %}</h2>
+                {% if selected_category %}<a href="{% url 'shop:list' %}" class="text-xs font-semibold text-hocet hover:text-hocet-dark">{% translate "Clear filter" %}</a>{% endif %}
+            </div>
+            <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {% for category in categories %}
+                <a href="{% url 'shop:list' %}?category={{ category.slug }}" class="group relative overflow-hidden rounded-2xl border p-5 transition-all duration-300 {% if selected_category == category.slug %}border-hocet bg-hocet text-white shadow-lg shadow-hocet/25{% else %}border-slate-100 bg-white text-ink shadow-sm hover:-translate-y-1 hover:border-hocet/20 hover:shadow-lg hover:shadow-hocet/10{% endif %}">
+                    <span class="grid h-11 w-11 place-items-center rounded-xl {% if selected_category == category.slug %}bg-white/15 text-white{% else %}bg-hocet-soft text-hocet group-hover:bg-hocet group-hover:text-white{% endif %} transition-colors">
+                        {% if category.icon_class %}<i class="{{ category.icon_class }} text-xl"></i>{% else %}{% include "partials/icon.html" with name="briefcase" icon_class="h-5 w-5" %}{% endif %}
+                    </span>
+                    <p class="mt-3 font-display text-base font-bold">{{ category.name }}</p>
+                    <p class="mt-1 text-xs leading-relaxed {% if selected_category == category.slug %}text-white/70{% else %}text-ink/55{% endif %}">{{ category.description|default:"Explore products in this category."|truncatechars:80 }}</p>
+                    <p class="mt-3 text-[10px] font-bold uppercase tracking-wider {% if selected_category == category.slug %}text-white/80{% else %}text-hocet{% endif %}">{{ category.product_count }} {% translate "products" %}</p>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div id="products" class="mt-12 scroll-mt-28" data-aos="fade-up">
+            <form method="get" action="{% url 'shop:list' %}" class="flex flex-col gap-2 rounded-2xl border border-slate-100 bg-white p-2 shadow-sm sm:flex-row sm:items-center">
+                {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+                <label class="sr-only" for="shop-search">{% translate "Search products" %}</label>
+                <div class="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3">
+                    <svg class="h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                    <input id="shop-search" type="search" name="q" value="{{ query }}" placeholder="{% translate 'Search products by name...' %}" class="h-10 w-full border-0 bg-transparent text-sm text-ink outline-none placeholder:text-slate-400">
+                </div>
+                <button type="submit" class="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-hocet px-5 font-display text-xs font-bold text-white transition-colors hover:bg-hocet-dark">{% translate "Search" %}</button>
+            </form>
+
+            {% for group in product_groups %}
+            <div class="mt-10">
+                <div class="flex items-end justify-between gap-4">
+                    <h2 class="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+                        {% if group.category %}{{ group.category.name }}{% elif query %}{% translate "Search results" %}{% else %}{% translate "More from the shop" %}{% endif %}
+                    </h2>
+                    {% if group.category %}<a href="{% url 'shop:products' %}?category={{ group.category.slug }}" class="text-xs font-semibold text-hocet hover:text-hocet-dark">{% translate "View all" %} &rarr;</a>{% endif %}
+                </div>
+                <div class="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                    {% for product in group.products %}
+                    {% include "shop/_product_card.html" with product=product %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="mt-10 rounded-3xl border border-dashed border-hocet/20 bg-hocet-soft/40 px-6 py-14 text-center">
+                <p class="text-sm font-medium text-ink/60">{% translate "No products found. Try a different search or category." %}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="bg-white pb-20 pt-4 sm:pb-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="relative isolate overflow-hidden rounded-[2.5rem] bg-hocet px-6 py-12 shadow-[0_30px_80px_rgba(5,128,199,0.25)] sm:px-10 sm:py-14 lg:px-16" data-aos="zoom-in">
+            <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-40" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+            <div class="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                <div class="max-w-2xl">
+                    <h2 class="font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{% translate "Your purchase changes a child's day" %}</h2>
+                    <p class="mt-3 text-[15px] leading-relaxed text-white/75">{% translate "Proceeds from the HOCET Shop support school projects, learning materials and student entrepreneurship." %}</p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <a href="{% url 'core:donate' %}" class="inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 font-display text-sm font-semibold text-hocet shadow-lg transition-all hover:-translate-y-0.5 hover:bg-hocet-soft">
+                        {% include "partials/icon.html" with name="heart" icon_class="h-4 w-4" %}{{ ui.support_hocet }}
+                    </a>
+                    <a href="{% url 'core:contact' %}" class="inline-flex h-11 items-center rounded-full border-2 border-white/40 px-6 font-display text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white/10">{% translate "Contact Us" %}</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

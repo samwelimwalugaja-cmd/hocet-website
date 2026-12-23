@@ -1,0 +1,134 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block dash_content %}
+<div class="card">
+  <div class="dash-card-header">
+    <div>
+      <h5 class="dash-card-title">{{ page.title }}</h5>
+      <span class="dash-card-subtitle">{{ page.subtitle }}</span>
+    </div>
+  </div>
+
+  <div class="card-body border-bottom">
+    <form class="d-flex flex-wrap gap-2 align-items-center" method="get" action="">
+      <div class="search-form flex-grow-1" style="min-width: 220px">
+        <button type="submit" aria-label="{% translate 'Search' %}"><i class="ph ph-magnifying-glass"></i></button>
+        <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="{% translate 'Search donor, phone or donation code...' %}">
+      </div>
+      <select name="status" class="form-select form-select-sm" style="max-width: 190px" onchange="this.form.submit()">
+        <option value="">{% translate 'All statuses' %}</option>
+        {% for value, label in statuses %}
+        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <select name="donation_type" class="form-select form-select-sm" style="max-width: 190px" onchange="this.form.submit()">
+        <option value="">{% translate 'All donation types' %}</option>
+        {% for value, label in donation_types %}
+        <option value="{{ value }}" {% if selected_donation_type == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-sm btn-primary">{% translate 'Search' %}</button>
+    </form>
+  </div>
+
+  {% if reminder_due %}
+  <div class="card-body border-bottom">
+    <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h6 class="mb-0 text-amber-900"><i class="ph ph-bell-ringing me-1"></i>{% translate 'Recurring Donation Reminders' %} <span class="badge bg-warning text-dark">{{ reminder_count }}</span></h6>
+        <span class="small text-amber-800">{% translate 'Next payment is due within 5 days.' %}</span>
+      </div>
+      <ul class="list-unstyled mb-0 mt-3">
+        {% for donation in reminder_due %}
+        <li class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-top border-amber-200 py-2">
+          <span class="small text-amber-950">
+            <strong>{{ donation.donor_name }}</strong> &middot; {{ donation.donor_phone }}
+            {% if donation.donor_email %}&middot; {{ donation.donor_email }}{% endif %}
+            &middot; <strong>{{ donation.amount }} TZS</strong>
+            &middot; {{ donation.donation_target }}
+            &middot; {{ donation.next_payment_date|date:"d M Y" }}
+          </span>
+          <form method="post" action="{% url 'dashboard:recurring_donation_remind' pk=donation.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-primary"><i class="ph ph-paper-plane-tilt me-1"></i>{% translate 'Send Reminder' %}</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>{% translate 'Donation code' %}</th>
+            <th>{% translate 'Donor' %}</th>
+            <th>{% translate 'Supports' %}</th>
+            <th>{% translate 'Monthly amount' %}</th>
+            <th>{% translate 'Next payment' %}</th>
+            <th>{% translate 'Status' %}</th>
+            <th class="text-end">{{ ui.news_actions }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for donation in recurring_donations %}
+          <tr>
+            <td>
+              <div class="table-user-name">{{ donation.donation_code }}</div>
+              <div class="table-user-email">{{ donation.get_payment_method_display }}</div>
+            </td>
+            <td>
+              <div class="table-user-name">{{ donation.donor_name }}</div>
+              <div class="table-user-email">{{ donation.donor_phone }}{% if donation.donor_email %} &middot; {{ donation.donor_email }}{% endif %}</div>
+            </td>
+            <td>
+              <div class="table-user-name">{{ donation.donation_target }}</div>
+              <div class="table-user-email">{{ donation.get_donation_type_display }}</div>
+            </td>
+            <td class="tabular-nums">{{ donation.amount }} TZS</td>
+            <td>
+              {{ donation.next_payment_date|date:"d M Y"|default:"-" }}
+              {% if donation.is_reminder_due %}<div class="mt-1"><span class="badge badge-soft-warning"><i class="ph ph-bell-ringing me-1"></i>{% translate 'Reminder Due' %}</span></div>{% endif %}
+            </td>
+            <td>
+              {% if donation.status == 'active' %}<span class="badge badge-soft-success">{% translate 'Active' %}</span>
+              {% elif donation.status == 'paused' %}<span class="badge badge-soft-warning">{% translate 'Paused' %}</span>
+              {% elif donation.status == 'cancelled' %}<span class="badge badge-soft-danger">{% translate 'Cancelled' %}</span>
+              {% else %}<span class="badge badge-soft-secondary">{% translate 'Expired' %}</span>{% endif %}
+            </td>
+            <td class="text-end">
+              <div class="d-flex justify-content-end gap-2 flex-wrap">
+                {% if donation.status == 'active' %}
+                <form method="post" action="{% url 'dashboard:recurring_donation_remind' pk=donation.pk %}">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-primary" title="{% translate 'Send Reminder' %}"><i class="ph ph-paper-plane-tilt"></i></button></form>
+                <form method="post" action="{% url 'dashboard:recurring_donation_action' pk=donation.pk %}">{% csrf_token %}<input type="hidden" name="action" value="pause"><button type="submit" class="btn btn-sm btn-outline-warning">{% translate 'Pause' %}</button></form>
+                {% elif donation.status == 'paused' %}
+                <form method="post" action="{% url 'dashboard:recurring_donation_action' pk=donation.pk %}">{% csrf_token %}<input type="hidden" name="action" value="resume"><button type="submit" class="btn btn-sm btn-outline-success">{% translate 'Resume' %}</button></form>
+                {% endif %}
+                {% if donation.status != 'cancelled' %}
+                <form method="post" action="{% url 'dashboard:recurring_donation_action' pk=donation.pk %}">{% csrf_token %}<input type="hidden" name="action" value="cancel"><button type="submit" class="btn btn-sm btn-outline-danger">{% translate 'Cancel' %}</button></form>
+                {% endif %}
+                {% if donation.status != 'cancelled' and not donation.is_complete %}
+                <form method="post" action="{% url 'dashboard:recurring_donation_action' pk=donation.pk %}" class="d-flex gap-1">{% csrf_token %}
+                  <input type="hidden" name="action" value="record-payment">
+                  <input type="text" name="transaction_id" class="form-control form-control-sm" style="max-width: 130px" placeholder="{% translate 'Reference' %}">
+                  <button type="submit" class="btn btn-sm btn-success">{% translate 'Confirm payment' %}</button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-center text-muted py-5">{% translate 'No recurring donations yet.' %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -4,10 +4,10 @@
 {% block title %}{{ page.title }}{% endblock %}
 
 {% block dash_content %}
-<div class="flex min-h-[calc(100vh-9rem)] items-center justify-center py-2">
-  <div class="w-full max-w-3xl">
+<div class="w-full py-2">
+  <div class="w-full max-w-7xl">
     <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_20px_60px_rgba(5,128,199,0.08)]">
-      <form method="post" enctype="multipart/form-data" novalidate data-live-form class="flex max-h-[78vh] flex-col">
+      <form method="post" enctype="multipart/form-data" novalidate data-live-form class="flex flex-col">
         {% csrf_token %}
 
         <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3">
@@ -16,16 +16,16 @@
             {% if page.subtitle %}<p class="mt-0.5 truncate text-xs text-ink/50">{{ page.subtitle }}</p>{% endif %}
           </div>
           <div class="flex shrink-0 items-center gap-2">
-            <a href="{{ cancel_url }}" class="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 px-3 text-xs font-semibold text-ink/60 transition-colors hover:border-hocet/30 hover:text-hocet">
-              <i class="ph ph-arrow-left"></i> {{ ui.cancel_action }}
+            <a href="{{ cancel_url }}" class="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-800">
+              <i class="ph ph-arrow-left"></i> {% translate "Cancel" %}
             </a>
-            <button type="submit" class="inline-flex h-9 items-center gap-2 rounded-full bg-hocet px-4 text-xs font-semibold text-white shadow-md shadow-hocet/20 transition-colors hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
-              <i class="ph ph-floppy-disk"></i> {{ ui.save_changes }}
+            <button type="submit" class="inline-flex h-9 items-center gap-2 rounded-full bg-[#0580c7] px-4 text-xs font-semibold text-white shadow-md shadow-hocet/20 transition-colors hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+              <i class="ph ph-floppy-disk"></i> {% translate "Save Changes" %}
             </button>
           </div>
         </div>
 
-        <div class="overflow-y-auto px-5 py-4">
+        <div class="px-5 py-4">
           {% if form.non_field_errors %}
           <div class="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
             {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
@@ -77,10 +77,10 @@
         </div>
 
         <div class="flex items-center gap-2 border-t border-slate-100 bg-white px-5 py-3">
-          <button type="submit" class="inline-flex h-9 items-center gap-2 rounded-full bg-hocet px-4 text-xs font-semibold text-white shadow-md shadow-hocet/20 transition-colors hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
-            <i class="ph ph-floppy-disk"></i> {{ ui.save_changes }}
+          <button type="submit" class="inline-flex h-9 items-center gap-2 rounded-full bg-[#0580c7] px-4 text-xs font-semibold text-white shadow-md shadow-hocet/20 transition-colors hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+            <i class="ph ph-floppy-disk"></i> {% translate "Save Changes" %}
           </button>
-          <a href="{{ cancel_url }}" class="inline-flex h-9 items-center rounded-full border border-slate-200 px-4 text-xs font-semibold text-ink/60 transition-colors hover:border-hocet/30 hover:text-hocet">{{ ui.cancel_action }}</a>
+          <a href="{{ cancel_url }}" class="inline-flex h-9 items-center rounded-full border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-800">{% translate "Cancel" %}</a>
         </div>
       </form>
     </div>

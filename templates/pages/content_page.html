@@ -48,7 +48,7 @@
                 <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
                     {{ page.intro.heading }}
                 </h2>
-                <div class="mt-5 space-y-4">
+                <div class="mt-5 space-y-4 text-{{ page.intro.text_align|default:'left' }}">
                     {% for paragraph in page.intro.paragraphs %}
                     <p class="text-pretty text-[15px] leading-relaxed text-ink/70 sm:text-base">{{ paragraph }}</p>
                     {% endfor %}
@@ -215,7 +215,7 @@
                     <p class="mt-4 text-[11px] font-bold uppercase tracking-[0.18em] text-hocet">{{ feature.eyebrow }}</p>
                     {% endif %}
                     <h3 class="mt-1 font-display text-2xl font-extrabold tracking-tight text-ink">{{ feature.title }}</h3>
-                    <div class="mt-4 space-y-3">
+                    <div class="mt-4 space-y-3 text-{{ feature.text_align|default:'left' }}">
                         {% for paragraph in feature.paragraphs %}
                         <p class="text-sm leading-relaxed text-ink/70">{{ paragraph }}</p>
                         {% endfor %}
@@ -414,7 +414,7 @@
                     </span>
                 </summary>
                 {% for paragraph in item.paragraphs %}
-                <p class="mt-3 text-sm leading-relaxed text-ink/70">{{ paragraph }}</p>
+                <p class="mt-3 text-sm leading-relaxed text-ink/70 text-{{ item.text_align|default:'left' }}">{{ paragraph }}</p>
                 {% endfor %}
                 {% if item.list %}
                 <ul class="mt-4 space-y-2.5">
@@ -507,7 +507,7 @@
 <section data-pb-section="extra-{{ forloop.counter }}" class="relative isolate overflow-hidden {% if forloop.counter|divisibleby:2 %}bg-hocet-soft/40{% else %}bg-white{% endif %} py-16 sm:py-20">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {% if extra.heading %}<h2 class="mb-6 font-display text-2xl font-extrabold text-ink sm:text-3xl">{{ extra.heading }}</h2>{% endif %}
-        <ul class="list-disc space-y-2 pl-6 text-[15px] leading-relaxed text-ink/70">
+        <ul class="list-disc space-y-2 pl-6 text-[15px] leading-relaxed text-ink/70 text-{{ extra.text_align|default:'left' }}">
             {% for paragraph in extra.paragraphs %}<li>{{ paragraph }}</li>{% endfor %}
         </ul>
     </div>

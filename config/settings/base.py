@@ -85,6 +85,7 @@ TEMPLATES = [
                 "apps.core.context_processors.social_links",
                 "apps.core.context_processors.homepage_content",
                 "apps.core.context_processors.dynamic_navigation",
+                "apps.core.context_processors.navbar_menus",
                 "apps.core.context_processors.site_copy",
                 "apps.dashboard.context_processors.dashboard_context",
                 "apps.pagebuilder.context_processors.builder_styles",
@@ -157,6 +158,33 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+
+AZAMPAY_ENVIRONMENT = os.getenv("AZAMPAY_ENVIRONMENT", "sandbox").lower()
+AZAMPAY_APP_NAME = os.getenv("AZAMPAY_APP_NAME", "")
+AZAMPAY_CLIENT_ID = os.getenv("AZAMPAY_CLIENT_ID", "")
+AZAMPAY_CLIENT_SECRET = os.getenv("AZAMPAY_CLIENT_SECRET", "")
+AZAMPAY_CURRENCY = os.getenv("AZAMPAY_CURRENCY", "TZS")
+AZAMPAY_AUTH_URL = os.getenv(
+    "AZAMPAY_AUTH_URL",
+    "https://authenticator.azampay.co.tz/App/Auth/Token"
+    if AZAMPAY_ENVIRONMENT == "live"
+    else "https://sandbox.authenticator.azampay.co.tz/App/Auth/Token",
+)
+AZAMPAY_CHECKOUT_URL = os.getenv(
+    "AZAMPAY_CHECKOUT_URL",
+    "https://checkout.azampay.co.tz/azampay/mno/checkout"
+    if AZAMPAY_ENVIRONMENT == "live"
+    else "https://sandbox.azampay.co.tz/azampay/mno/checkout",
+)
+AZAMPAY_REQUEST_TIMEOUT = int(os.getenv("AZAMPAY_REQUEST_TIMEOUT", "20"))
+
+SAKURA_SMS_API_KEY = os.getenv("SAKURA_SMS_API_KEY", "")
+SAKURA_SMS_SENDER = os.getenv("SAKURA_SMS_SENDER", "HOCET")
+SAKURA_SMS_URL = os.getenv("SAKURA_SMS_URL", "https://sakurasms.com/api/v1/messages")
+SAKURA_SMS_TEST_MODE = os.getenv("SAKURA_SMS_TEST_MODE", "0").lower() in ("1", "true", "yes")
+
+CRDB_PAYMENT_API_URL = os.getenv("CRDB_PAYMENT_API_URL", "")
+CRDB_PAYMENT_API_KEY = os.getenv("CRDB_PAYMENT_API_KEY", "")
 CHATWIDGET_KNOWLEDGE_BASE = BASE_DIR / "chatwidget" / "data" / "hocet_info.json"
 CHATWIDGET_DEFAULT_LANGUAGE = "en"
 CHATWIDGET_MATCH_THRESHOLD = float(os.getenv("CHATWIDGET_MATCH_THRESHOLD", "80"))

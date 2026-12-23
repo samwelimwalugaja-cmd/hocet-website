@@ -1,0 +1,81 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block dash_content %}
+<div class="card">
+  <div class="dash-card-header">
+    <div>
+      <h5 class="dash-card-title">{{ page.title }}</h5>
+      <span class="dash-card-subtitle">{{ page.subtitle }}</span>
+    </div>
+  </div>
+  <div class="card-body border-bottom">
+    <form class="search-form d-flex flex-wrap gap-2 align-items-center" method="get" action="">
+      <select name="status" class="form-select form-select-sm" style="max-width: 220px" onchange="this.form.submit()">
+        <option value="">{% translate 'All card payments' %}</option>
+        {% for value, label in statuses %}
+        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>{% translate 'Card' %}</th>
+            <th>{% translate 'Cardholder' %}</th>
+            <th>{% translate 'Expiry' %}</th>
+            <th>{% translate 'Amount' %}</th>
+            <th>{% translate 'Linked to' %}</th>
+            <th>{% translate 'Status' %}</th>
+            <th>{% translate 'Date' %}</th>
+            <th class="text-end">{{ ui.news_actions }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for card_payment in card_payments %}
+          <tr>
+            <td><div class="table-user-name">{{ card_payment.card_number }}</div></td>
+            <td><div class="table-user-name">{{ card_payment.card_holder_name }}</div></td>
+            <td>{{ card_payment.expiry_display }}</td>
+            <td class="tabular-nums">{{ card_payment.amount }} TZS</td>
+            <td>
+              {% if card_payment.order %}
+              <a href="{% url 'dashboard:order_detail' pk=card_payment.order.pk %}">{{ card_payment.order.order_number }}</a>
+              {% elif card_payment.donation %}
+              <span class="table-user-name">{% translate 'Donation' %}</span>
+              <div class="table-user-email">{{ card_payment.donation.reference }}</div>
+              {% else %}-{% endif %}
+            </td>
+            <td>
+              {% if card_payment.status == 'success' %}<span class="badge badge-soft-success">{% translate 'Success' %}</span>
+              {% elif card_payment.status == 'failed' %}<span class="badge badge-soft-danger">{% translate 'Failed' %}</span>
+              {% else %}<span class="badge badge-soft-warning">{% translate 'Pending' %}</span>{% endif %}
+              {% if card_payment.transaction_id %}<div class="table-user-email mt-1">{{ card_payment.transaction_id }}</div>{% endif %}
+            </td>
+            <td>{{ card_payment.created_at|date:"d M Y, H:i" }}</td>
+            <td class="text-end">
+              {% if card_payment.status != 'success' %}
+              <form method="post" action="{% url 'dashboard:card_payment_confirm' pk=card_payment.pk %}" class="d-flex justify-content-end gap-2">
+                {% csrf_token %}
+                <input type="text" name="transaction_id" class="form-control form-control-sm" style="max-width: 170px" placeholder="{% translate 'Gateway reference' %}">
+                <button type="submit" class="btn btn-sm btn-success"><i class="ph ph-check-circle me-1"></i> {% translate 'Confirm' %}</button>
+              </form>
+              {% else %}
+              <span class="text-muted small">{% translate 'Confirmed' %}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-5">{% translate 'No card payments yet.' %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -41,7 +41,7 @@ class SchoolProjectsTests(TestCase):
         response = self.client.get("/")
         self.assertContains(response, "HOCET SECONDARY")
         self.assertContains(response, reverse("school:projects"))
-        self.assertContains(response, reverse("core:school_academics"))
+        self.assertContains(response, reverse("school:staff"))
 
     def test_staff_can_manage_school_projects(self):
         self.client.force_login(self.staff)

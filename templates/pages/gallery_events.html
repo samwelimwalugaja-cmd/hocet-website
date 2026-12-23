@@ -21,7 +21,7 @@
                 <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
                     {{ page.intro.heading }}
                 </h2>
-                <p class="mt-4 max-w-xl text-[15px] leading-relaxed text-ink/65">{{ page.intro.paragraphs.0 }}</p>
+                <p class="mt-4 max-w-xl text-[15px] leading-relaxed text-ink/65 text-{{ page.intro.text_align|default:'left' }}">{{ page.intro.paragraphs.0 }}</p>
             </div>
 
             <div class="grid w-full grid-cols-3 divide-x divide-slate-100 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-[0_15px_45px_rgba(5,128,199,0.08)] lg:w-auto">

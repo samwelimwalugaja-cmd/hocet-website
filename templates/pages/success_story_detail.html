@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ story.title }} | HOCET Success Stories{% endblock %}
+{% block meta_description %}{{ story.excerpt }}{% endblock %}
+
+{% block content %}
+<section class="relative isolate overflow-hidden bg-[#02263c]">
+    <img src="{{ story.hero_image_url }}" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover object-center opacity-35">
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#02263c]/95 via-[#033a5c]/88 to-[#0580c7]/45" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-20 [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]" aria-hidden="true"></div>
+
+    <div class="relative mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
+        <nav class="flex flex-wrap items-center gap-2 text-[11px] font-medium text-white/70" aria-label="{% translate 'Breadcrumb' %}">
+            <a href="{% url 'core:home' %}" class="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 backdrop-blur transition-colors hover:bg-white/20 hover:text-white">{% translate "Home" %}</a>
+            <span class="text-white/40" aria-hidden="true">/</span>
+            <a href="{% url 'core:success_stories' %}" class="rounded-full px-1.5 py-1 transition-colors hover:text-white">{% translate "Success Stories" %}</a>
+            <span class="text-white/40" aria-hidden="true">/</span>
+            <span class="rounded-full bg-white/15 px-3 py-1.5 text-white backdrop-blur">{{ story.title|truncatechars:40 }}</span>
+        </nav>
+
+        <div class="mt-8 grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-14">
+            <div data-aos="fade-up">
+                <p class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-white/85 backdrop-blur">
+                    <span class="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true"></span>
+                    {{ story.get_category_display }}
+                </p>
+                <h1 class="mt-5 text-balance font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-5xl">{{ story.hero_title_display }}</h1>
+                <p class="mt-5 max-w-2xl text-pretty text-sm leading-relaxed text-white/80 sm:text-base">{{ story.hero_description_display }}</p>
+                <p class="mt-5 text-[11px] font-semibold uppercase tracking-wider text-white/55">{{ story.published_at|date:"F j, Y" }}</p>
+            </div>
+
+            <figure class="relative mx-auto w-full max-w-sm lg:mx-0 lg:max-w-none" data-aos="fade-left" data-aos-delay="100">
+                <div class="absolute -left-3 -top-3 h-full w-full rounded-[2rem] border-2 border-white/25" aria-hidden="true"></div>
+                <div class="relative overflow-hidden rounded-[2rem] border border-white/20 bg-white/10 p-2 shadow-2xl backdrop-blur">
+                    <img src="{{ story.hero_image_url }}" alt="{{ story.hero_title_display }}" width="900" height="1100" fetchpriority="high" decoding="async" class="aspect-[4/5] w-full rounded-[1.6rem] object-cover object-top">
+                    <span class="absolute bottom-5 left-5 rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-hocet shadow-sm">{% translate "Today" %}</span>
+                </div>
+            </figure>
+        </div>
+    </div>
+    <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-hocet via-sky-300 to-hocet" aria-hidden="true"></div>
+</section>
+
+<section class="relative isolate overflow-hidden bg-white py-16 sm:py-20">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl" data-aos="fade-up">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "A Life Changed" %}
+            </p>
+            <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{% translate "Before and after HOCET" %}</h2>
+        </div>
+
+        <div class="mt-10 grid gap-6 md:grid-cols-2">
+            <article class="group overflow-hidden rounded-[2rem] border border-slate-100 bg-white shadow-[0_20px_60px_rgba(5,128,199,0.08)]" data-aos="fade-up">
+                <div class="relative aspect-[4/3] overflow-hidden bg-slate-100">
+                    <img src="{{ story.before_image_url }}" alt="{% translate 'Before HOCET' %} - {{ story.title }}" width="1200" height="900" loading="lazy" decoding="async" class="h-full w-full object-cover grayscale-[35%] transition-transform duration-700 group-hover:scale-105">
+                    <span class="absolute left-4 top-4 rounded-full bg-hocet px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-lg shadow-hocet/25">{% translate "Before HOCET" %}</span>
+                </div>
+                <div class="p-6 sm:p-7">
+                    <h3 class="font-display text-lg font-bold text-ink">{% translate "Where the journey began" %}</h3>
+                    <p class="mt-3 text-sm leading-relaxed text-ink/65">{{ story.summary|default:story.excerpt }}</p>
+                </div>
+            </article>
+
+            <article class="group overflow-hidden rounded-[2rem] border border-hocet/15 bg-white shadow-[0_20px_60px_rgba(5,128,199,0.14)]" data-aos="fade-up" data-aos-delay="100">
+                <div class="relative aspect-[4/3] overflow-hidden bg-hocet-soft">
+                    <img src="{{ story.after_image_url }}" alt="{% translate 'After HOCET' %} - {{ story.title }}" width="1200" height="900" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    <span class="absolute left-4 top-4 rounded-full bg-hocet px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">{% translate "After HOCET" %}</span>
+                </div>
+                <div class="p-6 sm:p-7">
+                    <h3 class="font-display text-lg font-bold text-ink">{% translate "How HOCET helped" %}</h3>
+                    <p class="mt-3 text-sm leading-relaxed text-ink/65">
+                        {% if story.achievement_list %}{{ story.achievement_list.0 }}{% else %}{% translate "Education, care and guidance opened a new path forward." %}{% endif %}
+                    </p>
+                    {% if story.achievement_list %}
+                    <ul class="mt-4 space-y-1.5">
+                        {% for achievement in story.achievement_list|slice:"1:4" %}
+                        <li class="flex items-start gap-2 text-xs leading-relaxed text-ink/60">
+                            <span class="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-hocet-soft text-hocet">{% include "partials/icon.html" with name="check" icon_class="h-2.5 w-2.5" %}</span>
+                            {{ achievement }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+{% if story.achievement_list %}
+<section class="relative overflow-hidden bg-hocet-soft/40 py-16 sm:py-20">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-50" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl" data-aos="fade-up">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Achievements" %}
+            </p>
+            <h2 class="mt-5 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">{% translate "What they have achieved" %}</h2>
+        </div>
+        <ol class="mt-10">
+            {% for achievement in story.achievement_list %}
+            <li class="relative flex gap-5 pb-8 last:pb-0" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}0">
+                {% if not forloop.last %}<span class="absolute left-6 top-12 h-[calc(100%-2rem)] w-px bg-hocet/25" aria-hidden="true"></span>{% endif %}
+                <span class="relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-hocet font-display text-sm font-extrabold text-white shadow-lg shadow-hocet/25">{{ forloop.counter|stringformat:"02d" }}</span>
+                <div class="flex-1 rounded-2xl border border-white bg-white px-5 py-4 shadow-[0_15px_40px_rgba(5,128,199,0.07)]">
+                    <p class="text-sm font-semibold leading-relaxed text-ink/80">{{ achievement }}</p>
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+    </div>
+</section>
+{% endif %}
+
+{% if story.contribution %}
+<section class="bg-white py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="relative isolate overflow-hidden rounded-[2.5rem] bg-hocet px-6 py-12 shadow-[0_30px_80px_rgba(5,128,199,0.25)] sm:px-10 sm:py-14 lg:px-16" data-aos="zoom-in">
+            <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-40" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+            <div class="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-center">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-white/70">{% translate "Giving Back" %}</p>
+                    <h2 class="mt-3 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{% translate "Their contribution to HOCET" %}</h2>
+                    <p class="mt-4 max-w-xl text-[15px] leading-relaxed text-white/75">{% translate "Success is not only what someone achieves - it is what they give back to the children who come after them." %}</p>
+                </div>
+                <ul class="space-y-2.5">
+                    {% for point in story.contribution_points %}
+                    <li class="flex items-start gap-3 rounded-2xl bg-white/10 px-4 py-3 text-sm font-medium leading-relaxed text-white backdrop-blur ring-1 ring-white/15">
+                        <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white text-hocet">
+                            <svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0L3.3 9.7a1 1 0 1 1 1.4-1.4l3.8 3.8 6.8-6.8a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg>
+                        </span>
+                        <span>{{ point }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if story.display_story %}
+<section class="relative isolate overflow-hidden bg-white py-16 sm:py-20">
+    <div class="pointer-events-none absolute inset-0 bg-grid opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <div data-aos="fade-up">
+            <p class="inline-flex items-center gap-2 rounded-full border border-hocet/15 bg-hocet-soft px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">
+                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                {% translate "Full Story" %}
+            </p>
+            <h2 class="mt-5 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">{% translate "In their own words" %}</h2>
+        </div>
+        <div class="mt-8 space-y-5 rounded-[2rem] border border-slate-100 bg-white p-6 text-[15px] leading-relaxed text-ink/75 shadow-[0_20px_60px_rgba(5,128,199,0.08)] sm:p-9" data-aos="fade-up" data-aos-delay="100">
+            {{ story.display_story|linebreaks }}
+            {% if story.quote %}
+            <blockquote class="rounded-2xl border-l-4 border-hocet bg-hocet-soft/50 px-5 py-4">
+                <p class="text-pretty font-display text-lg font-semibold leading-relaxed text-ink">&ldquo;{{ story.quote }}&rdquo;</p>
+                <footer class="mt-2 text-xs font-semibold uppercase tracking-wide text-hocet">&mdash; {{ story.title }}</footer>
+            </blockquote>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="bg-white pb-20 pt-4 sm:pb-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col items-center gap-4 rounded-[2rem] border border-slate-100 bg-hocet-soft/40 px-6 py-10 text-center sm:px-10">
+            <h2 class="max-w-2xl font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{% translate "Help write the next success story" %}</h2>
+            <p class="max-w-xl text-sm leading-relaxed text-ink/60">{% translate "Sponsor a child or return to the stories to meet more of our community." %}</p>
+            <div class="mt-2 flex flex-wrap justify-center gap-3">
+                <a href="{% url 'core:sponsor_child' %}" class="inline-flex h-11 items-center gap-2 rounded-full bg-hocet px-6 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/25 transition-all hover:-translate-y-0.5 hover:bg-hocet-dark">
+                    {% include "partials/icon.html" with name="heart" icon_class="h-4 w-4" %}
+                    {% translate "Sponsor a Child" %}
+                </a>
+                <a href="{% url 'core:success_stories' %}" class="inline-flex h-11 items-center gap-2 rounded-full border-2 border-hocet/20 bg-white px-6 font-display text-sm font-semibold text-hocet transition-colors hover:border-hocet hover:bg-hocet hover:text-white">
+                    {% include "partials/icon.html" with name="arrow-right" icon_class="h-4 w-4 rotate-180" %}
+                    {% translate "Back to Success Stories" %}
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

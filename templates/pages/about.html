@@ -7,6 +7,8 @@
 {% block content %}
 {% include "partials/page_hero.html" %}
 
+<div class="text-{{ page.text_align|default:'left' }}">
+
 {% if page.story_eyebrow or page.story_heading or page.timeline %}
 <section class="relative isolate overflow-hidden bg-white py-16 sm:py-20 lg:py-24" aria-labelledby="our-story-title">
     <div class="pointer-events-none absolute inset-0 bg-grid opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true"></div>
@@ -226,4 +228,5 @@
         </div>
     </div>
 </section>
+</div>
 {% endblock %}

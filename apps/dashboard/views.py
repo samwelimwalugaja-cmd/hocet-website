@@ -66,7 +66,10 @@ from apps.core.models import (
     ImpactStat,
     Leader,
     LegalDocument,
+    NavColumn,
+    NavDropdown,
     NavItem,
+    NavLink,
     PageExtraSection,
     PageVisibility,
     PartnershipInquiry,
@@ -90,9 +93,26 @@ from apps.core.page_editing import PAGE_URLS, PUBLIC_PAGES, get_page, page_label
 from apps.core.sms import send_sms
 from apps.core.translate import summarize_for_field
 from apps.news.models import Post
-from apps.projects.models import Project
-from apps.school.models import SchoolProject
-from apps.shop.models import Order, Product
+from apps.projects.models import DonationPledge, Project
+from apps.school.models import SchoolMilestone, SchoolProject
+from apps.shop.models import (
+    CardPayment,
+    FullSponsorshipRequest,
+    Order,
+    Product,
+    RecurringDonation,
+    ShopCategory,
+    Sponsorship,
+)
+from apps.shop.notifications import (
+    send_delivery_status_notification,
+    send_full_sponsorship_approval,
+    send_order_confirmation_sms,
+    send_payment_confirmation_email,
+    send_recurring_reminder,
+    send_sponsorship_approval_email,
+    send_sponsorship_approval_sms,
+)
 from apps.team.models import StaffMember
 
 from .forms import (
@@ -121,9 +141,13 @@ from .forms import (
     ImpactStatForm,
     LeaderForm,
     LegalDocumentForm,
+    NavColumnForm,
+    NavDropdownForm,
     NavItemForm,
+    NavLinkForm,
     NavigationMenuLabelsForm,
     NewsForm,
+    OrderDeliveryForm,
     PageEditorForm,
     PageExtraSectionForm,
     PaymentMethodForm,
@@ -134,7 +158,9 @@ from .forms import (
     ReportForm,
     ProjectForm,
     SafeguardingPolicyForm,
+    SchoolMilestoneForm,
     SchoolProjectForm,
+    ShopCategoryForm,
     SiteSettingsForm,
     SocialMediaLinkForm,
     SiteTextForm,
@@ -1521,6 +1547,9 @@ class NavigationManageView(StaffRequiredMixin, TemplateView):
             {"label": label, "items": group} for label, group in grouped.items()
         ]
         context["total_items"] = items.count() + pages.count()
+        context["nav_dropdowns"] = NavDropdown.objects.prefetch_related(
+            "columns__links", "links"
+        ).order_by("order", "pk")
         return context
 
     def post(self, request, *args, **kwargs):
@@ -1596,8 +1625,190 @@ class NavItemDeleteView(StaffRequiredMixin, SoftDeleteMixin, DeleteView):
         return reverse("dashboard:navigation")
 
 
-class PaymentMethodManageView(StaffRequiredMixin, ListView):
+class NavbarObjectMixin:
+    template_name = "dashboard/form.html"
+    form_heading = ""
+    success_message = "Navbar has been updated."
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {"title": self.form_heading}
+        context["form_heading"] = self.form_heading
+        context["cancel_url"] = reverse("dashboard:navigation")
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, self.success_message)
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse("dashboard:navigation")
+
+
+class NavDropdownCreateView(StaffRequiredMixin, NavbarObjectMixin, CreateView):
+    model = NavDropdown
+    form_class = NavDropdownForm
+    form_heading = "New Navbar Dropdown"
+    success_message = "Navbar dropdown has been created."
+
+
+class NavDropdownUpdateView(StaffRequiredMixin, NavbarObjectMixin, UpdateView):
+    model = NavDropdown
+    form_class = NavDropdownForm
+    success_message = "Navbar dropdown has been saved."
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        self.form_heading = f"Edit Dropdown: {self.object.title}"
+        context["page"] = {"title": self.form_heading}
+        context["form_heading"] = self.form_heading
+        return context
+
+
+class NavDropdownDeleteView(StaffRequiredMixin, DeleteView):
+    model = NavDropdown
+    template_name = "dashboard/confirm_delete.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {"title": "Delete Navbar Dropdown"}
+        context["cancel_url"] = reverse("dashboard:navigation")
+        return context
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, "Navbar dropdown has been deleted.")
+        return response
+
+    def get_success_url(self):
+        return reverse("dashboard:navigation")
+
+
+class NavColumnCreateView(StaffRequiredMixin, NavbarObjectMixin, CreateView):
+    model = NavColumn
+    form_class = NavColumnForm
+    form_heading = "New Navbar Column"
+    success_message = "Navbar column has been created."
+
+    def get_initial(self):
+        initial = super().get_initial()
+        dropdown_id = self.request.GET.get("dropdown")
+        if dropdown_id:
+            initial["dropdown"] = dropdown_id
+        return initial
+
+
+class NavColumnUpdateView(StaffRequiredMixin, NavbarObjectMixin, UpdateView):
+    model = NavColumn
+    form_class = NavColumnForm
+    success_message = "Navbar column has been saved."
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        self.form_heading = f"Edit Column: {self.object.title}"
+        context["page"] = {"title": self.form_heading}
+        context["form_heading"] = self.form_heading
+        return context
+
+
+class NavColumnDeleteView(StaffRequiredMixin, DeleteView):
+    model = NavColumn
+    template_name = "dashboard/confirm_delete.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {"title": "Delete Navbar Column"}
+        context["cancel_url"] = reverse("dashboard:navigation")
+        return context
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, "Navbar column has been deleted.")
+        return response
+
+    def get_success_url(self):
+        return reverse("dashboard:navigation")
+
+
+class NavLinkCreateView(StaffRequiredMixin, NavbarObjectMixin, CreateView):
+    model = NavLink
+    form_class = NavLinkForm
+    form_heading = "New Navbar Link"
+    success_message = "Navbar link has been created."
+
+    def get_initial(self):
+        initial = super().get_initial()
+        if self.request.GET.get("column"):
+            initial["column"] = self.request.GET.get("column")
+        if self.request.GET.get("dropdown"):
+            initial["dropdown"] = self.request.GET.get("dropdown")
+        return initial
+
+
+class NavLinkUpdateView(StaffRequiredMixin, NavbarObjectMixin, UpdateView):
+    model = NavLink
+    form_class = NavLinkForm
+    success_message = "Navbar link has been saved."
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        self.form_heading = f"Edit Link: {self.object.title}"
+        context["page"] = {"title": self.form_heading}
+        context["form_heading"] = self.form_heading
+        return context
+
+
+class NavLinkDeleteView(StaffRequiredMixin, DeleteView):
+    model = NavLink
+    template_name = "dashboard/confirm_delete.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {"title": "Delete Navbar Link"}
+        context["cancel_url"] = reverse("dashboard:navigation")
+        return context
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, "Navbar link has been deleted.")
+        return response
+
+    def get_success_url(self):
+        return reverse("dashboard:navigation")
+
+
+class NavOrderMoveView(StaffRequiredMixin, View):
+    models = {"dropdown": NavDropdown, "column": NavColumn, "link": NavLink}
+
+    def get(self, request, kind, pk, direction):
+        model = self.models.get(kind)
+        if model is None:
+            raise Http404
+        obj = get_object_or_404(model, pk=pk)
+        siblings = model.objects.all()
+        if kind == "column":
+            siblings = siblings.filter(dropdown_id=obj.dropdown_id)
+        elif kind == "link":
+            if obj.column_id:
+                siblings = siblings.filter(column_id=obj.column_id)
+            else:
+                siblings = siblings.filter(dropdown_id=obj.dropdown_id, column__isnull=True)
+        siblings = list(siblings.order_by("order", "pk"))
+        index = next((i for i, row in enumerate(siblings) if row.pk == obj.pk), None)
+        if index is not None:
+            swap = index - 1 if direction == "up" else index + 1
+            if 0 <= swap < len(siblings):
+                siblings[index], siblings[swap] = siblings[swap], siblings[index]
+                for position, row in enumerate(siblings):
+                    if row.order != position:
+                        row.order = position
+                        row.save(update_fields=["order"])
+        return redirect("dashboard:navigation")
+
+
+class PaymentMethodManageView(StaffRequiredMixin, SearchableMixin, ListView):
     model = PaymentMethod
+    search_fields = ("name", "account_number", "account_name")
     template_name = "dashboard/payment_method_list.html"
     context_object_name = "payment_methods"
 
@@ -1695,8 +1906,9 @@ class PaymentSettingsUpdateView(StaffRequiredMixin, UpdateView):
         return reverse("dashboard:payment_settings")
 
 
-class SocialMediaLinkManageView(StaffRequiredMixin, ListView):
+class SocialMediaLinkManageView(StaffRequiredMixin, SearchableMixin, ListView):
     model = SocialMediaLink
+    search_fields = ("platform", "url")
     template_name = "dashboard/social_link_list.html"
     context_object_name = "social_links"
 
@@ -2086,6 +2298,76 @@ TEAM_GROUPS = [
 ]
 
 
+class ShopCategoryManageView(StaffRequiredMixin, SearchableMixin, ListView):
+    model = ShopCategory
+    search_fields = ("name", "description", "slug")
+    template_name = "dashboard/shop_category_list.html"
+    context_object_name = "categories"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {
+            "title": "Shop Categories",
+            "subtitle": "Group products on the HOCET Shop home page.",
+        }
+        return context
+
+
+class ShopCategoryCreateView(StaffRequiredMixin, CreateView):
+    model = ShopCategory
+    form_class = ShopCategoryForm
+    template_name = "dashboard/form.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {"title": "New Shop Category"}
+        context["form_heading"] = "New Shop Category"
+        context["cancel_url"] = reverse("dashboard:shop_category_list")
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, "Shop category has been created.")
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse("dashboard:shop_category_list")
+
+
+class ShopCategoryUpdateView(StaffRequiredMixin, UpdateView):
+    model = ShopCategory
+    form_class = ShopCategoryForm
+    template_name = "dashboard/form.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {"title": f"Edit Category: {self.object.name}"}
+        context["form_heading"] = f"Edit Category: {self.object.name}"
+        context["cancel_url"] = reverse("dashboard:shop_category_list")
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, "Shop category has been saved.")
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse("dashboard:shop_category_list")
+
+
+class ShopCategoryDeleteView(StaffRequiredMixin, SoftDeleteMixin, DeleteView):
+    model = ShopCategory
+    template_name = "dashboard/confirm_delete.html"
+    success_message = "Shop category has been deleted."
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {"title": "Delete Shop Category"}
+        context["cancel_url"] = reverse("dashboard:shop_category_list")
+        return context
+
+    def get_success_url(self):
+        return reverse("dashboard:shop_category_list")
+
+
 class TeamManageView(StaffRequiredMixin, SearchableMixin, ListView):
     model = StaffMember
     template_name = "dashboard/team_list.html"
@@ -2284,8 +2566,9 @@ class ChildDeleteView(StaffRequiredMixin, SoftDeleteMixin, DeleteView):
         return reverse("dashboard:child_list")
 
 
-class HeroManageView(StaffRequiredMixin, ListView):
+class HeroManageView(StaffRequiredMixin, SearchableMixin, ListView):
     model = HeroSlide
+    search_fields = ("title", "alt_text", "alt_text_en")
     template_name = "dashboard/hero_list.html"
     context_object_name = "slides"
 
@@ -2376,11 +2659,35 @@ class OrderManageView(StaffRequiredMixin, SearchableMixin, ListView):
         fulfilled = self.request.GET.get("fulfilled")
         if fulfilled in ("1", "0"):
             queryset = queryset.filter(is_fulfilled=fulfilled == "1")
+        payment_status = self.request.GET.get("payment_status")
+        if payment_status in dict(Order.PaymentStatus.choices):
+            queryset = queryset.filter(payment_status=payment_status)
+        if self.request.GET.get("needs_confirmation") == "1":
+            queryset = queryset.filter(
+                payment_method=Order.PaymentMethod.CARD,
+                payment_status__in=[
+                    Order.PaymentStatus.PENDING,
+                    Order.PaymentStatus.PENDING_CONFIRMATION,
+                ],
+            )
         return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["page"] = PAGES["orders-manage"]
+        context["payment_statuses"] = Order.PaymentStatus.choices
+        context["fulfillment_statuses"] = Order.FulfillmentStatus.choices
+        context["selected_payment_status"] = self.request.GET.get("payment_status", "")
+        context["selected_needs_confirmation"] = (
+            self.request.GET.get("needs_confirmation") == "1"
+        )
+        context["pending_confirmation_count"] = Order.objects.filter(
+            payment_method=Order.PaymentMethod.CARD,
+            payment_status__in=[
+                Order.PaymentStatus.PENDING,
+                Order.PaymentStatus.PENDING_CONFIRMATION,
+            ],
+        ).count()
         return context
 
 
@@ -2390,21 +2697,21 @@ class OrderDetailView(StaffRequiredMixin, DetailView):
     context_object_name = "order"
 
     def get_queryset(self):
-        return super().get_queryset().select_related("product")
+        return super().get_queryset().select_related("product").prefetch_related("transactions")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["page"] = PAGES["orders-manage"]
+        context["fulfillment_statuses"] = Order.FulfillmentStatus.choices
+        context["delivery_form"] = OrderDeliveryForm(instance=self.object)
         return context
 
 
 def send_order_confirmation(order):
     """Notify the customer by SMS and record whether it was delivered."""
     message = (
-        f"Habari {order.full_name}, Oda yako ya {order.product.title} kiasi cha "
-        f"{order.quantity_display} imethibitishwa. Asante kwa kusaidia HOCET. "
-        f"/ Hi {order.full_name}, your order of {order.product.title} "
-        f"({order.quantity_display}) is confirmed. Thank you for supporting HOCET."
+        f"Hello {order.full_name}, your order of {order.product.title} "
+        f"({order.quantity_display}) has been confirmed. Thank you for supporting HOCET."
     )
     sent = send_sms(order.phone, message)
     if sent:
@@ -2418,7 +2725,8 @@ class OrderConfirmView(StaffRequiredMixin, View):
         order = get_object_or_404(Order, pk=pk)
         if not order.is_fulfilled:
             order.is_fulfilled = True
-            order.save(update_fields=["is_fulfilled", "updated_at"])
+            order.fulfillment_status = Order.FulfillmentStatus.PROCESSING
+            order.save(update_fields=["is_fulfilled", "fulfillment_status", "updated_at"])
 
         if order.notified_at:
             messages.info(request, "Order confirmed. The customer was already notified.")
@@ -2437,7 +2745,12 @@ class OrderToggleFulfilledView(StaffRequiredMixin, View):
     def post(self, request, pk):
         order = get_object_or_404(Order, pk=pk)
         order.is_fulfilled = not order.is_fulfilled
-        order.save(update_fields=["is_fulfilled", "updated_at"])
+        order.fulfillment_status = (
+            Order.FulfillmentStatus.PROCESSING
+            if order.is_fulfilled
+            else Order.FulfillmentStatus.PENDING
+        )
+        order.save(update_fields=["is_fulfilled", "fulfillment_status", "updated_at"])
         if order.is_fulfilled and not order.notified_at:
             if send_order_confirmation(order):
                 messages.success(request, str(UI["order_updated"]) + " SMS sent to the customer.")
@@ -2450,6 +2763,431 @@ class OrderToggleFulfilledView(StaffRequiredMixin, View):
         else:
             messages.success(request, str(UI["order_updated"]))
         return redirect("dashboard:order_list")
+
+
+class OrderFulfillmentView(StaffRequiredMixin, View):
+    allowed = {
+        Order.FulfillmentStatus.PROCESSING,
+        Order.FulfillmentStatus.DELIVERED,
+    }
+
+    def post(self, request, pk, status):
+        order = get_object_or_404(Order, pk=pk)
+        if status not in self.allowed:
+            messages.error(request, "Unknown order status.")
+            return redirect("dashboard:order_detail", pk=order.pk)
+        if order.payment_status != Order.PaymentStatus.PAID:
+            messages.error(request, "This order is not paid yet. Confirm the payment first.")
+            return redirect("dashboard:order_detail", pk=order.pk)
+        order.fulfillment_status = status
+        order.is_fulfilled = True
+        order.save(update_fields=["fulfillment_status", "is_fulfilled", "updated_at"])
+        messages.success(request, f"Order {order.order_number} updated to {order.get_fulfillment_status_display()}.")
+        return redirect("dashboard:order_detail", pk=order.pk)
+
+
+class OrderDeliveryUpdateView(StaffRequiredMixin, View):
+    def post(self, request, pk):
+        order = get_object_or_404(Order, pk=pk)
+        previous_status = order.delivery_status
+        form = OrderDeliveryForm(request.POST, instance=order)
+        if not form.is_valid():
+            errors = " ".join(
+                error
+                for field_errors in form.errors.values()
+                for error in field_errors
+            )
+            messages.error(request, errors or "Could not update the delivery details.")
+            return redirect("dashboard:order_detail", pk=order.pk)
+
+        order = form.save(commit=False)
+        if order.delivery_status == Order.DeliveryStatus.DELIVERED:
+            if not order.delivered_at:
+                order.delivered_at = timezone.now()
+        else:
+            order.delivered_at = None
+        order.save()
+
+        if order.delivery_status == Order.DeliveryStatus.DELIVERED:
+            order.fulfillment_status = Order.FulfillmentStatus.DELIVERED
+            order.is_fulfilled = True
+            order.save(update_fields=["fulfillment_status", "is_fulfilled", "updated_at"])
+        elif order.delivery_status in (
+            Order.DeliveryStatus.PROCESSING,
+            Order.DeliveryStatus.READY_FOR_PICKUP,
+            Order.DeliveryStatus.SHIPPED,
+        ):
+            order.fulfillment_status = Order.FulfillmentStatus.PROCESSING
+            order.save(update_fields=["fulfillment_status", "updated_at"])
+
+        messages.success(
+            request,
+            f"Delivery status updated to {order.get_delivery_status_display()}.",
+        )
+        if order.delivery_status != previous_status:
+            sms_sent, email_sent = send_delivery_status_notification(order)
+            if sms_sent:
+                messages.info(request, "The customer has been notified by SMS.")
+            else:
+                messages.warning(request, "SMS was not sent. Please inform the customer manually.")
+            if email_sent:
+                messages.info(request, "A status email was sent to the customer.")
+        return redirect("dashboard:order_detail", pk=order.pk)
+
+
+class OrderMarkPaidView(StaffRequiredMixin, View):
+    def post(self, request, pk):
+        order = get_object_or_404(Order, pk=pk)
+        if order.payment_method == Order.PaymentMethod.MOBILE_MONEY:
+            messages.error(
+                request,
+                "Mobile money orders are confirmed automatically by the payment callback. "
+                "Staff confirmation is only for card payments.",
+            )
+            return redirect("dashboard:order_detail", pk=order.pk)
+        if order.payment_status == Order.PaymentStatus.PAID:
+            messages.info(request, "This order is already marked as paid.")
+            return redirect("dashboard:order_detail", pk=order.pk)
+        transaction_id = (request.POST.get("transaction_id") or "").strip()
+        order.payment_status = Order.PaymentStatus.PAID
+        order.paid_at = timezone.now()
+        order.azampay_transaction_id = transaction_id or order.azampay_transaction_id or "MANUAL"
+        order.save(
+            update_fields=[
+                "payment_status",
+                "paid_at",
+                "azampay_transaction_id",
+                "updated_at",
+            ]
+        )
+        order.transactions.filter(external_id=order.order_number).update(status="manual-confirmed")
+        sms_sent = order.sms_sent or send_order_confirmation_sms(order)
+        email_sent = send_payment_confirmation_email(order)
+        if sms_sent:
+            messages.success(request, "Order confirmed. SMS sent to the customer.")
+        else:
+            messages.warning(
+                request,
+                "Order confirmed. SMS not sent. Please send the SMS manually.",
+            )
+        if email_sent:
+            messages.info(request, "A confirmation email was sent to the customer.")
+        return redirect("dashboard:order_detail", pk=order.pk)
+
+
+class OrderSendSMSView(StaffRequiredMixin, View):
+    def post(self, request, pk):
+        order = get_object_or_404(Order, pk=pk)
+        if order.payment_status != Order.PaymentStatus.PAID:
+            messages.error(
+                request, "Only paid orders can receive the confirmation SMS."
+            )
+        elif order.sms_sent:
+            messages.info(request, "The SMS was already sent to this customer.")
+        elif send_order_confirmation_sms(order):
+            messages.success(request, "SMS sent to the customer.")
+        else:
+            messages.error(request, "SMS not sent. Please send the SMS manually.")
+        if request.POST.get("next") == "list":
+            return redirect("dashboard:order_list")
+        return redirect("dashboard:order_detail", pk=order.pk)
+
+
+class CardPaymentManageView(StaffRequiredMixin, SearchableMixin, ListView):
+    model = CardPayment
+    search_fields = ("card_holder_name", "transaction_id", "last4")
+    template_name = "dashboard/card_payment_list.html"
+    context_object_name = "card_payments"
+
+    def get_queryset(self):
+        queryset = super().get_queryset().select_related("order", "donation")
+        status = self.request.GET.get("status")
+        if status in dict(CardPayment.Status.choices):
+            queryset = queryset.filter(status=status)
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {
+            **PAGES["orders-manage"],
+            "title": "Card Payments",
+            "subtitle": "Card payments from the shop and donation forms.",
+        }
+        context["statuses"] = CardPayment.Status.choices
+        context["selected_status"] = self.request.GET.get("status", "")
+        return context
+
+
+class CardPaymentConfirmView(StaffRequiredMixin, View):
+    def post(self, request, pk):
+        card_payment = get_object_or_404(CardPayment, pk=pk)
+        if card_payment.status == CardPayment.Status.SUCCESS:
+            messages.info(request, "This card payment is already confirmed.")
+            return redirect("dashboard:card_payment_list")
+
+        card_payment.status = CardPayment.Status.SUCCESS
+        card_payment.transaction_id = (
+            (request.POST.get("transaction_id") or "").strip()
+            or card_payment.transaction_id
+            or "MANUAL"
+        )
+        card_payment.save(update_fields=["status", "transaction_id"])
+
+        order = card_payment.order
+        if order and order.payment_status != Order.PaymentStatus.PAID:
+            order.payment_status = Order.PaymentStatus.PAID
+            order.paid_at = timezone.now()
+            order.save(update_fields=["payment_status", "paid_at", "updated_at"])
+            send_order_confirmation_sms(order)
+            send_payment_confirmation_email(order)
+        donation = card_payment.donation
+        if donation and donation.status != DonationPledge.Status.CONFIRMED:
+            donation.status = DonationPledge.Status.CONFIRMED
+            donation.save(update_fields=["status", "updated_at"])
+
+        messages.success(
+            request, f"Card payment {card_payment.card_number} confirmed."
+        )
+        return redirect("dashboard:card_payment_list")
+
+
+class RecurringDonationManageView(StaffRequiredMixin, SearchableMixin, ListView):
+    model = RecurringDonation
+    search_fields = ("donor_name", "donor_phone", "donation_code")
+    template_name = "dashboard/recurring_donation_list.html"
+    context_object_name = "recurring_donations"
+
+    def get_queryset(self):
+        queryset = super().get_queryset().select_related("child")
+        status = self.request.GET.get("status")
+        if status in dict(RecurringDonation.Status.choices):
+            queryset = queryset.filter(status=status)
+        donation_type = self.request.GET.get("donation_type")
+        if donation_type in dict(RecurringDonation.DonationType.choices):
+            queryset = queryset.filter(donation_type=donation_type)
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {
+            **PAGES["orders-manage"],
+            "title": "Recurring Donations",
+            "subtitle": "Monthly donors, their donation codes and payment status.",
+        }
+        context["statuses"] = RecurringDonation.Status.choices
+        context["donation_types"] = RecurringDonation.DonationType.choices
+        context["selected_status"] = self.request.GET.get("status", "")
+        context["selected_donation_type"] = self.request.GET.get("donation_type", "")
+        due = [
+            donation
+            for donation in RecurringDonation.objects.filter(
+                status=RecurringDonation.Status.ACTIVE,
+                next_payment_date__isnull=False,
+            ).select_related("child")
+            if donation.is_reminder_due
+        ]
+        context["reminder_due"] = due
+        context["reminder_count"] = len(due)
+        return context
+
+
+class RecurringDonationReminderView(StaffRequiredMixin, View):
+    def post(self, request, pk):
+        recurring = get_object_or_404(RecurringDonation, pk=pk)
+        sms_sent, email_sent = send_recurring_reminder(recurring)
+        if sms_sent or email_sent:
+            channels = []
+            if sms_sent:
+                channels.append("SMS")
+            if email_sent:
+                channels.append("email")
+            messages.success(
+                request,
+                f"Reminder sent for {recurring.donation_code} via {', '.join(channels)}.",
+            )
+        else:
+            messages.warning(
+                request,
+                "The reminder was not delivered. Check the SMS and email settings.",
+            )
+        return redirect("dashboard:recurring_donation_list")
+
+
+class RecurringDonationActionView(StaffRequiredMixin, View):
+    def post(self, request, pk):
+        recurring = get_object_or_404(RecurringDonation, pk=pk)
+        action = (request.POST.get("action") or "").strip()
+        if action == "pause":
+            if recurring.status == RecurringDonation.Status.ACTIVE:
+                recurring.status = RecurringDonation.Status.PAUSED
+                recurring.save(update_fields=["status"])
+            messages.success(request, f"{recurring.donation_code} paused.")
+        elif action == "resume":
+            if recurring.status == RecurringDonation.Status.PAUSED:
+                recurring.status = RecurringDonation.Status.ACTIVE
+                recurring.save(update_fields=["status"])
+            messages.success(request, f"{recurring.donation_code} resumed.")
+        elif action == "cancel":
+            recurring.status = RecurringDonation.Status.CANCELLED
+            recurring.save(update_fields=["status"])
+            messages.success(request, f"{recurring.donation_code} cancelled.")
+        elif action == "record-payment":
+            if recurring.status == RecurringDonation.Status.CANCELLED:
+                messages.error(request, "This recurring donation is cancelled.")
+            elif recurring.is_complete:
+                messages.error(request, "This recurring donation has completed all its months.")
+            else:
+                recurring.record_payment(
+                    transaction_id=(request.POST.get("transaction_id") or "").strip()
+                )
+                messages.success(
+                    request,
+                    f"Payment recorded for {recurring.donation_code}. "
+                    f"Next payment: {recurring.next_payment_date:%d %b %Y}.",
+                )
+        else:
+            messages.error(request, "Unknown recurring donation action.")
+        return redirect("dashboard:recurring_donation_list")
+
+
+class SponsorshipManageView(StaffRequiredMixin, SearchableMixin, ListView):
+    model = Sponsorship
+    search_fields = ("sponsor_name", "donation_code", "child__full_name")
+    template_name = "dashboard/sponsorship_list.html"
+    context_object_name = "sponsorships"
+
+    def get_queryset(self):
+        queryset = super().get_queryset().select_related("child", "approved_by")
+        status = self.request.GET.get("status")
+        if status in dict(Sponsorship.Status.choices):
+            queryset = queryset.filter(status=status)
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {
+            **PAGES["orders-manage"],
+            "title": "Sponsorships",
+            "subtitle": "Sponsorship requests and active sponsorships.",
+        }
+        context["statuses"] = Sponsorship.Status.choices
+        context["selected_status"] = self.request.GET.get("status", "")
+        context["pending_count"] = Sponsorship.objects.filter(
+            status=Sponsorship.Status.PENDING_APPROVAL
+        ).count()
+        context["active_count"] = Sponsorship.objects.filter(
+            status=Sponsorship.Status.ACTIVE
+        ).count()
+        return context
+
+
+class SponsorshipActionView(StaffRequiredMixin, View):
+    def post(self, request, pk):
+        sponsorship = get_object_or_404(Sponsorship, pk=pk)
+        action = (request.POST.get("action") or "").strip()
+        if action == "approve":
+            if sponsorship.status != Sponsorship.Status.PENDING_APPROVAL:
+                messages.info(request, "This sponsorship request was already reviewed.")
+            else:
+                sponsorship.approve(request.user)
+                emailed = send_sponsorship_approval_email(sponsorship)
+                texted = send_sponsorship_approval_sms(sponsorship)
+                channels = []
+                if emailed:
+                    channels.append("email")
+                if texted:
+                    channels.append("SMS")
+                suffix = (
+                    " The sponsor was notified by " + " and ".join(channels) + "."
+                    if channels
+                    else " The sponsor was not notified - check the email and SMS settings."
+                )
+                messages.success(request, f"{sponsorship.donation_code} approved." + suffix)
+        elif action == "reject":
+            sponsorship.status = Sponsorship.Status.CANCELLED
+            sponsorship.save(update_fields=["status"])
+            messages.success(request, f"{sponsorship.donation_code} rejected.")
+        elif action == "pause":
+            if sponsorship.status == Sponsorship.Status.ACTIVE:
+                sponsorship.status = Sponsorship.Status.PAUSED
+                sponsorship.save(update_fields=["status"])
+            messages.success(request, f"{sponsorship.donation_code} paused.")
+        elif action == "resume":
+            if sponsorship.status == Sponsorship.Status.PAUSED:
+                sponsorship.status = Sponsorship.Status.ACTIVE
+                sponsorship.save(update_fields=["status"])
+            messages.success(request, f"{sponsorship.donation_code} resumed.")
+        elif action == "cancel":
+            sponsorship.status = Sponsorship.Status.CANCELLED
+            sponsorship.save(update_fields=["status"])
+            messages.success(request, f"{sponsorship.donation_code} cancelled.")
+        elif action == "record-payment":
+            if sponsorship.status not in (
+                Sponsorship.Status.ACTIVE,
+                Sponsorship.Status.PAUSED,
+            ):
+                messages.error(request, "Only active or paused sponsorships can receive payments.")
+            else:
+                sponsorship.record_payment(
+                    transaction_id=(request.POST.get("transaction_id") or "").strip()
+                )
+                messages.success(
+                    request, f"Payment recorded for {sponsorship.donation_code}."
+                )
+        else:
+            messages.error(request, "Unknown sponsorship action.")
+        return redirect("dashboard:sponsorship_list")
+
+
+class FullSponsorshipRequestManageView(StaffRequiredMixin, SearchableMixin, ListView):
+    model = FullSponsorshipRequest
+    template_name = "dashboard/full_sponsorship_list.html"
+    context_object_name = "requests"
+    search_fields = ("sponsor_name", "sponsor_phone", "sponsor_email", "child__full_name")
+
+    def get_queryset(self):
+        queryset = super().get_queryset().select_related("child", "approved_by")
+        status = self.request.GET.get("status")
+        if status in dict(FullSponsorshipRequest.Status.choices):
+            queryset = queryset.filter(status=status)
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {
+            **PAGES["orders-manage"],
+            "title": "Full Sponsorship Requests",
+            "subtitle": "Guardian requests from the public Full Sponsorship page.",
+        }
+        context["statuses"] = FullSponsorshipRequest.Status.choices
+        context["selected_status"] = self.request.GET.get("status", "")
+        context["pending_count"] = FullSponsorshipRequest.objects.filter(
+            status=FullSponsorshipRequest.Status.PENDING_APPROVAL
+        ).count()
+        return context
+
+
+class FullSponsorshipRequestActionView(StaffRequiredMixin, View):
+    def post(self, request, pk, action):
+        full_request = get_object_or_404(FullSponsorshipRequest, pk=pk)
+        if action == "approve":
+            full_request.status = FullSponsorshipRequest.Status.ACTIVE
+            full_request.approved_by = request.user
+            full_request.approved_at = timezone.now()
+            full_request.save(update_fields=["status", "approved_by", "approved_at"])
+            sms_sent, email_sent = send_full_sponsorship_approval(full_request)
+            messages.success(request, "Full Sponsorship request approved.")
+            if sms_sent or email_sent:
+                messages.info(request, "The guardian has been notified.")
+            else:
+                messages.warning(request, "Approved, but the guardian could not be notified. Please contact them manually.")
+        elif action == "reject":
+            full_request.status = FullSponsorshipRequest.Status.REJECTED
+            full_request.save(update_fields=["status"])
+            messages.success(request, "Full Sponsorship request rejected.")
+        else:
+            messages.error(request, "Unknown action.")
+        return redirect("dashboard:full_sponsorship_list")
 
 
 class ContactManageView(StaffRequiredMixin, SearchableMixin, ListView):
@@ -2674,8 +3412,9 @@ class ReportDeleteView(StaffRequiredMixin, SoftDeleteMixin, DeleteView):
         return reverse("dashboard:report_list")
 
 
-class ImpactStatManageView(StaffRequiredMixin, ListView):
+class ImpactStatManageView(StaffRequiredMixin, SearchableMixin, ListView):
     model = ImpactStat
+    search_fields = ("label", "label_en", "value")
     template_name = "dashboard/impact_list.html"
     context_object_name = "stats"
 
@@ -3009,7 +3748,7 @@ MANAGE_SECTIONS = {
             {
                 "title": "Related Content",
                 "links": [
-                    _manager("Payment Details", "dashboard:homepage", "Mobile money and bank account details.", "ph-wallet"),
+                    _manager("Payment Details", "dashboard:homepage", "Mobile money and card payment details.", "ph-wallet"),
                     _manager("Donation Projects", "dashboard:project_list", "Projects supporters can give to.", "ph-flag"),
                     _manager("Sponsored Children", "dashboard:child_list", "Children shown in sponsorship.", "ph-baby"),
                 ],
@@ -3179,7 +3918,7 @@ class ManageSectionView(StaffRequiredMixin, TemplateView):
         return context
 
 
-class SimpleListView(StaffRequiredMixin, ListView):
+class SimpleListView(StaffRequiredMixin, SearchableMixin, ListView):
     template_name = "dashboard/simple_list.html"
     context_object_name = "items"
     list_title = ""
@@ -3188,6 +3927,7 @@ class SimpleListView(StaffRequiredMixin, ListView):
     edit_url_name = ""
     delete_url_name = ""
     add_label = "Add New"
+    search_fields = ()
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -3198,6 +3938,7 @@ class SimpleListView(StaffRequiredMixin, ListView):
                 "edit_url_name": self.edit_url_name,
                 "delete_url_name": self.delete_url_name,
                 "add_label": self.add_label,
+                "search_query": self.request.GET.get("q", ""),
             }
         )
         return context
@@ -3661,6 +4402,7 @@ class LeaderManageView(SimpleListView):
     edit_url_name = "dashboard:leader_edit"
     delete_url_name = "dashboard:leader_delete"
     add_label = "Add Leader"
+    search_fields = ("name", "role", "bio")
 
 
 class LeaderCreateView(SimpleCreateView):
@@ -3691,6 +4433,7 @@ class TrusteeManageView(SimpleListView):
     edit_url_name = "dashboard:trustee_edit"
     delete_url_name = "dashboard:trustee_delete"
     add_label = "Add Trustee"
+    search_fields = ("name", "role", "bio")
 
 
 class TrusteeCreateView(SimpleCreateView):
@@ -3721,6 +4464,7 @@ class LegalDocumentManageView(SimpleListView):
     edit_url_name = "dashboard:legal_document_edit"
     delete_url_name = "dashboard:legal_document_delete"
     add_label = "Upload Document"
+    search_fields = ("name",)
 
 
 class LegalDocumentCreateView(SimpleCreateView):
@@ -3783,6 +4527,7 @@ class SuccessStoryManageView(SimpleListView):
     edit_url_name = "dashboard:success_story_edit"
     delete_url_name = "dashboard:success_story_delete"
     add_label = "Add Story"
+    search_fields = ("title", "summary", "story", "content")
 
 
 class SuccessStoryCreateView(SimpleCreateView):
@@ -3803,6 +4548,37 @@ class SuccessStoryDeleteView(SimpleDeleteView):
     model = SuccessStory
     list_url_name = "dashboard:success_story_list"
     success_message = "Success story moved to trash."
+
+
+class SchoolMilestoneManageView(SimpleListView):
+    model = SchoolMilestone
+    list_title = "School Milestones"
+    list_subtitle = "Timeline entries shown on the School History page."
+    create_url_name = "dashboard:school_milestone_create"
+    edit_url_name = "dashboard:school_milestone_edit"
+    delete_url_name = "dashboard:school_milestone_delete"
+    add_label = "Add Milestone"
+    search_fields = ("year", "title", "description")
+
+
+class SchoolMilestoneCreateView(SimpleCreateView):
+    model = SchoolMilestone
+    form_class = SchoolMilestoneForm
+    list_url_name = "dashboard:school_milestone_list"
+    heading = "Add School Milestone"
+
+
+class SchoolMilestoneUpdateView(SimpleUpdateView):
+    model = SchoolMilestone
+    form_class = SchoolMilestoneForm
+    list_url_name = "dashboard:school_milestone_list"
+    heading = "Edit School Milestone"
+
+
+class SchoolMilestoneDeleteView(SimpleDeleteView):
+    model = SchoolMilestone
+    list_url_name = "dashboard:school_milestone_list"
+    success_message = "School milestone moved to trash."
 
 
 class ProgramPageEditView(StaffRequiredMixin, UpdateView):
@@ -3880,6 +4656,7 @@ class VolunteerApplicationManageView(SimpleListView):
     edit_url_name = "dashboard:volunteer_detail"
     delete_url_name = "dashboard:volunteer_delete"
     add_label = ""
+    search_fields = ("full_name", "email", "phone", "motivation")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

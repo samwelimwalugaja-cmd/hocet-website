@@ -26,8 +26,16 @@
     <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-14">
             <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-lg shadow-slate-900/5 sm:p-8">
-                <h2 class="font-display text-2xl font-extrabold tracking-tight text-ink">{{ ui.delivery_details }}</h2>
-                <p class="mt-2 text-sm text-ink/60">{{ ui.checkout_form_help }}</p>
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h2 class="font-display text-2xl font-extrabold tracking-tight text-ink">{{ ui.delivery_details }}</h2>
+                        <p class="mt-2 text-sm text-ink/60">{{ ui.checkout_form_help }}</p>
+                    </div>
+                    <button type="button" data-lookup-open class="inline-flex items-center gap-2 rounded-full border border-hocet/25 bg-hocet-soft px-4 py-2 text-xs font-semibold text-hocet transition-colors hover:border-hocet hover:bg-hocet hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                        {% include "partials/icon.html" with name="search" icon_class="h-3.5 w-3.5" %}
+                        {% translate "Already have an order? Check status" %}
+                    </button>
+                </div>
 
                 {% if form.non_field_errors %}
                 <div class="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -41,35 +49,65 @@
                     <input type="hidden" name="quantity" value="{{ selection.quantity }}">
 
                     {% for field in form %}
+                    {% if field.name == 'payment_method' %}
+                    <div data-payment-tabs>
+                        <span class="block text-sm font-semibold text-ink">{{ field.label }}</span>
+                        <div class="mt-2 flex w-full flex-col gap-1 rounded-2xl bg-slate-100 p-1 sm:max-w-md sm:flex-row" role="radiogroup" aria-label="{{ field.label }}">
+                            <label class="relative flex-1 cursor-pointer">
+                                <input type="radio" name="payment_method" value="mobile_money" class="peer sr-only" {% if field.value != 'card' %}checked{% endif %}>
+                                <span class="flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-ink/60 transition-all duration-200 peer-checked:bg-hocet peer-checked:text-white peer-checked:shadow-md peer-checked:shadow-hocet/25 peer-focus-visible:ring-2 peer-focus-visible:ring-hocet peer-focus-visible:ring-offset-2 sm:text-sm">
+                                    <i class="ph ph-device-mobile text-base"></i>
+                                    {% translate "Mobile Money (Airtel)" %}
+                                </span>
+                            </label>
+                            <label class="relative flex-1 cursor-pointer">
+                                <input type="radio" name="payment_method" value="card" class="peer sr-only" {% if field.value == 'card' %}checked{% endif %}>
+                                <span class="flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold text-ink/60 transition-all duration-200 peer-checked:bg-hocet peer-checked:text-white peer-checked:shadow-md peer-checked:shadow-hocet/25 peer-focus-visible:ring-2 peer-focus-visible:ring-hocet peer-focus-visible:ring-offset-2 sm:text-sm">
+                                    <i class="ph ph-credit-card text-base"></i>
+                                    {% translate "Card (Visa/MasterCard)" %}
+                                </span>
+                            </label>
+                        </div>
+                        {% for error in field.errors %}
+                        <p class="mt-1.5 text-xs font-medium text-red-600">{{ error }}</p>
+                        {% endfor %}
+
+                        <div class="mt-4 rounded-2xl border border-hocet/15 bg-hocet-soft/60 p-5 {% if field.value == 'card' %}hidden{% endif %}" data-payment-panel="mobile_money">
+                            <p class="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-hocet">
+                                <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
+                                {% translate "Pay with mobile money" %}
+                            </p>
+                            <p class="mt-3 text-sm leading-relaxed text-ink/75">
+                                {% translate "After you place the order, you will receive a payment prompt on your phone. Enter your mobile money PIN to confirm and your order will be completed automatically." %}
+                            </p>
+                            <p class="mt-4 rounded-lg bg-white/70 px-3 py-2 text-xs leading-relaxed text-ink/60">
+                                {% translate "Airtel Mobile Money" %}: <strong class="text-ink">{{ payment.airtel_number }}</strong> &middot; {{ payment.account_name }}
+                            </p>
+                        </div>
+
+                        <div class="mt-4 {% if field.value != 'card' %}hidden{% endif %}" data-payment-panel="card">
+                            {% include "partials/card_payment_fields.html" %}
+                        </div>
+                    </div>
+                    {% else %}
                     <div>
                         <label for="{{ field.id_for_label }}" class="block text-sm font-semibold text-ink">{{ field.label }}</label>
                         <div class="mt-2">{{ field }}</div>
+                        {% if field.name == 'phone' %}
+                        <p class="mt-1.5 text-[11px] leading-relaxed text-ink/50">{% translate "We detect your mobile network from this number (Airtel, M-Pesa, Tigo, HaloPesa, TTCL)." %}</p>
+                        {% endif %}
                         {% if field.name == 'address' %}
                         <p class="mt-1.5 text-[11px] leading-relaxed text-ink/50">{{ ui.delivery_address_help }}</p>
+                        {% endif %}
+                        {% if field.help_text %}
+                        <p class="mt-1.5 text-[11px] leading-relaxed text-ink/50">{{ field.help_text }}</p>
                         {% endif %}
                         {% for error in field.errors %}
                         <p class="mt-1.5 text-xs font-medium text-red-600">{{ error }}</p>
                         {% endfor %}
                     </div>
+                    {% endif %}
                     {% endfor %}
-
-                    <div class="rounded-2xl border border-hocet/15 bg-hocet-soft/60 p-5">
-                        <p class="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-hocet">
-                            <span class="h-1.5 w-1.5 rounded-full bg-hocet" aria-hidden="true"></span>
-                            {{ ui.payment_instructions }}
-                        </p>
-                        <ul class="mt-3 space-y-2.5 text-sm leading-relaxed text-ink/75">
-                            <li class="flex gap-2">
-                                <span class="shrink-0 font-semibold text-hocet">NMB:</span>
-                                <span>2010 1234 5678 90 <span class="text-ink/50">— HOCET, Mwananyamala</span></span>
-                            </li>
-                            <li class="flex gap-2">
-                                <span class="shrink-0 font-semibold text-hocet">Airtel:</span>
-                                <span>+255 784 396 560 <span class="text-ink/50">— Hezekia Mwalugaja (Director)</span></span>
-                            </li>
-                        </ul>
-                        <p class="mt-4 border-t border-hocet/15 pt-3 text-xs leading-relaxed text-ink/60">{{ ui.payment_instruction }}</p>
-                    </div>
 
                     <button type="submit" class="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-hocet px-6 font-display text-sm font-semibold text-white shadow-lg shadow-hocet/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
                         {{ ui.place_order }}
@@ -109,4 +147,80 @@
         </div>
     </div>
 </section>
+
+<div id="order-lookup-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4" data-lookup-modal aria-hidden="true">
+    <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" data-lookup-close aria-hidden="true"></div>
+    <div class="relative w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="order-lookup-title">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 bg-hocet px-5 py-4 text-white">
+            <h2 id="order-lookup-title" class="font-display text-base font-bold">{% translate "Find My Order" %}</h2>
+            <button type="button" data-lookup-close class="grid h-8 w-8 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="{% translate 'Close' %}">
+                {% include "partials/icon.html" with name="x" icon_class="h-4 w-4" %}
+            </button>
+        </div>
+        <div class="p-5">
+            <p class="text-sm text-ink/60">{% translate "Enter the order number from your invoice to check its status." %}</p>
+            <form class="mt-4 flex gap-2" data-order-lookup-form data-order-lookup-url="{% url 'shop:order_lookup' %}" data-order-notify-url="{% url 'shop:order_notify_paid' %}">
+                {% csrf_token %}
+                <label class="sr-only" for="order-lookup-input">{% translate "Order Number" %}</label>
+                <input id="order-lookup-input" name="order_number" type="text" required autocomplete="off" placeholder="HOCET-EGG-2026-0001" class="block min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold uppercase tracking-wide text-ink outline-none transition-colors placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:border-hocet focus:bg-white focus:ring-2 focus:ring-hocet/20">
+                <button type="submit" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-hocet px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-hocet/25 transition-colors hover:bg-hocet-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-hocet focus-visible:ring-offset-2">
+                    {% translate "Find" %}
+                </button>
+            </form>
+            <div class="mt-4 empty:mt-0" data-lookup-result aria-live="polite"></div>
+        </div>
+    </div>
+</div>
+
+<template data-lookup-success-template>
+    <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+        <div class="flex items-center justify-between gap-3">
+            <p class="font-display text-sm font-extrabold tabular-nums text-ink" data-slot="order_number"></p>
+            <span class="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-700" data-status-badge>{% translate "Pending" %}</span>
+        </div>
+        <dl class="mt-3 space-y-2 text-sm">
+            <div class="flex items-center justify-between gap-3">
+                <dt class="text-ink/55">{% translate "Product" %}</dt>
+                <dd class="text-right font-semibold text-ink" data-slot="product"></dd>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+                <dt class="text-ink/55">{% translate "Amount" %}</dt>
+                <dd class="font-extrabold tabular-nums text-hocet" data-slot="amount"></dd>
+            </div>
+            <div class="hidden items-center justify-between gap-3" data-expiry-row>
+                <dt class="text-ink/55">{% translate "Invoice expiry" %}</dt>
+                <dd class="text-right font-semibold text-ink" data-slot="expires_at"></dd>
+            </div>
+        </dl>
+        <div class="mt-3 hidden rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold leading-relaxed text-red-700" data-expired-block>
+            {% translate "Invoice has expired. Please re-order the item." %}
+        </div>
+        <p class="mt-3 hidden rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold leading-relaxed text-emerald-700" data-notify-message></p>
+        <div class="mt-4 flex flex-wrap gap-2">
+            <a data-slot="detail_link" href="#" class="inline-flex items-center gap-1.5 rounded-full bg-hocet px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-hocet-dark">
+                {% translate "View order" %}
+            </a>
+            <span class="hidden" data-slot="notify_wrap">
+                <button type="button" data-slot="notify_button" data-order-number="" class="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60">
+                    {% include "partials/icon.html" with name="check" icon_class="h-3.5 w-3.5" %}
+                    {% translate "I have paid" %}
+                </button>
+            </span>
+            <span class="hidden" data-slot="reorder_wrap">
+                <a data-slot="reorder_link" href="#" class="inline-flex items-center gap-1.5 rounded-full border-2 border-hocet/25 px-4 py-2 text-xs font-semibold text-hocet transition-colors hover:border-hocet hover:bg-hocet-soft">
+                    {% translate "Re-order" %}
+                </a>
+            </span>
+        </div>
+    </div>
+</template>
+
+<template data-lookup-error-template>
+    <p id="order-lookup-error" class="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700" data-slot="message"></p>
+</template>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/shop_checkout.js' %}" defer></script>
+<script src="{% static 'js/card_payment.js' %}" defer></script>
 {% endblock %}

@@ -16,7 +16,7 @@
             {{ page.intro.eyebrow }}
         </p>
         <h2 class="mt-5 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ page.intro.heading }}</h2>
-        <div class="mx-auto mt-5 max-w-2xl space-y-4">
+        <div class="mx-auto mt-5 max-w-2xl space-y-4 text-{{ page.intro.text_align|default:'left' }}">
             {% for paragraph in page.intro.paragraphs %}
             <p class="text-[15px] leading-relaxed text-ink/70 sm:text-base">{{ paragraph }}</p>
             {% endfor %}

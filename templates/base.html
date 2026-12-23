@@ -15,6 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/trendyadmin/css/phosphor.css' %}">
     <link rel="stylesheet" href="{% static 'vendor/aos.css' %}">
     <style nonce="{{ csp_nonce }}">
       :root {
@@ -31,6 +32,10 @@
       .site-footer { background-color: var(--site-footer-bg); }
       h1:not(.text-white), h2:not(.text-white), h3:not(.text-white),
       h4:not(.text-white), h5:not(.text-white), h6:not(.text-white) { color: var(--color-heading); }
+      .bg-hocet h1, .bg-hocet h2, .bg-hocet h3, .bg-hocet h4, .bg-hocet h5, .bg-hocet h6,
+      .bg-hocet-dark h1, .bg-hocet-dark h2, .bg-hocet-dark h3,
+      .bg-hocet-dark h4, .bg-hocet-dark h5, .bg-hocet-dark h6 { color: #ffffff; }
+      [data-payment-panel="card"], [data-card-fields] { display: none !important; }
     </style>
     {% if builder_css %}<style nonce="{{ csp_nonce }}">{{ builder_css|safe }}</style>{% endif %}
     {% if pb_edit_mode %}
@@ -69,7 +74,7 @@
     {% block extra_head %}{% endblock %}
     <noscript><style>img[data-blur-up]{opacity:1 !important;}</style></noscript>
 </head>
-<body class="bg-white font-sans text-ink antialiased" {% if builder_page_key %}data-pb-page="{{ builder_page_key }}"{% endif %}>
+<body class="overflow-x-hidden bg-white font-sans text-ink antialiased" {% if builder_page_key %}data-pb-page="{{ builder_page_key }}"{% endif %}>
     <a href="#main-content" class="sr-only z-[100] rounded-full bg-hocet px-5 py-3 font-display text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         {% translate "Skip to content" %}
     </a>
@@ -113,6 +118,8 @@
     {% endblock %}
     {% block after_footer %}{% endblock %}
 
+    {% include "partials/card_coming_soon_modal.html" %}
+
     <div
         x-data="backToTop"
         x-on:scroll.window.passive="onScroll"
@@ -141,6 +148,8 @@
 
     <script src="{% static 'vendor/aos.js' %}" defer></script>
     <script src="{% static 'js/main.js' %}" defer></script>
+    <script src="{% static 'js/auto_search.js' %}" defer></script>
+    <script src="{% static 'js/card_coming_soon.js' %}" defer></script>
     <script src="{% static 'vendor/alpine-csp.min.js' %}" defer></script>
     {% block extra_js %}{% endblock %}
     {% include "chatwidget/widget.html" %}

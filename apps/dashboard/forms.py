@@ -42,7 +42,10 @@ from apps.core.models import (
     ImpactStat,
     Leader,
     LegalDocument,
+    NavColumn,
+    NavDropdown,
     NavItem,
+    NavLink,
     PageContentOverride,
     PageExtraSection,
     PageSectionOrder,
@@ -56,6 +59,7 @@ from apps.core.models import (
     SiteText,
     SocialMediaLink,
     SuccessStory,
+    TextAlign,
     Trustee,
     Video,
 )
@@ -69,8 +73,8 @@ from apps.core.page_editing import (
 from apps.core.translate import translate_to_english
 from apps.news.models import Post
 from apps.projects.models import Project
-from apps.school.models import SchoolProject
-from apps.shop.models import Product
+from apps.school.models import SchoolMilestone, SchoolProject
+from apps.shop.models import Order, Product, ShopCategory
 from apps.team.models import StaffMember
 
 
@@ -394,7 +398,12 @@ class AboutPageForm(LiveValidationMixin, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for name, field in self.fields.items():
-            css = FILE if isinstance(field, forms.ImageField) else TEXT
+            if isinstance(field, forms.ImageField):
+                css = FILE
+            elif isinstance(field, forms.ChoiceField):
+                css = SELECT
+            else:
+                css = TEXT
             field.widget.attrs.setdefault("class", css)
             if name in ABOUT_TEXTAREAS:
                 field.widget = forms.Textarea(attrs={"class": TEXTAREA, "rows": 3})
@@ -492,6 +501,7 @@ class SiteSettingsForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
             "necta_centre_number",
             "logo",
             "favicon",
+            "school_logo",
             "primary_color",
             "secondary_color",
             "header_bg_color",
@@ -521,6 +531,7 @@ class SiteSettingsForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
             "necta_centre_number": forms.TextInput(attrs={"class": TEXT}),
             "logo": forms.ClearableFileInput(attrs={"class": FILE}),
             "favicon": forms.ClearableFileInput(attrs={"class": FILE}),
+            "school_logo": forms.ClearableFileInput(attrs={"class": FILE}),
             "phone": forms.TextInput(attrs={"class": TEXT}),
             "email": forms.EmailInput(attrs={"class": TEXT}),
             "address": forms.Textarea(attrs={"class": TEXT, "rows": 3}),
@@ -584,6 +595,7 @@ class NewsForm(HelpTextMixin, AutoTranslateMixin, LiveValidationMixin, forms.Mod
             "category",
             "publish_date",
             "content",
+            "text_align",
             "image",
             "is_published",
             "is_highlighted",
@@ -593,6 +605,7 @@ class NewsForm(HelpTextMixin, AutoTranslateMixin, LiveValidationMixin, forms.Mod
             "title": forms.TextInput(attrs={"class": TEXT}),
             "slug": forms.TextInput(attrs={"class": TEXT}),
             "content": forms.Textarea(attrs={"class": TEXTAREA, "rows": 9}),
+            "text_align": forms.Select(attrs={"class": SELECT}),
             "image": forms.ClearableFileInput(attrs={"class": FILE}),
             "is_published": forms.CheckboxInput(attrs={"class": CHECKBOX}),
             "is_highlighted": forms.CheckboxInput(attrs={"class": CHECKBOX}),
@@ -697,6 +710,7 @@ class ProjectForm(HelpTextMixin, AutoTranslateMixin, LiveValidationMixin, forms.
             "summary_en",
             "description",
             "description_en",
+            "text_align",
             "status",
             "target_amount",
             "raised_amount",
@@ -723,6 +737,7 @@ class ProjectForm(HelpTextMixin, AutoTranslateMixin, LiveValidationMixin, forms.
             "summary_en": forms.Textarea(attrs={"class": TEXTAREA, "rows": 3}),
             "description": forms.Textarea(attrs={"class": TEXTAREA, "rows": 5}),
             "description_en": forms.Textarea(attrs={"class": TEXTAREA, "rows": 5}),
+            "text_align": forms.Select(attrs={"class": SELECT}),
             "status": forms.Select(attrs={"class": SELECT}),
             "target_amount": forms.NumberInput(attrs={"class": TEXT, "min": 0}),
             "raised_amount": forms.NumberInput(attrs={"class": TEXT, "min": 0}),
@@ -811,6 +826,7 @@ class ProductForm(HelpTextMixin, AutoTranslateMixin, LiveValidationMixin, forms.
             "title",
             "slug",
             "category",
+            "shop_category",
             "summary",
             "description",
             "impact",
@@ -829,6 +845,7 @@ class ProductForm(HelpTextMixin, AutoTranslateMixin, LiveValidationMixin, forms.
             "title": forms.TextInput(attrs={"class": TEXT}),
             "slug": forms.TextInput(attrs={"class": TEXT}),
             "category": forms.Select(attrs={"class": SELECT}),
+            "shop_category": forms.Select(attrs={"class": SELECT}),
             "summary": forms.Textarea(attrs={"class": TEXTAREA, "rows": 3}),
             "description": forms.Textarea(attrs={"class": TEXTAREA, "rows": 5}),
             "impact": forms.Textarea(attrs={"class": TEXTAREA, "rows": 3}),
@@ -890,6 +907,44 @@ class ProductForm(HelpTextMixin, AutoTranslateMixin, LiveValidationMixin, forms.
         if commit:
             product.save()
         return product
+
+
+class ShopCategoryForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
+    class Meta:
+        model = ShopCategory
+        fields = ["name", "slug", "description", "icon", "image", "order", "is_active"]
+        widgets = {
+            "name": forms.TextInput(attrs={"class": TEXT}),
+            "slug": forms.TextInput(attrs={"class": TEXT}),
+            "description": forms.Textarea(attrs={"class": TEXTAREA, "rows": 3}),
+            "icon": forms.TextInput(attrs={"class": TEXT}),
+            "image": forms.ClearableFileInput(attrs={"class": FILE}),
+            "order": forms.NumberInput(attrs={"class": TEXT}),
+            "is_active": forms.CheckboxInput(attrs={"class": CHECKBOX}),
+        }
+
+
+class OrderDeliveryForm(forms.ModelForm):
+    class Meta:
+        model = Order
+        fields = [
+            "delivery_status",
+            "delivery_notes",
+            "expected_delivery_date",
+            "tracking_number",
+        ]
+        widgets = {
+            "delivery_status": forms.Select(attrs={"class": SELECT}),
+            "delivery_notes": forms.Textarea(
+                attrs={"class": TEXTAREA, "rows": 2, "placeholder": "Pickup at HOCET Secondary School, Shungubweni"}
+            ),
+            "expected_delivery_date": forms.DateInput(
+                attrs={"class": TEXT, "type": "date"}
+            ),
+            "tracking_number": forms.TextInput(
+                attrs={"class": TEXT, "placeholder": "Optional courier tracking number"}
+            ),
+        }
 
 
 class ChildForm(HelpTextMixin, AutoTranslateMixin, LiveValidationMixin, forms.ModelForm):
@@ -1098,6 +1153,7 @@ class CustomPageForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
             "hero_style",
             "hero_background_color",
             "body",
+            "text_align",
             "status",
             "show_in_nav",
             "nav_menu",
@@ -1107,6 +1163,7 @@ class CustomPageForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
         widgets = {
             "subtitle": forms.Textarea(attrs={"class": TEXT, "rows": 2}),
             "body": forms.Textarea(attrs={"class": TEXT, "rows": 10}),
+            "text_align": forms.Select(attrs={"class": SELECT}),
             "hero_image": forms.ClearableFileInput(
                 attrs={"class": FILE, "data-crop-size": "1920x800"}
             ),
@@ -1514,6 +1571,78 @@ class NavItemForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
         return cleaned_data
 
 
+class NavDropdownForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
+    class Meta:
+        model = NavDropdown
+        fields = ["title", "slug", "layout_type", "order", "is_active"]
+        widgets = {
+            "title": forms.TextInput(attrs={"class": TEXT}),
+            "slug": forms.TextInput(attrs={"class": TEXT}),
+            "layout_type": forms.Select(attrs={"class": SELECT}),
+            "order": forms.NumberInput(attrs={"class": TEXT}),
+        }
+
+
+class NavColumnForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
+    class Meta:
+        model = NavColumn
+        fields = ["dropdown", "title", "order", "is_active"]
+        widgets = {
+            "dropdown": forms.Select(attrs={"class": SELECT}),
+            "title": forms.TextInput(attrs={"class": TEXT}),
+            "order": forms.NumberInput(attrs={"class": TEXT}),
+        }
+
+
+class NavLinkForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
+    icon = forms.ChoiceField(
+        label="Icon",
+        required=False,
+        choices=[],
+        widget=forms.Select(attrs={"class": SELECT}),
+        help_text="Optional icon shown before the link name.",
+    )
+
+    class Meta:
+        model = NavLink
+        fields = [
+            "dropdown",
+            "column",
+            "title",
+            "url",
+            "icon",
+            "order",
+            "is_header",
+            "is_active",
+        ]
+        widgets = {
+            "dropdown": forms.Select(attrs={"class": SELECT}),
+            "column": forms.Select(attrs={"class": SELECT}),
+            "title": forms.TextInput(attrs={"class": TEXT}),
+            "url": forms.TextInput(attrs={"class": TEXT}),
+            "order": forms.NumberInput(attrs={"class": TEXT}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["column"].queryset = NavColumn.objects.select_related(
+            "dropdown"
+        ).order_by("dropdown__order", "order", "pk")
+        self.fields["column"].empty_label = "No column (list dropdown)"
+        self.fields["icon"].choices = [
+            ("", "No icon"),
+            *[(f"ph ph-{value}", label) for value, label in ICON_CHOICES if value],
+        ]
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if not cleaned_data.get("column") and not cleaned_data.get("dropdown"):
+            raise ValidationError("Choose a dropdown or a column for this link.")
+        if not cleaned_data.get("is_header") and not cleaned_data.get("url"):
+            raise ValidationError("Enter a URL for this link, or mark it as a heading.")
+        return cleaned_data
+
+
 class NavigationMenuLabelsForm(forms.Form):
     """Rename the main dropdown headings shown in the website header."""
 
@@ -1707,11 +1836,12 @@ class PageExtraSectionForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
 
     class Meta:
         model = PageExtraSection
-        fields = ["page_key", "heading", "paragraphs", "image", "image_alt", "order", "is_visible"]
+        fields = ["page_key", "heading", "paragraphs", "text_align", "image", "image_alt", "order", "is_visible"]
         widgets = {
             "page_key": forms.Select(attrs={"class": SELECT}),
             "heading": forms.TextInput(attrs={"class": TEXT}),
             "paragraphs": forms.Textarea(attrs={"class": TEXTAREA, "rows": 6}),
+            "text_align": forms.Select(attrs={"class": SELECT}),
             "image": forms.TextInput(attrs={"class": TEXT}),
             "image_alt": forms.TextInput(attrs={"class": TEXT}),
             "order": forms.NumberInput(attrs={"class": TEXT}),
@@ -1934,6 +2064,19 @@ class PageEditorForm(HelpTextMixin, LiveValidationMixin, forms.Form):
                         widget=widget,
                         help_text=t(f"Example: Enter text for {item['label']}."),
                     )
+                    align_name = self._name("align", item["path"])
+                    self.field_map[align_name] = {
+                        "path": item["path"],
+                        "kind": "align",
+                        "value": item["value"],
+                    }
+                    self.fields[align_name] = forms.ChoiceField(
+                        label="Text alignment",
+                        required=False,
+                        choices=TextAlign.choices,
+                        initial=item["text_align"],
+                        widget=forms.Select(attrs={"class": SELECT}),
+                    )
 
         self.add_live_validation()
 
@@ -1946,6 +2089,8 @@ class PageEditorForm(HelpTextMixin, LiveValidationMixin, forms.Form):
                 item["main"] = self[self._name(item["kind"], item["path"])]
                 if item["kind"] == "image":
                     item["clear"] = self[self._name("clear", item["path"])]
+                else:
+                    item["align"] = self[self._name("align", item["path"])]
                 if item["alt_path"]:
                     item["alt"] = self[self._name("text", item["alt_path"])]
 
@@ -1969,6 +2114,27 @@ class PageEditorForm(HelpTextMixin, LiveValidationMixin, forms.Form):
                             path=alt_path,
                             kind=PageContentOverride.Kind.TEXT,
                         ).delete()
+                continue
+            if meta["kind"] == "align":
+                if name not in self.data:
+                    continue
+                value = self.cleaned_data.get(name) or TextAlign.LEFT
+                obj = PageContentOverride.objects.filter(
+                    page_key=self.page_key,
+                    path=meta["path"],
+                    kind=PageContentOverride.Kind.TEXT,
+                ).first()
+                if obj is None:
+                    if value == TextAlign.LEFT:
+                        continue
+                    obj = PageContentOverride(
+                        page_key=self.page_key,
+                        path=meta["path"],
+                        kind=PageContentOverride.Kind.TEXT,
+                        value=meta.get("value", ""),
+                    )
+                obj.text_align = value
+                obj.save()
                 continue
             if name not in self.data and name not in self.files:
                 continue
@@ -2312,9 +2478,18 @@ class SuccessStoryForm(LiveValidationMixin, forms.ModelForm):
         model = SuccessStory
         fields = (
             "title",
+            "hero_title",
+            "hero_description",
+            "hero_image",
+            "quote",
             "category",
             "cover_image",
+            "before_image",
+            "after_image",
             "summary",
+            "story",
+            "achievements",
+            "contribution",
             "content",
             "status",
             "is_featured",
@@ -2323,14 +2498,41 @@ class SuccessStoryForm(LiveValidationMixin, forms.ModelForm):
         )
         widgets = {
             "title": forms.TextInput(attrs={"class": TEXT}),
+            "hero_title": forms.TextInput(attrs={"class": TEXT}),
+            "hero_description": forms.Textarea(attrs={"class": TEXTAREA, "rows": 3}),
+            "hero_image": forms.ClearableFileInput(attrs={"class": FILE}),
+            "quote": forms.Textarea(attrs={"class": TEXTAREA, "rows": 3}),
             "category": forms.Select(attrs={"class": SELECT}),
             "cover_image": forms.ClearableFileInput(attrs={"class": FILE}),
+            "before_image": forms.ClearableFileInput(attrs={"class": FILE}),
+            "after_image": forms.ClearableFileInput(attrs={"class": FILE}),
             "summary": forms.Textarea(attrs={"class": TEXTAREA, "rows": 3}),
+            "story": forms.Textarea(attrs={"class": TEXTAREA, "rows": 8}),
+            "achievements": forms.Textarea(
+                attrs={"class": TEXTAREA, "rows": 4, "placeholder": "One achievement per line"}
+            ),
+            "contribution": forms.Textarea(
+                attrs={"class": TEXTAREA, "rows": 4, "placeholder": "One contribution per line"}
+            ),
             "content": forms.Textarea(attrs={"class": TEXTAREA, "rows": 8}),
             "status": forms.Select(attrs={"class": SELECT}),
             "is_featured": forms.CheckboxInput(attrs={"class": CHECKBOX}),
             "published_at": forms.DateInput(attrs={"class": TEXT, "type": "date"}),
             "order": forms.NumberInput(attrs={"class": TEXT}),
+        }
+
+
+class SchoolMilestoneForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
+    class Meta:
+        model = SchoolMilestone
+        fields = ["year", "title", "description", "image", "order", "is_active"]
+        widgets = {
+            "year": forms.TextInput(attrs={"class": TEXT, "placeholder": "2007"}),
+            "title": forms.TextInput(attrs={"class": TEXT}),
+            "description": forms.Textarea(attrs={"class": TEXTAREA, "rows": 4}),
+            "image": forms.ClearableFileInput(attrs={"class": FILE}),
+            "order": forms.NumberInput(attrs={"class": TEXT}),
+            "is_active": forms.CheckboxInput(attrs={"class": CHECKBOX}),
         }
 
 
