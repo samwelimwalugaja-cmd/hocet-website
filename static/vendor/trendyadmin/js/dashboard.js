@@ -78,6 +78,118 @@
     });
   });
 
+  var sidebarSearch = document.getElementById("sidebarNavSearch");
+  var sidebarSearchEmpty = document.getElementById("sidebarNavSearchEmpty");
+  function normalizeText(value) {
+    return (value || "").toLowerCase().replace(/\s+/g, " ").trim();
+  }
+  function closestSubmenuItem(node) {
+    var current = node;
+    while (current) {
+      if (current.classList && current.classList.contains("has-submenu")) return current;
+      current = current.parentElement ? current.parentElement.closest("li") : null;
+      if (current && !current.closest(".nav-submenu")) return null;
+    }
+    return null;
+  }
+  function filterSidebar(query) {
+    var q = normalizeText(query);
+    var sidebar = document.querySelector(".sidebar");
+    if (!sidebar) return;
+    var links = sidebar.querySelectorAll('.nav-menu a.nav-link[href]:not([href="#"])');
+    var matched = 0;
+    sidebar.querySelectorAll(".nav-menu li, .nav-menu .nav-heading").forEach(function (el) {
+      el.style.display = "";
+      el.dataset.searchMatch = "";
+    });
+    sidebar.querySelectorAll(".sidebar .has-submenu").forEach(function (item) {
+      if (!q) {
+        var hasActive = !!item.querySelector(".nav-link.active");
+        setSubmenuOpen(item, hasActive);
+      } else {
+        setSubmenuOpen(item, false);
+      }
+    });
+    if (!q) {
+      if (sidebarSearchEmpty) { sidebarSearchEmpty.classList.add("hidden"); sidebarSearchEmpty.style.display = "none"; }
+      document.querySelectorAll(".sidebar .nav-link.active").forEach(function (active) {
+        var submenu = active.closest(".nav-submenu");
+        while (submenu) {
+          var owner = submenu.parentElement;
+          if (owner && owner.classList.contains("has-submenu")) {
+            setSubmenuOpen(owner, true);
+            submenu = owner.parentElement && owner.parentElement.closest(".nav-submenu");
+          } else {
+            submenu = null;
+          }
+        }
+      });
+      return;
+    }
+
+    links.forEach(function (link) {
+      var text = normalizeText(link.textContent);
+      var li = link.closest("li");
+      if (!li) return;
+      var isMatch = text.indexOf(q) !== -1;
+      li.dataset.searchMatch = isMatch ? "1" : "0";
+      if (isMatch) {
+        matched += 1;
+        li.style.display = "";
+        var parent = li.parentElement ? li.parentElement.closest(".has-submenu") : null;
+        while (parent) {
+          parent.style.display = "";
+          parent.dataset.searchMatch = "1";
+          setSubmenuOpen(parent, true);
+          parent = parent.parentElement ? parent.parentElement.closest(".has-submenu") : null;
+        }
+      }
+    });
+
+    sidebar.querySelectorAll(".nav-menu li").forEach(function (li) {
+      if (li.dataset.searchMatch === "1") {
+        li.style.display = "";
+        return;
+      }
+      if (li.classList.contains("has-submenu")) {
+        if (li.querySelector('[data-search-match="1"]')) {
+          li.style.display = "";
+          return;
+        }
+      }
+      var link = li.querySelector(":scope > a.nav-link[href]");
+      if (link) li.style.display = "none";
+      if (li.classList.contains("has-submenu") && !li.querySelector('[data-search-match="1"]')) {
+        li.style.display = "none";
+      }
+    });
+
+    sidebar.querySelectorAll(".nav-menu .nav-heading").forEach(function (heading) {
+      var next = heading.nextElementSibling;
+      var visible = false;
+      while (next && !next.classList.contains("nav-heading")) {
+        if (next.style.display !== "none") { visible = true; break; }
+        next = next.nextElementSibling;
+      }
+      heading.style.display = visible ? "" : "none";
+    });
+
+    if (sidebarSearchEmpty) { sidebarSearchEmpty.classList.toggle("hidden", matched > 0); sidebarSearchEmpty.style.display = matched > 0 ? "none" : "block"; }
+  }
+
+  if (sidebarSearch) {
+    sidebarSearch.addEventListener("input", function (event) {
+      filterSidebar(event.target.value);
+    });
+    sidebarSearch.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        sidebarSearch.value = "";
+        filterSidebar("");
+      }
+    });
+  }
+
+
   document.querySelectorAll(".sidebar .nav-link.active").forEach(function (active) {
     var submenu = active.closest(".nav-submenu");
     while (submenu) {

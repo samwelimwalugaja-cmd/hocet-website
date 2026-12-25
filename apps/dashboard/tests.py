@@ -53,7 +53,7 @@ from apps.shop.models import Order, Product
 from apps.team.models import StaffMember
 
 from .forms import DEFAULT_CTA, CustomPageSectionForm, EventPhotoForm, StaffProfileForm, TeamForm
-from .models import PageVisit
+from .models import ManualPayment, PageVisit
 from .views import _site_page_entries
 
 User = get_user_model()
@@ -2071,7 +2071,7 @@ class CompactFormTemplateTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "max-h-[78vh]")
         self.assertNotContains(response, "overflow-y-auto")
-        self.assertContains(response, "bg-[#0580c7]")
+        self.assertContains(response, "bg-hocet")
         self.assertContains(response, "md:grid-cols-2")
         self.assertContains(response, "data-live-form")
 
@@ -2089,3 +2089,92 @@ class CompactFormTemplateTests(TestCase):
         ):
             with self.subTest(name=name):
                 self.assertIn(name, form.fields)
+
+
+class ManualPaymentAndSidebarTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.staff = User.objects.create_user(
+            username="manual.staff", password="StrongPass123!", is_staff=True
+        )
+
+    def setUp(self):
+        self.client.force_login(self.staff)
+
+    def test_sidebar_has_leaders_trustees_and_manual_payments_links(self):
+        response = self.client.get(reverse("dashboard:home"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, reverse("dashboard:leader_list"))
+        self.assertContains(response, "Manage Leaders")
+        self.assertContains(response, reverse("dashboard:trustee_list"))
+        self.assertContains(response, "Manage Trustees")
+        self.assertContains(response, reverse("dashboard:manual_payment_list"))
+        self.assertContains(response, "Manual Payments")
+
+    def test_record_manual_payment_creates_paid_order_and_appears_in_lists(self):
+        response = self.client.post(
+            reverse("dashboard:manual_payment_create"),
+            {
+                "name": "John Doe",
+                "phone": "0754123456",
+                "amount": 15000,
+                "payment_method": "m_pesa",
+                "description": "Alilipia Goats 1 Piece",
+            },
+        )
+        self.assertRedirects(response, reverse("dashboard:manual_payment_list"))
+        payment = ManualPayment.objects.get(name="John Doe")
+        self.assertEqual(payment.amount, 15000)
+        self.assertEqual(payment.confirmed_by, self.staff)
+        self.assertIsNotNone(payment.order)
+        order = payment.order
+        self.assertEqual(order.full_name, "John Doe")
+        self.assertEqual(order.phone, "0754123456")
+        self.assertEqual(order.total_price, 15000)
+        self.assertEqual(order.payment_status, Order.PaymentStatus.PAID)
+        self.assertEqual(order.payment_method, Order.PaymentMethod.MANUAL)
+        self.assertTrue(order.order_number.startswith("HOCET-ITEM-"))
+
+        order_list = self.client.get(reverse("dashboard:order_list"))
+        self.assertContains(order_list, order.order_number)
+        self.assertContains(order_list, "Manual Payment")
+        self.assertNotContains(order_list, reverse("dashboard:order_send_sms", kwargs={"pk": order.pk}))
+
+        payments_page = self.client.get(reverse("dashboard:manual_payment_list"))
+        self.assertContains(payments_page, "John Doe")
+        self.assertContains(payments_page, "15000")
+
+        detail = self.client.get(reverse("dashboard:order_detail", kwargs={"pk": order.pk}))
+        self.assertEqual(detail.status_code, 200)
+        self.assertContains(detail, "Alilipia Goats 1 Piece")
+        self.assertContains(detail, "Manual Payment")
+        self.assertContains(detail, reverse("dashboard:order_send_sms", kwargs={"pk": order.pk}))
+
+    @patch("apps.dashboard.views.send_sms", return_value=True)
+    def test_manual_order_can_be_confirmed_and_notified(self, mock_send_sms):
+        payment = ManualPayment.objects.create(
+            name="Jane Doe",
+            phone="0754987654",
+            amount=20000,
+            description="Alilipia mbuzi",
+            confirmed_by=self.staff,
+        )
+        order = Order.objects.create(
+            full_name=payment.name,
+            phone=payment.phone,
+            total_price=payment.amount,
+            payment_method=Order.PaymentMethod.MANUAL,
+            payment_status=Order.PaymentStatus.PAID,
+            delivery_notes=payment.description,
+        )
+        payment.order = order
+        payment.save(update_fields=["order"])
+
+        response = self.client.post(
+            reverse("dashboard:order_confirm", kwargs={"pk": order.pk})
+        )
+        self.assertRedirects(response, reverse("dashboard:order_detail", kwargs={"pk": order.pk}))
+        order.refresh_from_db()
+        self.assertTrue(order.is_fulfilled)
+        self.assertTrue(order.notified_at)
+        self.assertIn("20,000", mock_send_sms.call_args[0][1])

@@ -729,6 +729,49 @@ PAGES = {
             "secondary_url": "core:contact",
         },
     },
+    "about/school-history": {
+        "title": t("Historia ya Shule", "School History"),
+        "eyebrow": t("HOCET Secondary School", "HOCET Secondary School"),
+        "parent": t("Kuhusu Sisi", "About Us"),
+        "parent_url": "core:about",
+        "subtitle": t(
+            "Safari ya HOCET Secondary School tangu kuanzishwa mwaka 2007 hadi leo.",
+            "The story of HOCET Secondary School, from its founding in 2007 to the learning community it is today.",
+        ),
+        "image": "img/news/sample-history.jpg",
+        "image_alt": t("Historia ya HOCET Secondary School", "HOCET Secondary School history"),
+        "intro": {
+            "eyebrow": t("Tangu 2007", "Since 2007"),
+            "heading": t("Shule iliyojengwa kwa malezi, elimu na matumaini", "Rooted in care since 2007"),
+            "paragraphs": [
+                t(
+                    "HOCET Secondary School ilianza mwaka 2007 kama ahadi ya pamoja kati ya HOCET na Kujali International kuwapa watoto yatima na walio hatarini mahali pa kuishi, kujifunza na kukua kwa heshima.",
+                    "HOCET Secondary School began in 2007 as a shared commitment between HOCET and Kujali International to give orphaned and vulnerable children a place to live, learn and grow with dignity.",
+                ),
+                t(
+                    "Kilichoanza kama jamii ndogo ya shule kimekua kuwa shule ya sekondari yenye madarasa, mabweni, chakula, ushauri na miradi ya vitendo. Kila sehemu ya shule imejengwa juu ya wazo moja: mtoto anayejaliwa anaweza kujifunza, na anayejifunza anaweza kujenga maisha yake.",
+                    "What started as a small school community has grown into a full secondary school with classrooms, boarding, meals, guidance and practical projects. Every part of the school is designed around one idea: a child who is cared for can learn, and a child who learns can build an independent future.",
+                ),
+            ],
+        },
+        "facts": [
+            {"label": t("Ilianzishwa", "Founded"), "value": t("2007", "2007")},
+            {"label": t("Usajili", "Registration"), "value": t("S5068", "S5068")},
+            {"label": t("Kituo cha NECTA", "NECTA Centre"), "value": t("S5661", "S5661")},
+            {"label": t("Mahali", "Location"), "value": t("Shungubweni, Dar es Salaam", "Shungubweni, Dar es Salaam")},
+        ],
+        "milestones": {
+            "eyebrow": t("Safari Yetu", "Our Journey"),
+            "heading": t("Hatua muhimu kwa miaka", "Milestones through the years"),
+        },
+        "cta": {
+            "heading": t("Kuwa sehemu ya sura inayofuata", "Be part of the next chapter"),
+            "body": t("Msaada wako unasaidia HOCET kuendelea kutoa elimu, malezi na fursa kwa watoto wanaohitaji zaidi.", "Your support helps HOCET continue providing education, care and opportunity to children who need it most."),
+            "primary_label": t("Changia Sasa", "Donate Now"),
+            "secondary_label": t("Tembelea Shule Yetu", "Visit Our School"),
+        },
+        "sections": [],
+    },
     "about/historia": {
         "title": t("Historia Yetu", "Our History"),
         "eyebrow": t("Kuhusu Sisi", "About Us"),
@@ -1775,6 +1818,29 @@ PAGES = {
             "secondary_url": "shop:list",
         },
     },
+    "get-involved/our-school/staff": {
+        "title": t("Wafanyakazi wa Shule", "School Staffs"),
+        "eyebrow": t("HOCET Secondary School", "HOCET Secondary School"),
+        "parent": t("Shule Yetu", "Our School"),
+        "parent_url": "core:our_school",
+        "subtitle": t(
+            "Kutana na uongozi, walimu na timu ya msaada wanaowatunza na kuwafundisha wanafunzi wetu kila siku.",
+            "Meet the leadership, teachers and support team who care for and educate our students every day.",
+        ),
+        "image": "img/news/sample-classrooms.jpg",
+        "image_alt": t("Wafanyakazi wa HOCET Secondary School", "HOCET Secondary School staff"),
+        "intro": {
+            "eyebrow": t("Watu Wetu", "Our People"),
+            "heading": t("Timu iliyo nyuma ya shule", "The team behind the school"),
+        },
+        "labels": {
+            "leadership": t("Uongozi wa Shule", "School Leadership"),
+            "teachers": t("Walimu", "Teachers"),
+            "support": t("Utawala na Msaada", "Administration & Support"),
+            "count_suffix": t("wafanyakazi wameorodheshwa", "staff members listed"),
+            "empty": t("Wasifu wa wafanyakazi utaonekana hapa baada ya kuongezwa kwenye staff portal.", "Staff profiles will appear here once they are added in the staff portal."),
+        },
+    },
     "get-involved/our-school/projects": {
         "title": t("Miradi ya Shule", "School Projects"),
         "eyebrow": t("HOCET Secondary", "HOCET Secondary"),
@@ -2018,11 +2084,11 @@ PAGES = {
         "image_alt": t("Watoto wa HOCET", "HOCET children"),
     },
     "shop": {
-        "title": t("Bidhaa Zote", "All Products"),
+        "title": t("Duka la HOCET", "HOCET Shop"),
         "eyebrow": t("Duka la HOCET", "HOCET Shop"),
         "subtitle": t(
-            "Bidhaa kutoka shuleni na shambani mwa HOCET — kila ununuzi unasaidia watoto.",
-            "Products from HOCET's school and farm — every purchase supports the children.",
+            "Bidhaa kutoka shuleni na shambani mwa HOCET - kila ununuzi unasaidia watoto.",
+            "Products from HOCET's school and farm - every purchase supports the children.",
         ),
         "image": "img/shop/all.jpg",
         "image_alt": t("Watoto wa HOCET", "HOCET children"),
@@ -2054,6 +2120,27 @@ PAGES = {
             "secondary_label": t("Shule Yetu", "Our School"),
             "secondary_url": "core:our_school",
         },
+    },
+    "shop/products": {
+        "title": t("Bidhaa Zote", "All Products"),
+        "eyebrow": t("Duka la HOCET", "HOCET Shop"),
+        "subtitle": t("Tazama bidhaa zote zinazopatikana dukani mwa HOCET.", "Browse all products available in the HOCET shop."),
+        "image": "img/shop/all.jpg",
+        "image_alt": t("Bidhaa za HOCET", "HOCET products"),
+    },
+    "shop/order-lookup": {
+        "title": t("Angalia Hali ya Oda", "Order Lookup"),
+        "eyebrow": t("Duka la HOCET", "HOCET Shop"),
+        "subtitle": t("Weka namba ya oda yako kuona hali ya malipo na taarifa za oda.", "Enter your order number to see payment status and order details."),
+        "image": "img/shop/merchandise.jpg",
+        "image_alt": t("Oda ya HOCET Shop", "HOCET shop order"),
+    },
+    "shop/track-order": {
+        "title": t("Fuatilia Oda", "Track Order"),
+        "eyebrow": t("Duka la HOCET", "HOCET Shop"),
+        "subtitle": t("Fuatilia oda yako kutoka maandalizi hadi upokeaji au utoaji.", "Track your order from processing to pickup or delivery."),
+        "image": "img/shop/livestock.jpg",
+        "image_alt": t("Ufuatiliaji wa oda", "Order tracking"),
     },
     "shop/farm": {
         "title": t("Mazao ya Kilimo", "Farm Products"),

@@ -7,7 +7,7 @@ website, so page editors and staff-added dropdown links stay in sync.
 from django.urls import NoReverseMatch, reverse
 
 from apps.core.home_content import text_value
-from apps.core.models import CustomPage, NavItem
+from apps.core.models import CustomPage, NavColumn, NavDropdown, NavItem, NavLink
 
 
 def _page(label_key, default, key, editor=None, public_kwargs=None):
@@ -126,29 +126,7 @@ WEBSITE_NAV = [
         "label_key": "nav_involved",
         "label": "Get Involved",
         "icon": "ph-hand-heart",
-        "menu": "involved",
-        "section": "get-involved",
-        "groups": [
-            {
-                "label_key": "nav_group_school",
-                "label": "HOCET SECONDARY",
-                "items": [
-                    _page("nav_school_overview", "School Overview", "our_school", ("page", "get-involved/our-school")),
-                    _page("nav_academic_programs", "Academic Programs", "school_academics", ("page", "our-school/academic-programs")),
-                    _page("nav_teaching_learning", "Teaching & Learning", "school_teaching", ("page", "our-school/teaching-learning")),
-                    _url("nav_school_projects", "School Projects", "school:projects", ("url", "dashboard:school_project_list")),
-                ],
-            },
-            {
-                "label_key": "nav_group_involved",
-                "label": "Support Us",
-                "items": [
-                    _page("nav_volunteer", "Volunteer", "volunteer", ("page", "get-involved/volunteer")),
-                    _page("nav_partner", "Become a Partner", "partner", ("page", "get-involved/partner")),
-                    _page("nav_fundraising", "Fundraising", "fundraising", ("page", "get-involved/fundraising")),
-                ],
-            },
-        ],
+        "groups": [],
     },
     {
         "key": "contact",
@@ -245,6 +223,51 @@ def _dynamic_items(menu):
     return items
 
 
+def _edit_page_url(key):
+    try:
+        return reverse("dashboard:page_edit", kwargs={"page_key": key})
+    except NoReverseMatch:
+        return ""
+
+
+def _edit_page_url(key):
+    try:
+        return reverse("dashboard:page_edit", kwargs={"page_key": key})
+    except NoReverseMatch:
+        return ""
+
+
+def _involved_groups():
+    """Build the Get Involved groups from NavDropdown/NavColumn/NavLink."""
+    dropdown = NavDropdown.objects.filter(slug="involved", is_active=True).first()
+    if dropdown is None:
+        return []
+    # Prefer editing page content when a nav link points to a known public page.
+    try:
+        page_editor_map = {
+            reverse("core:sponsor_child"): "get-involved/sponsor-a-child",
+            reverse("core:partner"): "get-involved/partner",
+            reverse("core:fundraising"): "get-involved/fundraising",
+            reverse("core:volunteer"): "get-involved/volunteer",
+            reverse("core:our_school"): "get-involved/our-school",
+            reverse("school:projects"): "get-involved/our-school/projects",
+        }
+    except NoReverseMatch:
+        page_editor_map = {}
+    groups = []
+    for column in dropdown.columns.filter(is_active=True).order_by("order"):
+        items = []
+        for link in column.links.filter(is_active=True).order_by("order"):
+            editor_url = reverse("dashboard:nav_link_edit", kwargs={"pk": link.pk})
+            public_url = link.url or ""
+            page_key = page_editor_map.get(public_url)
+            if page_key:
+                editor_url = _edit_page_url(page_key)
+            items.append({"label": link.title, "public_url": public_url, "editor_url": editor_url})
+        groups.append({"label": column.title, "items": items})
+    return groups
+
+
 def build_website_navigation():
     """Return the public menu structure with each entry's staff editor URL."""
     result = {}
@@ -254,13 +277,19 @@ def build_website_navigation():
             items = []
             for item in source["items"]:
                 label_key = item.get("label_key")
+                if "editor_url" in item:
+                    editor_url = item["editor_url"]
+                    public_url = item.get("public_url", "")
+                else:
+                    editor_url = _editor_url(item["editor"])
+                    public_url = _public_url(item)
                 items.append(
                     {
                         "label": (text_value(label_key, "") or item["label"])
                         if label_key
                         else item["label"],
-                        "public_url": _public_url(item),
-                        "editor_url": _editor_url(item["editor"]),
+                        "public_url": public_url,
+                        "editor_url": editor_url,
                     }
                 )
             items.extend(_dynamic_items(group.get("menu")))
@@ -278,4 +307,5 @@ def build_website_navigation():
                 }
             )
         result[group["key"]] = groups
+    result["involved"] = _involved_groups()
     return result

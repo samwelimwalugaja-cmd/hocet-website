@@ -19,6 +19,9 @@ class Child(SoftDeleteModel):
     dream = models.CharField(max_length=160, blank=True)
     story = models.TextField(blank=True)
     story_en = models.TextField(blank=True)
+    needs = models.TextField(blank=True)
+    amount_needed = models.PositiveIntegerField(null=True, blank=True)
+    photo = models.ImageField(upload_to="children/", blank=True)
     before_photo = models.ImageField(upload_to="children/", blank=True)
     after_photo = models.ImageField(upload_to="children/", blank=True)
     is_active = models.BooleanField(default=True)
@@ -57,3 +60,41 @@ class Child(SoftDeleteModel):
     @property
     def after_photo_url(self):
         return self._image_url(self.after_photo)
+
+    @property
+    def photo_url(self):
+        return self._image_url(self.photo) or self.after_photo_url or self.before_photo_url
+
+    @property
+    def display_name(self):
+        return self.full_name or self.name
+
+    @property
+    def age_label(self):
+        return f"{self.age} years" if self.age else ""
+
+    @property
+    def monthly_amount_display(self):
+        if self.amount_needed:
+            return f"{self.amount_needed:,.0f}"
+        return "50,000"
+
+    @property
+    def monthly_amount(self):
+        return self.amount_needed or 50000
+
+    @property
+    def annual_amount(self):
+        return self.monthly_amount * 12
+
+    @property
+    def annual_amount_display(self):
+        return f"{self.annual_amount:,.0f}"
+
+    @property
+    def image(self):
+        return self.photo_url
+
+    @property
+    def image_alt(self):
+        return f"{self.display_name} photo"

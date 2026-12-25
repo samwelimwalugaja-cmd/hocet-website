@@ -11,6 +11,18 @@
     <button class="sidebar-close"><i class="ph ph-x"></i></button>
   </div>
 
+  <div class="px-4 pb-3 pt-2 border-b border-white/10">
+    <label for="sidebarNavSearch" class="sr-only">{% translate 'Search sidebar links' %}</label>
+    <div class="relative">
+      <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-white">
+        <i class="ph ph-magnifying-glass text-base"></i>
+      </span>
+      <input id="sidebarNavSearch" type="search" autocomplete="off" placeholder="{% translate 'Search menu...' %}"
+        class="w-full rounded-xl border border-white/15 bg-white/10 py-2.5 pl-12 pr-3 text-sm text-white placeholder:text-white/80 outline-none transition focus:border-sky-300/60 focus:bg-white/15 focus:ring-2 focus:ring-sky-300/20">
+    </div>
+    <p id="sidebarNavSearchEmpty" class="mt-2 hidden text-[11px] text-white/80">{% translate 'No matching menu item.' %}</p>
+  </div>
+
   <nav class="sidebar-nav">
     <ul class="nav-menu">
       <li class="nav-heading"><span>{% translate 'Overview' %}</span></li>
@@ -66,35 +78,7 @@
           <li><a class="nav-link" href="{{ item.editor_url }}" title="{{ item.public_url }}">{{ item.label }}</a></li>
           {% endfor %}
           {% endfor %}
-          <li class="has-submenu">
-            <a class="nav-link" href="#" aria-expanded="false">{% translate 'Page Editors' %}<i class="ph ph-caret-right nav-arrow ms-auto"></i></a>
-            <ul class="nav-submenu">
-              <li><a class="nav-link {% if nav_url_name == 'page_list' %}active{% endif %}" href="{% url 'dashboard:page_list' %}">{% translate 'All Pages' %}</a></li>
-              <li><a class="nav-link {% if nav_url_name == 'about_page_edit' %}active{% endif %}" href="{% url 'dashboard:about_page_edit' %}">{% translate 'About HOCET' %}</a></li>
-              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='about/historia' %}">{% translate 'Our History' %}</a></li>
-              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='about/who-we-are' %}">{% translate 'Who We Are' %}</a></li>
-              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='about/dhamira-na-maono' %}">{% translate 'Mission & Vision' %}</a></li>
-              <li><a class="nav-link {% if nav_url_name == 'purpose_page_edit' %}active{% endif %}" href="{% url 'dashboard:purpose_page_edit' %}">{% translate 'Purpose & Direction' %}</a></li>
-              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='about/takwimu' %}">{% translate 'Our Statistics' %}</a></li>
-              <li><a class="nav-link {% if nav_url_name == 'leader_list' %}active{% endif %}" href="{% url 'dashboard:leader_list' %}">{% translate 'Our Leadership' %}</a></li>
-              <li><a class="nav-link {% if nav_url_name == 'trustee_list' %}active{% endif %}" href="{% url 'dashboard:trustee_list' %}">{% translate 'Board of Trustees' %}</a></li>
-              <li><a class="nav-link {% if nav_url_name == 'legal_document_list' %}active{% endif %}" href="{% url 'dashboard:legal_document_list' %}">{% translate 'Legal & Registration' %}</a></li>
-              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='transparency' %}">{% translate 'Transparency' %}</a></li>
-              <li><a class="nav-link {% if nav_url_name == 'safeguarding_policy_edit' %}active{% endif %}" href="{% url 'dashboard:safeguarding_policy_edit' %}">{% translate 'Child Protection' %}</a></li>
-              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='impact' %}">{% translate 'Our Impact' %}</a></li>
-            </ul>
-          </li>
-          <li class="has-submenu">
-            <a class="nav-link" href="#" aria-expanded="false">{% translate 'Website Sections' %}<i class="ph ph-caret-right nav-arrow ms-auto"></i></a>
-            <ul class="nav-submenu">
-              <li><a class="nav-link {% if nav_section == 'about' %}active{% endif %}" href="{% url 'dashboard:manage_section' section='about' %}">{% translate 'Manage About Us' %}</a></li>
-              <li><a class="nav-link {% if nav_section == 'impact' %}active{% endif %}" href="{% url 'dashboard:manage_section' section='impact' %}">{% translate 'Manage Impact' %}</a></li>
-              <li><a class="nav-link {% if nav_section == 'transparency' %}active{% endif %}" href="{% url 'dashboard:manage_section' section='transparency' %}">{% translate 'Manage Transparency' %}</a></li>
-              <li><a class="nav-link {% if nav_section == 'child-protection' %}active{% endif %}" href="{% url 'dashboard:manage_section' section='child-protection' %}">{% translate 'Manage Child Protection' %}</a></li>
-              <li><a class="nav-link {% if nav_section == 'footer' %}active{% endif %}" href="{% url 'dashboard:manage_section' section='footer' %}">{% translate 'Manage Footer' %}</a></li>
-              <li><a class="nav-link {% if nav_section == 'chatbot' %}active{% endif %}" href="{% url 'dashboard:manage_section' section='chatbot' %}">{% translate 'Manage Chatbot FAQs' %}</a></li>
-            </ul>
-          </li>
+
           <li><a class="nav-link {% if nav_group == 'reports' %}active{% endif %}" href="{% url 'dashboard:report_list' %}">{% translate 'Reports & Publications' %}</a></li>
           <li><a class="nav-link {% if nav_group == 'impact' %}active{% endif %}" href="{% url 'dashboard:impact_list' %}">{% translate 'Our Impact Figures' %}</a></li>
         </ul>
@@ -112,17 +96,7 @@
           <li><a class="nav-link" href="{{ item.editor_url }}" title="{{ item.public_url }}">{{ item.label }}</a></li>
           {% endfor %}
           {% endfor %}
-          <li class="has-submenu">
-            <a class="nav-link" href="#" aria-expanded="false">{% translate 'Page Editors' %}<i class="ph ph-caret-right nav-arrow ms-auto"></i></a>
-            <ul class="nav-submenu">
-              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='programs' %}">{% translate 'Programs & Projects' %}</a></li>
-              <li><a class="nav-link {% if nav_group == 'projects' %}active{% endif %}" href="{% url 'dashboard:project_list' %}">{% translate 'Development Projects' %}</a></li>
-              <li><a class="nav-link {% if nav_url_name == 'child_welfare_edit' %}active{% endif %}" href="{% url 'dashboard:child_welfare_edit' %}">{% translate 'Child Welfare and Care' %}</a></li>
-              <li><a class="nav-link {% if nav_url_name == 'education_support_edit' %}active{% endif %}" href="{% url 'dashboard:education_support_edit' %}">{% translate 'Education Support' %}</a></li>
-              <li><a class="nav-link {% if nav_url_name == 'health_nutrition_edit' %}active{% endif %}" href="{% url 'dashboard:health_nutrition_edit' %}">{% translate 'Health and Nutrition' %}</a></li>
-              <li><a class="nav-link {% if nav_url_name == 'community_outreach_edit' %}active{% endif %}" href="{% url 'dashboard:community_outreach_edit' %}">{% translate 'Community Outreach' %}</a></li>
-            </ul>
-          </li>
+
           <li><a class="nav-link {% if nav_group == 'programs' %}active{% endif %}" href="{% url 'dashboard:program_list' %}">{% translate 'Programs' %}</a></li>
           <li class="has-submenu">
             <a class="nav-link {% if nav_group == 'projects' %}active{% endif %}" href="#" aria-expanded="false">{% translate 'Manage Projects' %}<i class="ph ph-caret-right nav-arrow ms-auto"></i></a>
@@ -167,15 +141,7 @@
           </li>
           <li><a class="nav-link {% if nav_group == 'events' %}active{% endif %}" href="{% url 'dashboard:event_list' %}">{% translate 'Events & Gallery' %}</a></li>
           <li><a class="nav-link" href="{% url 'dashboard:video_list' %}">{% translate 'Video Gallery' %}</a></li>
-          <li class="has-submenu">
-            <a class="nav-link" href="#" aria-expanded="false">{% translate 'Page Editors' %}<i class="ph ph-caret-right nav-arrow ms-auto"></i></a>
-            <ul class="nav-submenu">
-              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='news/announcements' %}">{% translate 'Announcements' %}</a></li>
-              <li><a class="nav-link {% if nav_url_name == 'success_story_list' %}active{% endif %}" href="{% url 'dashboard:success_story_list' %}">{% translate 'Success Stories' %}</a></li>
-              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='news/photo-gallery' %}">{% translate 'Photo Gallery' %}</a></li>
-              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='gallery/matukio' %}">{% translate 'Events' %}</a></li>
-            </ul>
-          </li>
+
           <li><a class="nav-link {% if nav_section == 'news' %}active{% endif %}" href="{% url 'dashboard:manage_section' section='news' %}">{% translate 'Website Section' %}</a></li>
         </ul>
       </li>
@@ -188,36 +154,12 @@
         </a>
         <ul class="nav-submenu">
           {% for group in website_nav.involved %}
+          <li class="nav-heading"><span>{{ group.label }}</span></li>
           {% for item in group.items %}
           <li><a class="nav-link" href="{{ item.editor_url }}" title="{{ item.public_url }}">{{ item.label }}</a></li>
           {% endfor %}
           {% endfor %}
-          <li class="has-submenu">
-            <a class="nav-link" href="#" aria-expanded="false">{% translate 'Page Editors' %}<i class="ph ph-caret-right nav-arrow ms-auto"></i></a>
-            <ul class="nav-submenu">
-              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='get-involved/our-school' %}">{% translate 'Our School' %}</a></li>
-              <li><a class="nav-link {% if nav_group == 'school_projects' %}active{% endif %}" href="{% url 'dashboard:page_edit' page_key='get-involved/our-school/projects' %}">{% translate 'School Projects' %}</a></li>
-              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='our-school/academic-programs' %}">{% translate 'Academic Programs' %}</a></li>
-              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='our-school/teaching-learning' %}">{% translate 'Teaching & Learning' %}</a></li>
-              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='our-school/student-life' %}">{% translate 'Student Life' %}</a></li>
-              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='our-school/admissions' %}">{% translate 'Admissions' %}</a></li>
-              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='our-school/calendar' %}">{% translate 'Academic Calendar' %}</a></li>
-              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='gallery/picha-za-shule' %}">{% translate 'School Photos' %}</a></li>
-              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='gallery/maisha-ya-wanafunzi' %}">{% translate 'Student Gallery' %}</a></li>
-              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='donate' %}">{% translate 'Donate' %}</a></li>
-              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='get-involved/fundraising' %}">{% translate 'Fundraising' %}</a></li>
-              <li><a class="nav-link {% if nav_url_name == 'partner_inquiry_list' %}active{% endif %}" href="{% url 'dashboard:partner_inquiry_list' %}">{% translate 'Partnership Inquiries' %}</a></li>
-              <li><a class="nav-link {% if nav_url_name == 'volunteer_list' %}active{% endif %}" href="{% url 'dashboard:volunteer_list' %}">{% translate 'Volunteer Applications' %}</a></li>
-              <li><a class="nav-link {% if nav_url_name == 'full_sponsorship_list' %}active{% endif %}" href="{% url 'dashboard:full_sponsorship_list' %}">{% translate 'Full Sponsorship Requests' %}</a></li>
-            </ul>
-          </li>
-          <li class="has-submenu">
-            <a class="nav-link" href="#" aria-expanded="false">{% translate 'Website Sections' %}<i class="ph ph-caret-right nav-arrow ms-auto"></i></a>
-            <ul class="nav-submenu">
-              <li><a class="nav-link {% if nav_section == 'school' %}active{% endif %}" href="{% url 'dashboard:manage_section' section='school' %}">{% translate 'Manage School' %}</a></li>
-              <li><a class="nav-link {% if nav_section == 'get-involved' %}active{% endif %}" href="{% url 'dashboard:manage_section' section='get-involved' %}">{% translate 'Manage Get Involved' %}</a></li>
-            </ul>
-          </li>
+
         </ul>
       </li>
 
@@ -241,14 +183,130 @@
         </ul>
       </li>
 
+      <li class="nav-heading"><span>{% translate 'Page Editors' %}</span></li>
+      <li class="nav-item has-submenu">
+        <a class="nav-link {% if nav_url_name == 'page_edit' or nav_url_name == 'about_page_edit' or nav_url_name == 'purpose_page_edit' or nav_url_name == 'child_welfare_edit' or nav_url_name == 'education_support_edit' or nav_url_name == 'health_nutrition_edit' or nav_url_name == 'community_outreach_edit' or nav_url_name == 'safeguarding_policy_edit' %}active{% endif %}" href="#" aria-expanded="false">
+          <span class="nav-icon"><i class="ph ph-files"></i></span>
+          <span class="nav-text">{% translate 'All Page Editors' %}</span>
+          <i class="ph ph-caret-right nav-arrow ms-auto"></i>
+        </a>
+        <ul class="nav-submenu">
+          <li><a class="nav-link {% if nav_url_name == 'page_list' %}active{% endif %}" href="{% url 'dashboard:page_list' %}"><i class="ph ph-squares-four me-2"></i>{% translate 'Manage Pages' %}</a></li>
+          <li class="has-submenu">
+            <a class="nav-link" href="#" aria-expanded="false">{% translate 'About Us' %}<i class="ph ph-caret-right nav-arrow ms-auto"></i></a>
+            <ul class="nav-submenu">
+              <li><a class="nav-link {% if nav_url_name == 'about_page_edit' %}active{% endif %}" href="{% url 'dashboard:about_page_edit' %}">{% translate 'About HOCET' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='about/historia' %}">{% translate 'Our History' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='about/who-we-are' %}">{% translate 'Who We Are' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='about/dhamira-na-maono' %}">{% translate 'Mission & Vision' %}</a></li>
+              <li><a class="nav-link {% if nav_url_name == 'purpose_page_edit' %}active{% endif %}" href="{% url 'dashboard:purpose_page_edit' %}">{% translate 'Purpose & Direction' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='about/takwimu' %}">{% translate 'Our Statistics' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='about/leadership' %}">{% translate 'Our Leadership' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='about/board' %}">{% translate 'Board of Trustees' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='about/legal' %}">{% translate 'Legal & Registration' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='transparency' %}">{% translate 'Transparency' %}</a></li>
+              <li><a class="nav-link {% if nav_url_name == 'safeguarding_policy_edit' %}active{% endif %}" href="{% url 'dashboard:safeguarding_policy_edit' %}">{% translate 'Child Protection' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='impact' %}">{% translate 'Our Impact' %}</a></li>
+            </ul>
+          </li>
+          <li class="has-submenu">
+            <a class="nav-link" href="#" aria-expanded="false">{% translate 'Programs & Projects' %}<i class="ph ph-caret-right nav-arrow ms-auto"></i></a>
+            <ul class="nav-submenu">
+              <li><a class="nav-link {% if nav_url_name == 'child_welfare_edit' %}active{% endif %}" href="{% url 'dashboard:child_welfare_edit' %}">{% translate 'Child Welfare & Care' %}</a></li>
+              <li><a class="nav-link {% if nav_url_name == 'education_support_edit' %}active{% endif %}" href="{% url 'dashboard:education_support_edit' %}">{% translate 'Education Support' %}</a></li>
+              <li><a class="nav-link {% if nav_url_name == 'health_nutrition_edit' %}active{% endif %}" href="{% url 'dashboard:health_nutrition_edit' %}">{% translate 'Health & Nutrition' %}</a></li>
+              <li><a class="nav-link {% if nav_url_name == 'community_outreach_edit' %}active{% endif %}" href="{% url 'dashboard:community_outreach_edit' %}">{% translate 'Community Outreach' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='our-work' %}">{% translate 'Development Projects' %}</a></li>
+            </ul>
+          </li>
+          <li class="has-submenu">
+            <a class="nav-link" href="#" aria-expanded="false">{% translate 'HOCET Secondary' %}<i class="ph ph-caret-right nav-arrow ms-auto"></i></a>
+            <ul class="nav-submenu">
+              <li><a class="nav-link {% if nav_url_name == 'page_edit' and request.resolver_match.kwargs.page_key == 'about/school-history' %}active{% endif %}" href="{% url 'dashboard:page_edit' page_key='about/school-history' %}">{% translate 'School History' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='get-involved/our-school' %}">{% translate 'Our School' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='get-involved/our-school/projects' %}">{% translate 'School Projects' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='our-team' %}">{% translate 'School Staffs' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='our-school/academic-programs' %}">{% translate 'Academic Programs' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='our-school/teaching-learning' %}">{% translate 'Teaching & Learning' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='our-school/student-life' %}">{% translate 'Student Life' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='our-school/admissions' %}">{% translate 'Admissions' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='our-school/calendar' %}">{% translate 'Academic Calendar' %}</a></li>
+            </ul>
+          </li>
+          <li class="has-submenu">
+            <a class="nav-link" href="#" aria-expanded="false">{% translate 'News & Events' %}<i class="ph ph-caret-right nav-arrow ms-auto"></i></a>
+            <ul class="nav-submenu">
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='news' %}">{% translate 'Latest News' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='news/announcements' %}">{% translate 'Announcements' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='news/success-stories' %}">{% translate 'Success Stories' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='gallery/matukio' %}">{% translate 'Events' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='news/photo-gallery' %}">{% translate 'Photo Gallery' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='news/video-gallery' %}">{% translate 'Video Gallery' %}</a></li>
+            </ul>
+          </li>
+          <li class="has-submenu">
+            <a class="nav-link" href="#" aria-expanded="false">{% translate 'Get Involved' %}<i class="ph ph-caret-right nav-arrow ms-auto"></i></a>
+            <ul class="nav-submenu">
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='get-involved/sponsor-a-child' %}">{% translate 'Sponsor a Child' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='get-involved/partner' %}">{% translate 'Become a Partner' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='get-involved/fundraising' %}">{% translate 'Fundraising' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='get-involved/volunteer' %}">{% translate 'Volunteer' %}</a></li>
+            </ul>
+          </li>
+          <li class="has-submenu">
+            <a class="nav-link" href="#" aria-expanded="false">{% translate 'Shop' %}<i class="ph ph-caret-right nav-arrow ms-auto"></i></a>
+            <ul class="nav-submenu">
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='shop' %}">{% translate 'Shop Home' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='shop/products' %}">{% translate 'Products' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='shop/order-lookup' %}">{% translate 'Order Lookup' %}</a></li>
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='shop/track-order' %}">{% translate 'Track Order' %}</a></li>
+            </ul>
+          </li>
+          <li class="has-submenu">
+            <a class="nav-link" href="#" aria-expanded="false">{% translate 'Contact' %}<i class="ph ph-caret-right nav-arrow ms-auto"></i></a>
+            <ul class="nav-submenu">
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='contact' %}">{% translate 'Contact Page' %}</a></li>
+            </ul>
+          </li>
+          <li class="has-submenu">
+            <a class="nav-link" href="#" aria-expanded="false">{% translate 'Donate' %}<i class="ph ph-caret-right nav-arrow ms-auto"></i></a>
+            <ul class="nav-submenu">
+              <li><a class="nav-link" href="{% url 'dashboard:page_edit' page_key='donate' %}">{% translate 'Donate Page' %}</a></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+
+      <li class="nav-heading"><span>{% translate 'Site Tools' %}</span></li>
+      <li class="nav-item has-submenu">
+        <a class="nav-link {% if nav_url_name == 'leader_list' or nav_url_name == 'trustee_list' or nav_url_name == 'legal_document_list' %}active{% endif %}" href="#" aria-expanded="false">
+          <span class="nav-icon"><i class="ph ph-users-three"></i></span>
+          <span class="nav-text">{% translate 'People & Records' %}</span>
+          <i class="ph ph-caret-right nav-arrow ms-auto"></i>
+        </a>
+        <ul class="nav-submenu">
+          <li><a class="nav-link {% if nav_url_name == 'leader_list' %}active{% endif %}" href="{% url 'dashboard:leader_list' %}">{% translate 'Manage Leaders' %}</a></li>
+          <li><a class="nav-link {% if nav_url_name == 'trustee_list' %}active{% endif %}" href="{% url 'dashboard:trustee_list' %}">{% translate 'Manage Trustees' %}</a></li>
+          <li><a class="nav-link {% if nav_url_name == 'legal_document_list' %}active{% endif %}" href="{% url 'dashboard:legal_document_list' %}">{% translate 'Legal Documents' %}</a></li>
+        </ul>
+      </li>
+      <li class="has-submenu">
+        <a class="nav-link" href="#" aria-expanded="false">{% translate 'Website Sections' %}<i class="ph ph-caret-right nav-arrow ms-auto"></i></a>
+        <ul class="nav-submenu">
+          <li><a class="nav-link {% if nav_section == 'about' %}active{% endif %}" href="{% url 'dashboard:manage_section' section='about' %}">{% translate 'Manage About Us' %}</a></li>
+          <li><a class="nav-link {% if nav_section == 'impact' %}active{% endif %}" href="{% url 'dashboard:manage_section' section='impact' %}">{% translate 'Manage Impact' %}</a></li>
+          <li><a class="nav-link {% if nav_section == 'transparency' %}active{% endif %}" href="{% url 'dashboard:manage_section' section='transparency' %}">{% translate 'Manage Transparency' %}</a></li>
+          <li><a class="nav-link {% if nav_section == 'child-protection' %}active{% endif %}" href="{% url 'dashboard:manage_section' section='child-protection' %}">{% translate 'Manage Child Protection' %}</a></li>
+          <li><a class="nav-link {% if nav_section == 'footer' %}active{% endif %}" href="{% url 'dashboard:manage_section' section='footer' %}">{% translate 'Manage Footer' %}</a></li>
+          <li><a class="nav-link {% if nav_section == 'chatbot' %}active{% endif %}" href="{% url 'dashboard:manage_section' section='chatbot' %}">{% translate 'Manage Chatbot FAQs' %}</a></li>
+        </ul>
+      </li>
       <li class="nav-item">
         <a class="nav-link {% if nav_url_name == 'page_edit' and request.resolver_match.kwargs.page_key == 'donate' %}active{% endif %}" href="{% url 'dashboard:page_edit' page_key='donate' %}">
           <span class="nav-icon"><i class="ph ph-heart"></i></span>
           <span class="nav-text">{% translate 'Donate Now' %}</span>
         </a>
       </li>
-
-      <li class="nav-heading"><span>{% translate 'Site Tools' %}</span></li>
       <li class="nav-item">
         <a class="nav-link {% if nav_url_name == 'navigation' %}active{% endif %}" href="{% url 'dashboard:navigation' %}">
           <span class="nav-icon"><i class="ph ph-list"></i></span>
@@ -379,6 +437,14 @@
           <span class="nav-icon"><i class="ph ph-gear"></i></span>
           <span class="nav-text">{% translate 'Settings' %}</span>
         </a>
+      </li>
+      <li class="nav-item">
+        <form method="post" action="{% url 'dashboard:logout' %}">{% csrf_token %}
+          <button type="submit" class="nav-link">
+            <span class="nav-icon"><i class="ph ph-sign-out"></i></span>
+            <span class="nav-text">{% translate 'Logout' %}</span>
+          </button>
+        </form>
       </li>
 
       <li class="nav-heading"><span>{% translate 'Shortcuts' %}</span></li>

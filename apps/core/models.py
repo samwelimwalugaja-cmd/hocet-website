@@ -2113,6 +2113,23 @@ class SuccessStory(SoftDeleteModel):
     def contribution_points(self):
         return self.lines(self.contribution)
 
+    @property
+    def name(self):
+        return self.title
+
+    @name.setter
+    def name(self, value):
+        self.title = value
+
+    @property
+    def is_published(self):
+        return self.status == self.Status.PUBLISHED
+
+    @is_published.setter
+    def is_published(self, value):
+        self.status = self.Status.PUBLISHED if value else self.Status.DRAFT
+
+
 
 class ProgramPageBase(TextAlignModel, models.Model):
     """Shared, staff-editable hero content for programme pages."""

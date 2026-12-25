@@ -176,7 +176,7 @@ class ProductOrderTests(TestCase):
                 )
 
     def test_staff_sees_orders_in_dashboard(self):
-        Order.objects.create(
+        order = Order.objects.create(
             product=self.product,
             full_name="John Doe",
             phone="+255700000002",
@@ -190,7 +190,9 @@ class ProductOrderTests(TestCase):
         self.client.force_login(staff)
         response = self.client.get(reverse("dashboard:order_list"))
         self.assertContains(response, "John Doe")
-        self.assertContains(response, self.product.title)
+        self.assertNotContains(response, self.product.title)
+        detail = self.client.get(reverse("dashboard:order_detail", kwargs={"pk": order.pk}))
+        self.assertContains(detail, self.product.title)
 
     def test_allowed_unit_without_price_still_appears(self):
         self.product.allowed_units = ["kilo", "piece"]
@@ -1509,12 +1511,21 @@ class OrderSmsDashboardTests(TestCase):
         )
         self.client.force_login(self.staff)
         response = self.client.get(reverse("dashboard:order_list"))
-        self.assertContains(response, "Not Sent")
-        self.assertContains(response, "Send SMS")
-        self.assertContains(response, "SMS Sent")
-        self.assertContains(
+        self.assertNotContains(response, "Send SMS")
+        self.assertNotContains(
             response, reverse("dashboard:order_send_sms", kwargs={"pk": not_sent.pk})
         )
+        detail = self.client.get(
+            reverse("dashboard:order_detail", kwargs={"pk": not_sent.pk})
+        )
+        self.assertContains(detail, "Send SMS")
+        self.assertContains(
+            detail, reverse("dashboard:order_send_sms", kwargs={"pk": not_sent.pk})
+        )
+        sent_detail = self.client.get(
+            reverse("dashboard:order_detail", kwargs={"pk": sent.pk})
+        )
+        self.assertContains(sent_detail, "SMS Sent")
         self.assertNotContains(
-            response, reverse("dashboard:order_send_sms", kwargs={"pk": sent.pk})
+            sent_detail, reverse("dashboard:order_send_sms", kwargs={"pk": sent.pk})
         )

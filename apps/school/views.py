@@ -19,44 +19,25 @@ def school_projects(request):
 
 
 def school_staff(request):
+    page = dict(get_page("get-involved/our-school/staff") or {})
+    page.setdefault("title", "School Staffs")
+    page.setdefault("eyebrow", "HOCET Secondary School")
+    page.setdefault("subtitle", "Meet the leadership, teachers and support team who care for and educate our students every day.")
+    page.setdefault("image", "img/news/sample-classrooms.jpg")
+    page.setdefault("image_alt", "HOCET Secondary School staff")
+    page.setdefault("parent", "Our School")
+    page.setdefault("parent_url", "core:our_school")
+    labels = page.get("labels") or {}
     staff = StaffMember.objects.filter(is_active=True)
     groups = [
-        {
-            "key": "leadership",
-            "label": "School Leadership",
-            "members": staff.filter(group=StaffMember.Group.SCHOOL_LEADERSHIP),
-        },
-        {
-            "key": "teachers",
-            "label": "Teachers",
-            "members": staff.filter(group=StaffMember.Group.TEACHER),
-        },
-        {
-            "key": "support",
-            "label": "Administration & Support",
-            "members": staff.filter(group=StaffMember.Group.HEADQUARTERS),
-        },
+        {"key": "leadership", "label": labels.get("leadership", "School Leadership"), "members": staff.filter(group=StaffMember.Group.SCHOOL_LEADERSHIP)},
+        {"key": "teachers", "label": labels.get("teachers", "Teachers"), "members": staff.filter(group=StaffMember.Group.TEACHER)},
+        {"key": "support", "label": labels.get("support", "Administration & Support"), "members": staff.filter(group=StaffMember.Group.HEADQUARTERS)},
     ]
-    page = {
-        "title": "School Staffs",
-        "eyebrow": "HOCET Secondary School",
-        "subtitle": (
-            "Meet the leadership, teachers and support team who care for and "
-            "educate our students every day."
-        ),
-        "image": "img/news/sample-classrooms.jpg",
-        "image_alt": "HOCET Secondary School staff",
-        "parent": "Our School",
-        "parent_url": "core:our_school",
-    }
     return render(
         request,
         "school/staff.html",
-        {
-            "page": page,
-            "groups": groups,
-            "total_staff": staff.count(),
-        },
+        {"page": page, "groups": groups, "total_staff": staff.count()},
     )
 
 

@@ -46,7 +46,7 @@
                 </div>
                 <div class="flex items-center justify-between gap-4 border-b border-hocet/15 pb-3">
                     <dt class="text-ink/55">{{ ui.order_product_col }}</dt>
-                    <dd class="font-semibold text-ink">{{ order.product.title }}</dd>
+                    <dd class="font-semibold text-ink">{{ order.product.title|default:"Manual Payment" }}</dd>
                 </div>
                 <div class="flex items-center justify-between gap-4 border-b border-hocet/15 pb-3">
                     <dt class="text-ink/55">{{ ui.quantity }}</dt>

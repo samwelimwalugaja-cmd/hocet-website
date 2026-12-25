@@ -14,9 +14,9 @@
             <div class="flex items-center gap-5">
                 <img src="{{ site_settings.school_logo_url }}" alt="HOCET Secondary School logo" class="h-16 w-16 rounded-2xl bg-white object-contain p-1 ring-1 ring-slate-100">
                 <div>
-                    <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">{% translate "Our People" %}</p>
-                    <h2 class="mt-1 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{% translate "The team behind the school" %}</h2>
-                    <p class="mt-1 text-sm text-ink/60">{{ total_staff }} {% translate "staff members listed" %}</p>
+                    <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-hocet">{{ page.intro.eyebrow|default:_("Our People") }}</p>
+                    <h2 class="mt-1 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{{ page.intro.heading|default:_("The team behind the school") }}</h2>
+                    <p class="mt-1 text-sm text-ink/60">{{ total_staff }} {{ page.labels.count_suffix|default:_("staff members listed") }}</p>
                 </div>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -57,7 +57,7 @@
 {% if not total_staff %}
 <section class="bg-white py-16">
     <div class="mx-auto max-w-3xl px-4 text-center">
-        <p class="rounded-3xl border border-dashed border-hocet/20 bg-hocet-soft/40 px-6 py-14 text-sm font-medium text-ink/60">{% translate "Staff profiles will appear here once they are added in the staff portal." %}</p>
+        <p class="rounded-3xl border border-dashed border-hocet/20 bg-hocet-soft/40 px-6 py-14 text-sm font-medium text-ink/60">{{ page.labels.empty|default:_("Staff profiles will appear here once they are added in the staff portal.") }}</p>
     </div>
 </section>
 {% endif %}

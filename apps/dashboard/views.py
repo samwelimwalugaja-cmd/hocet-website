@@ -14,7 +14,8 @@ from django.contrib.auth.views import LoginView
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.core.files import File
-from django.db.models import Count, Q
+from django.db import transaction
+from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncDate
 from django.http import Http404, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -141,6 +142,7 @@ from .forms import (
     ImpactStatForm,
     LeaderForm,
     LegalDocumentForm,
+    ManualPaymentForm,
     NavColumnForm,
     NavDropdownForm,
     NavItemForm,
@@ -172,7 +174,7 @@ from .forms import (
     TrusteeForm,
     VideoForm,
 )
-from .models import PageVisit
+from .models import ManualPayment, PageVisit
 
 
 class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
@@ -2652,7 +2654,7 @@ class OrderManageView(StaffRequiredMixin, SearchableMixin, ListView):
     model = Order
     template_name = "dashboard/order_list.html"
     context_object_name = "orders"
-    search_fields = ("full_name", "phone", "product__title")
+    search_fields = ("full_name", "phone", "product__title", "delivery_notes")
 
     def get_queryset(self):
         queryset = super().get_queryset().select_related("product")
@@ -2688,6 +2690,7 @@ class OrderManageView(StaffRequiredMixin, SearchableMixin, ListView):
                 Order.PaymentStatus.PENDING_CONFIRMATION,
             ],
         ).count()
+        context["manual_payment_form"] = ManualPaymentForm()
         return context
 
 
@@ -2704,15 +2707,23 @@ class OrderDetailView(StaffRequiredMixin, DetailView):
         context["page"] = PAGES["orders-manage"]
         context["fulfillment_statuses"] = Order.FulfillmentStatus.choices
         context["delivery_form"] = OrderDeliveryForm(instance=self.object)
+        context["manual_payment_form"] = ManualPaymentForm()
         return context
 
 
 def send_order_confirmation(order):
     """Notify the customer by SMS and record whether it was delivered."""
-    message = (
-        f"Hello {order.full_name}, your order of {order.product.title} "
-        f"({order.quantity_display}) has been confirmed. Thank you for supporting HOCET."
-    )
+    if order.is_manual_payment:
+        detail = order.delivery_notes or f"{order.total_price:,} TZS"
+        message = (
+            f"Hello {order.full_name}, we have received your manual payment of "
+            f"{order.total_price:,} TZS ({detail}). Thank you for supporting HOCET."
+        )
+    else:
+        message = (
+            f"Hello {order.full_name}, your order of {order.product.title} "
+            f"({order.quantity_display}) has been confirmed. Thank you for supporting HOCET."
+        )
     sent = send_sms(order.phone, message)
     if sent:
         order.notified_at = timezone.now()
@@ -2891,6 +2902,94 @@ class OrderSendSMSView(StaffRequiredMixin, View):
         if request.POST.get("next") == "list":
             return redirect("dashboard:order_list")
         return redirect("dashboard:order_detail", pk=order.pk)
+
+
+class ManualPaymentManageView(StaffRequiredMixin, SearchableMixin, ListView):
+    model = ManualPayment
+    template_name = "dashboard/manual_payment_list.html"
+    context_object_name = "payments"
+    search_fields = ("name", "phone", "description", "payment_method")
+
+    def get_queryset(self):
+        return super().get_queryset().select_related("confirmed_by", "order")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {
+            "title": "Manual Payments",
+            "subtitle": "Payments received outside online checkout, recorded and confirmed by staff.",
+        }
+        context["form"] = ManualPaymentForm()
+        context["payment_methods"] = ManualPayment.PaymentMethod.choices
+        context["total_amount"] = (
+            self.get_queryset().aggregate(total=Sum("amount"))["total"] or 0
+        )
+        return context
+
+
+class ManualPaymentCreateView(StaffRequiredMixin, CreateView):
+    model = ManualPayment
+    form_class = ManualPaymentForm
+    template_name = "dashboard/form.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {
+            "title": "Record Manual Payment",
+            "subtitle": "Confirm a payment received by phone, bank or in person.",
+        }
+        context["form_heading"] = "Record Manual Payment"
+        context["cancel_url"] = reverse("dashboard:manual_payment_list")
+        return context
+
+    def form_valid(self, form):
+        payment = form.save(commit=False)
+        payment.confirmed_by = self.request.user
+        with transaction.atomic():
+            payment.save()
+            order = Order.objects.create(
+                product=None,
+                full_name=payment.name,
+                phone=payment.phone,
+                address="",
+                preferred_date=None,
+                quantity=1,
+                unit_price=payment.amount,
+                total_price=payment.amount,
+                payment_method=Order.PaymentMethod.MANUAL,
+                payment_status=Order.PaymentStatus.PAID,
+                azampay_transaction_id=f"MANUAL-{payment.pk}",
+                paid_at=timezone.now(),
+                delivery_notes=payment.description,
+            )
+            payment.order = order
+            payment.save(update_fields=["order"])
+        messages.success(
+            self.request,
+            f"Manual payment of {payment.amount:,} TZS recorded and added to Manage Orders.",
+        )
+        if self.request.POST.get("next") == "order_list":
+            return redirect("dashboard:order_list")
+        return redirect("dashboard:manual_payment_list")
+
+    def form_invalid(self, form):
+        messages.error(self.request, "Please correct the errors below and try again.")
+        return super().form_invalid(form)
+
+
+class ManualPaymentDeleteView(StaffRequiredMixin, SoftDeleteMixin, DeleteView):
+    model = ManualPayment
+    template_name = "dashboard/confirm_delete.html"
+    success_message = "Manual payment moved to trash."
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page"] = {"title": self.success_message}
+        context["cancel_url"] = reverse("dashboard:manual_payment_list")
+        return context
+
+    def get_success_url(self):
+        return reverse("dashboard:manual_payment_list")
 
 
 class CardPaymentManageView(StaffRequiredMixin, SearchableMixin, ListView):
@@ -3291,13 +3390,14 @@ TRASH_MODELS = {
     "team": (StaffMember, "dashboard:team_list", "full_name"),
     "child": (Child, "dashboard:child_list", "full_name"),
     "order": (Order, "dashboard:order_list", "full_name"),
+    "manual_payment": (ManualPayment, "dashboard:manual_payment_list", "name"),
     "message": (ContactMessage, "dashboard:contact_list", "subject"),
     "report": (Report, "dashboard:report_list", "title"),
     "impact": (ImpactStat, "dashboard:impact_list", "label"),
     "program": (Program, "dashboard:program_list", "title"),
     "video": (Video, "dashboard:video_list", "title"),
-    "leader": (Leader, "dashboard:team_list", "name"),
-    "trustee": (Trustee, "dashboard:team_list", "name"),
+    "leader": (Leader, "dashboard:leader_list", "name"),
+    "trustee": (Trustee, "dashboard:trustee_list", "name"),
     "legal_document": (LegalDocument, "dashboard:legal_document_list", "name"),
     "partner_inquiry": (PartnershipInquiry, "dashboard:partner_inquiry_list", "full_name"),
     "success_story": (SuccessStory, "dashboard:success_story_list", "title"),
@@ -3674,11 +3774,18 @@ MANAGE_SECTIONS = {
                 ],
             },
             {
+                "title": "People & Governance",
+                "links": [
+                    _manager("Manage Leaders", "dashboard:leader_list", "Add, edit or remove profiles on the Leadership page.", "ph-users"),
+                    _manager("Manage Trustees", "dashboard:trustee_list", "Add, edit or remove profiles on the Board of Trustees page.", "ph-shield"),
+                    _manager("Team & Leadership", "dashboard:team_list", "People shown on leadership and staff pages.", "ph-users"),
+                ],
+            },
+            {
                 "title": "Shared Settings",
                 "links": [
                     _manager("Core Values", "dashboard:homepage", "Edit the seven core values from the homepage editor.", "ph-heart"),
                     _manager("Legal Numbers", "dashboard:settings", "Trusteeship Ref 3140, TIN 104626890, School Reg S5068.", "ph-file-text"),
-                    _manager("Team & Leadership", "dashboard:team_list", "People shown on leadership and staff pages.", "ph-users"),
                 ],
             },
         ],
@@ -3768,6 +3875,7 @@ MANAGE_SECTIONS = {
                     _manager("Add News", "dashboard:news_create", "Publish a new article.", "ph-plus"),
                     _editor("news/announcements", "Announcements", "Official notices and updates."),
                     _editor("news/success-stories", "Success Stories", "Approved impact stories."),
+                    _manager("Manage Success Stories", "dashboard:success_story_list", "Add, edit or delete stories and their before/after photos.", "ph-star"),
                 ],
             },
             {
@@ -3782,6 +3890,7 @@ MANAGE_SECTIONS = {
         ],
         "stats": [
             {"label": "News posts", "model": Post},
+            {"label": "Success stories", "model": SuccessStory},
             {"label": "Event albums", "model": EventAlbum},
             {"label": "Videos", "model": Video},
         ],

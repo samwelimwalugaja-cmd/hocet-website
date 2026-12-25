@@ -133,6 +133,10 @@ def _child(
         "needs": CHILD_NEEDS,
         "monthly_amount": MONTHLY_AMOUNT,
         "annual_amount": ANNUAL_AMOUNT,
+        "monthly_amount_display": f"{MONTHLY_AMOUNT:,.0f}",
+        "annual_amount_display": f"{ANNUAL_AMOUNT:,.0f}",
+        "display_name": t(full_name, full_name),
+        "age_label": t(f"{age} years", f"{age} years"),
     }
 
 

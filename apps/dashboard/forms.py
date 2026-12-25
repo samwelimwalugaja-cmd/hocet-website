@@ -77,12 +77,17 @@ from apps.school.models import SchoolMilestone, SchoolProject
 from apps.shop.models import Order, Product, ShopCategory
 from apps.team.models import StaffMember
 
+from .models import ManualPayment
+
 
 TEXT = "form-control"
 SELECT = "form-select"
 TEXTAREA = "form-control"
 CHECKBOX = "form-check-input"
 FILE = "form-control"
+MANUAL_INPUT = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-ink placeholder:text-slate-400 focus:border-hocet focus:outline-none focus:ring-2 focus:ring-hocet/20"
+MANUAL_SELECT = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-ink focus:border-hocet focus:outline-none focus:ring-2 focus:ring-hocet/20"
+MANUAL_TEXTAREA = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-ink placeholder:text-slate-400 focus:border-hocet focus:outline-none focus:ring-2 focus:ring-hocet/20"
 
 DEFAULT_IMAGE_SIZE_LIMIT = 500
 IMAGE_SIZE_LIMITS = {
@@ -965,6 +970,9 @@ class ChildForm(HelpTextMixin, AutoTranslateMixin, LiveValidationMixin, forms.Mo
             "quote",
             "dream",
             "story",
+            "needs",
+            "amount_needed",
+            "photo",
             "before_photo",
             "after_photo",
             "is_active",
@@ -983,6 +991,9 @@ class ChildForm(HelpTextMixin, AutoTranslateMixin, LiveValidationMixin, forms.Mo
             "quote": forms.Textarea(attrs={"class": TEXTAREA, "rows": 3}),
             "dream": forms.TextInput(attrs={"class": TEXT}),
             "story": forms.Textarea(attrs={"class": TEXTAREA, "rows": 8}),
+            "needs": forms.Textarea(attrs={"class": TEXTAREA, "rows": 4, "placeholder": "Education, food, health care, shelter..."}),
+            "amount_needed": forms.NumberInput(attrs={"class": TEXT, "min": 0, "placeholder": "50000"}),
+            "photo": forms.ClearableFileInput(attrs={"class": FILE}),
             "before_photo": forms.ClearableFileInput(attrs={"class": FILE}),
             "after_photo": forms.ClearableFileInput(attrs={"class": FILE}),
             "is_active": forms.CheckboxInput(attrs={"class": CHECKBOX}),
@@ -2520,6 +2531,12 @@ class SuccessStoryForm(LiveValidationMixin, forms.ModelForm):
             "published_at": forms.DateInput(attrs={"class": TEXT, "type": "date"}),
             "order": forms.NumberInput(attrs={"class": TEXT}),
         }
+        labels = {
+            "title": "Name",
+            "status": "Published",
+            "before_image": "Before HOCET image",
+            "after_image": "After HOCET image",
+        }
 
 
 class SchoolMilestoneForm(HelpTextMixin, LiveValidationMixin, forms.ModelForm):
@@ -2585,3 +2602,36 @@ class CommunityOutreachPageForm(
     class Meta:
         model = CommunityOutreachPage
         fields = "__all__"
+
+
+class ManualPaymentForm(LiveValidationMixin, forms.ModelForm):
+    class Meta:
+        model = ManualPayment
+        fields = ("name", "phone", "amount", "payment_method", "description")
+        widgets = {
+            "name": forms.TextInput(
+                attrs={"class": MANUAL_INPUT, "placeholder": "Example: John Doe"}
+            ),
+            "phone": forms.TextInput(
+                attrs={"class": MANUAL_INPUT, "placeholder": "Example: 0754 123 456"}
+            ),
+            "amount": forms.NumberInput(
+                attrs={"class": MANUAL_INPUT, "min": 1, "placeholder": "Example: 15000"}
+            ),
+            "payment_method": forms.Select(attrs={"class": MANUAL_SELECT}),
+            "description": forms.Textarea(
+                attrs={
+                    "class": MANUAL_TEXTAREA,
+                    "rows": 3,
+                    "placeholder": "Example: Alilipia Goats 1 Piece",
+                }
+            ),
+        }
+        labels = {
+            "name": "Full name",
+            "phone": "Phone number",
+            "amount": "Amount paid (TZS)",
+            "payment_method": "Payment method",
+            "description": "Description",
+        }
+

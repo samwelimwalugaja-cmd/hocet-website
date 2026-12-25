@@ -10,6 +10,10 @@
       <h5 class="dash-card-title">{{ page.title }}</h5>
       <span class="dash-card-subtitle">{{ page.subtitle }}</span>
     </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'dashboard:manual_payment_list' %}" class="btn btn-outline-secondary"><i class="ph ph-hand-coins me-1"></i> {% translate 'Manual Payments' %}</a>
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#manualPaymentModal"><i class="ph ph-plus me-1"></i> {% translate 'Record Manual Payment' %}</button>
+    </div>
   </div>
   <div class="card-body border-bottom">
     <form class="search-form d-flex flex-wrap gap-2 align-items-center" method="get" action="">
@@ -35,99 +39,55 @@
     </form>
   </div>
   <div class="card-body p-0">
-    <div class="table-responsive">
-      <table class="table align-middle">
+    <div class="overflow-x-auto">
+      <table class="table align-middle text-sm w-full">
         <thead>
           <tr>
-            <th>{% translate 'Order' %}</th>
-            <th>{{ ui.order_customer }}</th>
-            <th>{{ ui.order_product_col }}</th>
-            <th>{% translate 'Payment Method' %}</th>
-            <th>{% translate 'Payment' %}</th>
-            <th>{% translate 'Fulfilment' %}</th>
-            <th>{% translate 'SMS Status' %}</th>
-            <th class="text-end">{{ ui.news_actions }}</th>
+            <th class="px-4 py-3 text-xs font-bold text-ink/60">{% translate 'Order' %}</th>
+            <th class="px-4 py-3 text-xs font-bold text-ink/60">{{ ui.order_customer }}</th>
+            <th class="px-4 py-3 text-xs font-bold text-ink/60">{% translate 'Amount' %}</th>
+            <th class="px-4 py-3 text-xs font-bold text-ink/60">{% translate 'Payment' %}</th>
+            <th class="px-4 py-3 text-xs font-bold text-ink/60">{% translate 'Fulfilment' %}</th>
           </tr>
         </thead>
         <tbody>
           {% for order in orders %}
           <tr>
-            <td>
-              <div class="table-user-name">{{ order.order_number|default:order.pk }}</div>
-              <div class="table-user-email">{{ order.created_at|date:"d M Y, H:i" }}</div>
+            <td class="px-4 py-3">
+              <a href="{% url 'dashboard:order_detail' pk=order.pk %}" class="font-semibold text-hocet hover:underline">{{ order.order_number|default:order.pk }}</a>
+              <div class="text-xs text-ink/50">{{ order.created_at|date:"d M Y, H:i" }}</div>
             </td>
-            <td><div class="table-user-name">{{ order.full_name }}</div><div class="table-user-email">{{ order.phone }}</div></td>
-            <td><div class="table-user-name">{{ order.product.title }}</div><div class="table-user-email">{{ order.quantity_display }} - {{ order.total_price }} TZS</div></td>
-            <td>
-              {% if order.payment_method == 'mobile_money' %}
-              <span class="badge badge-soft-info"><i class="ph ph-device-mobile me-1"></i>{% translate 'Mobile Money' %}</span>
-              <div class="table-user-email mt-1">M-Pesa / Airtel / Tigo</div>
-              {% else %}
-              <span class="badge badge-soft-success"><i class="ph ph-credit-card me-1"></i>{% translate 'Card (Visa/MasterCard)' %}</span>
-              {% endif %}
+            <td class="px-4 py-3">
+              <div class="font-semibold text-ink">{{ order.full_name }}</div>
+              <div class="text-xs text-ink/50">{{ order.phone }}</div>
             </td>
-            <td>
-              {% if order.payment_status == 'paid' %}<span class="badge badge-soft-success">{% translate 'Paid' %}</span>
-              {% elif order.payment_status == 'pending_confirmation' %}<span class="badge badge-soft-warning">{% translate 'Awaiting confirmation' %}</span>
-              {% elif order.payment_status == 'failed' %}<span class="badge badge-soft-danger">{% translate 'Failed' %}</span>
-              {% else %}<span class="badge badge-soft-warning">{% translate 'Pending' %}</span>{% endif %}
-              {% if order.payment_method == 'mobile_money' and order.payment_status != 'paid' %}
-              <span class="badge badge-soft-info d-block mt-1">{% translate 'Automatic (mobile money)' %}</span>
-              {% elif order.payment_status != 'paid' %}
-              <span class="badge badge-soft-secondary d-block mt-1">{% translate 'Needs staff confirmation' %}</span>
-              {% endif %}
-              {% if order.azampay_transaction_id %}<div class="table-user-email mt-1">{{ order.azampay_transaction_id }}</div>{% endif %}
+            <td class="px-4 py-3 font-semibold text-ink">{{ order.total_price }} TZS</td>
+            <td class="px-4 py-3">
+              <div class="d-flex flex-wrap gap-1 align-items-center">
+                {% if order.is_manual_payment %}
+                <span class="inline-flex items-center gap-1 rounded-full bg-hocet-soft px-2.5 py-1 text-[11px] font-semibold text-hocet-dark"><i class="ph ph-hand-coins"></i> {% translate 'Manual Payment' %}</span>
+                {% endif %}
+                {% if order.payment_status == 'paid' %}<span class="badge badge-soft-success">{% translate 'Paid' %}</span>
+                {% elif order.payment_status == 'pending_confirmation' %}<span class="badge badge-soft-warning">{% translate 'Awaiting confirmation' %}</span>
+                {% elif order.payment_status == 'failed' %}<span class="badge badge-soft-danger">{% translate 'Failed' %}</span>
+                {% else %}<span class="badge badge-soft-warning">{% translate 'Pending' %}</span>{% endif %}
+              </div>
+              {% if order.azampay_transaction_id %}<div class="mt-1 text-xs text-ink/50">{{ order.azampay_transaction_id }}</div>{% endif %}
             </td>
-            <td>
+            <td class="px-4 py-3">
               {% if order.fulfillment_status == 'delivered' %}<span class="badge badge-soft-success">{% translate 'Delivered' %}</span>
               {% elif order.fulfillment_status == 'processing' %}<span class="badge badge-soft-info">{% translate 'Processing' %}</span>
               {% else %}<span class="badge badge-soft-secondary">{% translate 'Pending' %}</span>{% endif %}
-              {% if order.notified_at %}<span class="badge badge-soft-info d-block mt-1" title="{{ order.notified_at|date:'d M Y, H:i' }}"><i class="ph ph-chat-teardrop-text me-1"></i>{% translate 'Order SMS sent' %}</span>{% endif %}
-            </td>
-            <td>
-              {% if order.sms_sent %}
-              <span class="badge badge-soft-success">{% translate 'Sent' %}</span>
-              <button type="button" class="mt-1 inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold text-white opacity-70" style="background-color:#94a3b8" disabled>
-                <i class="ph ph-chat-teardrop-text"></i> {% translate 'SMS Sent' %}
-              </button>
-              {% else %}
-              <span class="badge badge-soft-warning">{% translate 'Not Sent' %}</span>
-              <form method="post" action="{% url 'dashboard:order_send_sms' pk=order.pk %}" class="mt-1">{% csrf_token %}
-                <input type="hidden" name="next" value="list">
-                <button type="submit" class="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold text-white transition-opacity hover:opacity-90" style="background-color:#0580c7">
-                  <i class="ph ph-chat-teardrop-text"></i> {% translate 'Send SMS' %}
-                </button>
-              </form>
-              {% endif %}
-            </td>
-            <td class="text-end">
-              <div class="d-flex justify-content-end gap-2 flex-wrap">
-                <a href="{% url 'dashboard:order_detail' pk=order.pk %}" class="btn btn-sm btn-outline-primary"><i class="ph ph-eye me-1"></i> {% translate 'View Details' %}</a>
-                {% if order.payment_status != 'paid' and order.payment_method != 'mobile_money' %}
-                <form method="post" action="{% url 'dashboard:order_mark_paid' pk=order.pk %}">{% csrf_token %}
-                  <button type="submit" class="btn btn-sm btn-success"><i class="ph ph-currency-circle-dollar me-1"></i> {% translate 'Confirm Payment' %}</button>
-                </form>
-                {% elif order.payment_status == 'paid' %}
-                {% if order.fulfillment_status != 'processing' and order.fulfillment_status != 'delivered' %}
-                <form method="post" action="{% url 'dashboard:order_status' pk=order.pk status='processing' %}">{% csrf_token %}
-                  <button type="submit" class="btn btn-sm btn-primary"><i class="ph ph-package me-1"></i> {% translate 'Processing' %}</button>
-                </form>
-                {% endif %}
-                {% if order.fulfillment_status != 'delivered' %}
-                <form method="post" action="{% url 'dashboard:order_status' pk=order.pk status='delivered' %}">{% csrf_token %}
-                  <button type="submit" class="btn btn-sm btn-outline-success"><i class="ph ph-truck me-1"></i> {% translate 'Delivered' %}</button>
-                </form>
-                {% endif %}
-                {% endif %}
-              </div>
+              {% if order.notified_at %}<div class="mt-1"><span class="badge badge-soft-info" title="{{ order.notified_at|date:'d M Y, H:i' }}"><i class="ph ph-chat-teardrop-text me-1"></i>{% translate 'Order SMS sent' %}</span></div>{% endif %}
             </td>
           </tr>
           {% empty %}
-          <tr><td colspan="8" class="text-center text-muted py-5">{{ ui.news_manage_empty }}</td></tr>
+          <tr><td colspan="5" class="text-center text-muted py-5">{{ ui.news_manage_empty }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   </div>
 </div>
+{% include "dashboard/partials/manual_payment_modal.html" with form=manual_payment_form modal_next="order_list" %}
 {% endblock %}

@@ -56,6 +56,12 @@ def dashboard_context(request):
         group = "contacts"
     elif url_name.startswith("team"):
         group = "team"
+    elif url_name.startswith("leader"):
+        group = "leaders"
+    elif url_name.startswith("trustee"):
+        group = "trustees"
+    elif url_name.startswith("manual_payment"):
+        group = "manual_payments"
     elif url_name.startswith("child"):
         group = "children"
     elif url_name in ("profile", "settings"):

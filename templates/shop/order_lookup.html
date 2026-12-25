@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% load static i18n %}
+{% load static i18n content_tags %}
 
 {% block title %}{% translate "Order Lookup" %} | HOCET Shop{% endblock %}
 {% block meta_description %}{% translate "Check the status of your HOCET Shop order using your order number." %}{% endblock %}
 
 {% block content %}
 <section class="relative isolate overflow-hidden bg-[#02263c] py-14 sm:py-16">
-    <img src="{% static 'img/shop/merchandise.jpg' %}" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover object-center opacity-40">
+    <img src="{% if page.image %}{{ page.image|page_image }}{% else %}{% static 'img/shop/merchandise.jpg' %}{% endif %}" alt="{{ page.image_alt|default:'' }}" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover object-center opacity-40">
     <div class="absolute inset-0 bg-gradient-to-br from-[#02263c]/95 via-[#04557f]/85 to-[#0580c7]/55" aria-hidden="true"></div>
     <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-20 [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]" aria-hidden="true"></div>
     <div class="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-hocet/30 blur-3xl" aria-hidden="true"></div>
@@ -14,12 +14,11 @@
         <nav class="flex flex-wrap items-center gap-2 text-[11px] font-medium text-white/70" aria-label="{% translate 'Breadcrumb' %}">
             <a href="{% url 'shop:list' %}" class="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 backdrop-blur transition-colors hover:bg-white/20 hover:text-white">{% translate "HOCET Shop" %}</a>
             <span class="text-white/40" aria-hidden="true">/</span>
-            <span class="rounded-full bg-white/15 px-3 py-1.5 text-white backdrop-blur">{% translate "Order Lookup" %}</span>
+            <span class="rounded-full bg-white/15 px-3 py-1.5 text-white backdrop-blur">{{ page.title|default:_('Order Lookup') }}</span>
         </nav>
-        <h1 class="mt-6 text-balance font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">{% translate "Check Your Order Status" %}</h1>
-        <p class="mt-4 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base">
-            {% translate "Enter the order number from your invoice or confirmation message to see your payment status, expiry date and order details." %}
-        </p>
+        <p class="mt-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white/85 backdrop-blur">{{ page.eyebrow|default:_('HOCET Shop') }}</p>
+        <h1 class="mt-4 text-balance font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">{{ page.title|default:_('Check Your Order Status') }}</h1>
+        <p class="mt-4 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base">{{ page.subtitle|default:_('Enter the order number from your invoice or confirmation message to see your payment status, expiry date and order details.') }}</p>
     </div>
 </section>
 

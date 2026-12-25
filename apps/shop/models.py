@@ -286,6 +286,7 @@ class Order(SoftDeleteModel):
     class PaymentMethod(models.TextChoices):
         MOBILE_MONEY = "mobile_money", "Mobile Money (AzamPay)"
         CARD = "card", "Card (Visa/MasterCard)"
+        MANUAL = "manual", "Manual Payment"
 
     class PaymentStatus(models.TextChoices):
         PENDING = "pending", "Pending"
@@ -306,12 +307,14 @@ class Order(SoftDeleteModel):
         DELIVERED = "delivered", "Delivered"
         CANCELLED = "cancelled", "Cancelled"
 
-    product = models.ForeignKey(Product, on_delete=models.PROTECT, related_name="orders")
+    product = models.ForeignKey(
+        Product, on_delete=models.PROTECT, related_name="orders", null=True, blank=True
+    )
     full_name = models.CharField(max_length=160)
     email = models.EmailField(blank=True)
     phone = models.CharField(max_length=40)
-    address = models.TextField()
-    preferred_date = models.DateField()
+    address = models.TextField(null=True, blank=True)
+    preferred_date = models.DateField(null=True, blank=True)
     quantity = models.PositiveIntegerField(default=1)
     unit_type = models.CharField(
         max_length=10, choices=Product.Unit.choices, default=Product.Unit.KILO
@@ -356,10 +359,11 @@ class Order(SoftDeleteModel):
         verbose_name_plural = "orders"
 
     def __str__(self):
-        return f"{self.order_number or self.pk} - {self.full_name} - {self.product.title}"
+        item = self.product.title if self.product_id else "Manual Payment"
+        return f"{self.order_number or self.pk} - {self.full_name} - {item}"
 
     def save(self, *args, **kwargs):
-        if self._state.adding and not self.order_number and self.product_id:
+        if self._state.adding and not self.order_number:
             attempts = 0
             while True:
                 self.order_number = generate_order_number(self)
@@ -387,6 +391,10 @@ class Order(SoftDeleteModel):
     @property
     def is_card_payment(self):
         return self.payment_method == self.PaymentMethod.CARD
+
+    @property
+    def is_manual_payment(self):
+        return self.payment_method == self.PaymentMethod.MANUAL
 
     @property
     def is_expired(self):

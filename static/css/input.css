@@ -2,6 +2,7 @@
 
 @source "../../templates/**/*.html";
 @source "../../apps/**/*.html";
+@source "../../apps/**/*.py";
 @source "../js/**/*.js";
 @source "../../chatwidget/static/chatwidget/**/*.js";
 @source not "../../static/vendor/**";

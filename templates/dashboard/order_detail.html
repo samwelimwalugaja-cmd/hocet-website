@@ -10,11 +10,16 @@
       <h5 class="dash-card-title">{% translate 'Order Details' %} {{ order.order_number|default:order.pk }}</h5>
       <span class="dash-card-subtitle">{{ order.created_at|date:"d M Y, H:i" }} · #{{ order.pk }}</span>
     </div>
-    <a href="{% url 'dashboard:order_list' %}" class="btn btn-outline-secondary"><i class="ph ph-arrow-left me-1"></i> {% translate 'Back to Orders' %}</a>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'dashboard:order_list' %}" class="btn btn-outline-secondary"><i class="ph ph-arrow-left me-1"></i> {% translate 'Back to Orders' %}</a>
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#manualPaymentModal"><i class="ph ph-hand-coins me-1"></i> {% translate 'Record Manual Payment' %}</button>
+    </div>
   </div>
   <div class="card-body">
     <div class="mb-4 d-flex flex-wrap gap-2">
-      {% if order.payment_method == 'mobile_money' %}
+      {% if order.is_manual_payment %}
+      <span class="inline-flex items-center gap-1 rounded-full bg-hocet-soft px-2.5 py-1 text-[11px] font-semibold text-hocet-dark"><i class="ph ph-hand-coins"></i> {% translate 'Manual Payment' %}</span>
+      {% elif order.payment_method == 'mobile_money' %}
       <span class="badge badge-soft-info"><i class="ph ph-device-mobile me-1"></i>{% translate 'Mobile Money (M-Pesa/Airtel/Tigo)' %}</span>
       {% else %}
       <span class="badge badge-soft-success"><i class="ph ph-credit-card me-1"></i>{% translate 'Card (Visa/MasterCard)' %}</span>
@@ -38,35 +43,50 @@
         {% if order.email %}<div class="table-user-email"><a href="mailto:{{ order.email }}">{{ order.email }}</a></div>{% endif %}
       </div>
       <div class="col-md-6">
-        <h6 class="text-muted mb-2">{% translate 'Product' %}</h6>
+        <h6 class="text-muted mb-2">{% if order.is_manual_payment %}{% translate 'Description' %}{% else %}{% translate 'Product' %}{% endif %}</h6>
+        {% if order.product %}
         <div class="table-user-name">{{ order.product.title }}</div>
         <div class="table-user-email">{{ order.quantity_display }}</div>
+        {% else %}
+        <div class="table-user-name">{{ order.delivery_notes|default:"Manual Payment" }}</div>
+        {% endif %}
       </div>
+      {% if order.preferred_date %}
       <div class="col-md-6">
         <h6 class="text-muted mb-2">{% translate 'Delivery Date' %}</h6>
         <div class="table-user-name">{{ order.preferred_date|date:"d M Y" }}</div>
       </div>
+      {% endif %}
       <div class="col-md-6">
         <h6 class="text-muted mb-2">{% translate 'Payment Method' %}</h6>
-        <div class="table-user-name">{{ order.get_payment_method_display }}</div>
+        <div class="table-user-name">
+          {% if order.is_manual_payment %}
+          {{ order.manual_payment.get_payment_method_display|default:"Manual Payment" }}
+          {% else %}
+          {{ order.get_payment_method_display }}
+          {% endif %}
+        </div>
       </div>
       <div class="col-md-6">
         <h6 class="text-muted mb-2">{% translate 'Amount' %}</h6>
         <div class="table-user-name">{{ order.total_price }} TZS</div>
-        <div class="table-user-email">{{ order.unit_price }} TZS / {{ order.get_unit_display }}</div>
+        {% if order.product %}<div class="table-user-email">{{ order.unit_price }} TZS / {{ order.get_unit_display }}</div>{% endif %}
       </div>
+      {% if order.address %}
       <div class="col-md-6">
         <h6 class="text-muted mb-2">{% translate 'Delivery Address' %}</h6>
         <div class="table-user-name">{{ order.address }}</div>
       </div>
+      {% endif %}
       <div class="col-md-6">
         <h6 class="text-muted mb-2">{% translate 'Order number' %}</h6>
         <div class="table-user-name">{{ order.order_number|default:order.pk }}</div>
       </div>
       <div class="col-md-6">
-        <h6 class="text-muted mb-2">{% translate 'AzamPay transaction' %}</h6>
+        <h6 class="text-muted mb-2">{% if order.is_manual_payment %}{% translate 'Payment reference' %}{% else %}{% translate 'AzamPay transaction' %}{% endif %}</h6>
         <div class="table-user-name">{{ order.azampay_transaction_id|default:"-" }}</div>
         {% if order.paid_at %}<div class="table-user-email">{% translate 'Paid on' %} {{ order.paid_at|date:"d M Y, H:i" }}</div>{% endif %}
+        {% if order.manual_payment.confirmed_by %}<div class="table-user-email">{% translate 'Confirmed by' %} {% firstof order.manual_payment.confirmed_by.get_full_name order.manual_payment.confirmed_by.username %}</div>{% endif %}
       </div>
     </div>
 
@@ -177,4 +197,5 @@
     </div>
   </div>
 </div>
+{% include "dashboard/partials/manual_payment_modal.html" with form=manual_payment_form modal_next="order_list" %}
 {% endblock %}

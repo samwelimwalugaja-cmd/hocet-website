@@ -1,20 +1,6 @@
 from django.db import migrations
 
 
-LEADERS = [
-    ("Leader Name Placeholder", "Role Placeholder", 0),
-    ("Leader Name Placeholder", "Role Placeholder", 1),
-    ("Leader Name Placeholder", "Role Placeholder", 2),
-    ("Leader Name Placeholder", "Role Placeholder", 3),
-]
-
-TRUSTEES = [
-    ("Trustee Name Placeholder", "Role Placeholder", 0),
-    ("Trustee Name Placeholder", "Role Placeholder", 1),
-    ("Trustee Name Placeholder", "Role Placeholder", 2),
-    ("Trustee Name Placeholder", "Role Placeholder", 3),
-]
-
 LEGAL_DOCUMENTS = [
     ("Trusteeship Registration", 0),
     ("TIN Certificate", 1),
@@ -59,32 +45,12 @@ STORIES = [
 
 def seed_content(apps, schema_editor):
     PurposePage = apps.get_model("core", "PurposePage")
-    Leader = apps.get_model("core", "Leader")
-    Trustee = apps.get_model("core", "Trustee")
     LegalDocument = apps.get_model("core", "LegalDocument")
     SafeguardingPolicy = apps.get_model("core", "SafeguardingPolicy")
     ImpactStat = apps.get_model("core", "ImpactStat")
     SuccessStory = apps.get_model("core", "SuccessStory")
 
     PurposePage.objects.get_or_create(pk=1)
-
-    if not Leader.objects.exists():
-        for index, (name, role, order) in enumerate(LEADERS):
-            Leader.objects.create(
-                name=f"{name} {index + 1}",
-                role=role,
-                bio="Placeholder profile. Replace with verified details through the dashboard.",
-                order=order,
-            )
-
-    if not Trustee.objects.exists():
-        for index, (name, role, order) in enumerate(TRUSTEES):
-            Trustee.objects.create(
-                name=f"{name} {index + 1}",
-                role=role,
-                bio="Placeholder profile. Replace with verified details through the dashboard.",
-                order=order,
-            )
 
     for name, order in LEGAL_DOCUMENTS:
         LegalDocument.objects.get_or_create(name=name, defaults={"order": order})

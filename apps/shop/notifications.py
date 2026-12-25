@@ -71,7 +71,7 @@ def send_delivery_status_notification(order):
                     f"Hello {order.full_name},\n\n"
                     f"{message}\n\n"
                     f"Order: {order.order_number}\n"
-                    f"Product: {order.product.title}\n"
+                    f"Product: {order.product.title if order.product_id else 'Manual Payment'}\n"
                     f"Amount: TZS {order.total_price:,}\n\n"
                     "You can follow the progress of your order on the HOCET website.\n\n"
                     "HOCET - Hananasif Orphanage Centre Trust Fund\n"

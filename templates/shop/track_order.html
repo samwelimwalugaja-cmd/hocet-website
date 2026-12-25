@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% load static i18n %}
+{% load static i18n content_tags %}
 
 {% block title %}{% translate "Track Your Order" %} | HOCET Shop{% endblock %}
 {% block meta_description %}{% translate "Follow your HOCET Shop order from processing to delivery." %}{% endblock %}
 
 {% block content %}
 <section class="relative isolate overflow-hidden bg-[#02263c] py-14 sm:py-16">
-    <img src="{% static 'img/shop/livestock.jpg' %}" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover object-center opacity-40">
+    <img src="{% if page.image %}{{ page.image|page_image }}{% else %}{% static 'img/shop/livestock.jpg' %}{% endif %}" alt="{{ page.image_alt|default:'' }}" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover object-center opacity-40">
     <div class="absolute inset-0 bg-gradient-to-br from-[#02263c]/95 via-[#04557f]/85 to-[#0580c7]/55" aria-hidden="true"></div>
     <div class="pointer-events-none absolute inset-0 bg-grid-white opacity-20 [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]" aria-hidden="true"></div>
     <div class="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-hocet/30 blur-3xl" aria-hidden="true"></div>
@@ -14,12 +14,11 @@
         <nav class="flex flex-wrap items-center gap-2 text-[11px] font-medium text-white/70" aria-label="{% translate 'Breadcrumb' %}">
             <a href="{% url 'shop:list' %}" class="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 backdrop-blur transition-colors hover:bg-white/20 hover:text-white">{% translate "HOCET Shop" %}</a>
             <span class="text-white/40" aria-hidden="true">/</span>
-            <span class="rounded-full bg-white/15 px-3 py-1.5 text-white backdrop-blur">{% translate "Track an Order" %}</span>
+            <span class="rounded-full bg-white/15 px-3 py-1.5 text-white backdrop-blur">{{ page.title|default:_('Track an Order') }}</span>
         </nav>
-        <h1 class="mt-6 text-balance font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">{% translate "Track Your Order" %}</h1>
-        <p class="mt-4 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base">
-            {% translate "Enter your order number to see whether your order is being prepared, ready for pickup, shipped or delivered." %}
-        </p>
+        <p class="mt-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white/85 backdrop-blur">{{ page.eyebrow|default:_('HOCET Shop') }}</p>
+        <h1 class="mt-4 text-balance font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">{{ page.title|default:_('Track Your Order') }}</h1>
+        <p class="mt-4 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base">{{ page.subtitle|default:_('Enter your order number to see whether your order is being prepared, ready for pickup, shipped or delivered.') }}</p>
     </div>
 </section>
 
@@ -69,7 +68,7 @@
             <div class="grid gap-px bg-slate-100 sm:grid-cols-2">
                 <div class="bg-white px-6 py-4 sm:px-8">
                     <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/40">{% translate "Product" %}</p>
-                    <p class="mt-1 text-sm font-semibold text-ink">{{ order.product.title }}</p>
+                    <p class="mt-1 text-sm font-semibold text-ink">{{ order.product.title|default:"Manual Payment" }}</p>
                     <p class="text-xs text-ink/50">{{ order.quantity_display }}</p>
                 </div>
                 <div class="bg-white px-6 py-4 sm:px-8">
@@ -122,7 +121,7 @@
 
             <div class="flex flex-wrap gap-2 border-t border-slate-100 bg-slate-50/70 px-6 py-4 sm:px-8">
                 <a href="{% url 'shop:order_success' pk=order.pk %}" class="inline-flex h-9 items-center rounded-full bg-hocet px-4 text-xs font-bold text-white transition-colors hover:bg-hocet-dark">{% translate "View Order" %}</a>
-                <a href="{% url 'shop:checkout' pk=order.product_id %}" class="inline-flex h-9 items-center rounded-full border border-hocet/25 bg-white px-4 text-xs font-bold text-hocet transition-colors hover:bg-hocet hover:text-white">{% translate "Order Again" %}</a>
+                {% if order.product_id %}<a href="{% url 'shop:checkout' pk=order.product_id %}" class="inline-flex h-9 items-center rounded-full border border-hocet/25 bg-white px-4 text-xs font-bold text-hocet transition-colors hover:bg-hocet hover:text-white">{% translate "Order Again" %}</a>{% endif %}
                 <a href="{% url 'shop:order_lookup' %}" class="inline-flex h-9 items-center rounded-full border border-slate-200 bg-white px-4 text-xs font-bold text-ink/60 transition-colors hover:border-hocet/30 hover:text-hocet">{% translate "Check Payment Status" %}</a>
             </div>
         </div>

@@ -1,0 +1,67 @@
+{% extends "dashboard/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block dash_content %}
+<div class="card">
+  <div class="dash-card-header">
+    <div>
+      <h5 class="dash-card-title">{{ page.title }}</h5>
+      <span class="dash-card-subtitle">{{ page.subtitle }}</span>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'dashboard:order_list' %}" class="btn btn-outline-secondary"><i class="ph ph-list me-1"></i> {% translate 'Manage Orders' %}</a>
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#manualPaymentModal"><i class="ph ph-plus me-1"></i> {% translate 'Record Manual Payment' %}</button>
+    </div>
+  </div>
+  <div class="card-body border-bottom">
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      {% include "dashboard/partials/search_form.html" with placeholder="Search payments..." %}
+      <span class="badge badge-soft-success">{% translate 'Total' %}: {{ total_amount }} TZS</span>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div class="overflow-x-auto">
+      <table class="table align-middle text-sm w-full">
+        <thead>
+          <tr>
+            <th class="px-4 py-3 text-xs font-bold text-ink/60">{% translate 'Date' %}</th>
+            <th class="px-4 py-3 text-xs font-bold text-ink/60">{% translate 'Name' %}</th>
+            <th class="px-4 py-3 text-xs font-bold text-ink/60">{% translate 'Phone' %}</th>
+            <th class="px-4 py-3 text-xs font-bold text-ink/60">{% translate 'Amount' %}</th>
+            <th class="px-4 py-3 text-xs font-bold text-ink/60">{% translate 'Payment Method' %}</th>
+            <th class="px-4 py-3 text-xs font-bold text-ink/60">{% translate 'Description' %}</th>
+            <th class="px-4 py-3 text-xs font-bold text-ink/60">{% translate 'Confirmed By' %}</th>
+            <th class="px-4 py-3 text-xs font-bold text-ink/60 text-end">{% translate 'Actions' %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for payment in payments %}
+          <tr>
+            <td class="px-4 py-3 text-xs text-ink/70">{{ payment.created_at|date:"d M Y, H:i" }}</td>
+            <td class="px-4 py-3 font-semibold text-ink">{{ payment.name }}</td>
+            <td class="px-4 py-3 text-xs text-ink/70"><a href="tel:{{ payment.phone }}">{{ payment.phone }}</a></td>
+            <td class="px-4 py-3 font-semibold text-ink">{{ payment.amount }} TZS</td>
+            <td class="px-4 py-3"><span class="badge badge-soft-info">{{ payment.get_payment_method_display }}</span></td>
+            <td class="px-4 py-3 text-xs text-ink/70">{{ payment.description|default:"—"|truncatechars:60 }}</td>
+            <td class="px-4 py-3 text-xs text-ink/70">{% firstof payment.confirmed_by.get_full_name payment.confirmed_by.username "—" %}</td>
+            <td class="px-4 py-3 text-end">
+              <div class="d-flex justify-content-end gap-2">
+                {% if payment.order_id %}
+                <a href="{% url 'dashboard:order_detail' pk=payment.order_id %}" class="btn btn-sm btn-outline-primary" title="{% translate 'View Order' %}"><i class="ph ph-eye me-1"></i>{% translate 'View Order' %}</a>
+                {% endif %}
+                <a href="{% url 'dashboard:manual_payment_delete' pk=payment.pk %}" class="btn btn-sm btn-outline-danger" title="{% translate 'Delete' %}"><i class="ph ph-trash"></i></a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-5">{% translate 'No manual payments recorded yet.' %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% include "dashboard/partials/manual_payment_modal.html" with form=form modal_next="manual_payments" %}
+{% endblock %}

@@ -106,6 +106,7 @@ def product_list(request):
         request,
         "shop/product_list.html",
         {
+            "page": get_page("shop/products") or {},
             "page_obj": page_obj,
             "products": page_obj.object_list,
             "categories": ShopCategory.objects.filter(is_active=True),
@@ -128,6 +129,7 @@ def track_order(request):
         request,
         "shop/track_order.html",
         {
+            "page": get_page("shop/track-order") or {},
             "order": order,
             "order_number": number,
             "not_found": bool(number and order is None),
@@ -343,7 +345,7 @@ def _can_notify_paid(order):
 @ratelimit(key="ip", rate="20/m", method="POST", block=True)
 def order_lookup(request):
     if request.method != "POST":
-        return render(request, "shop/order_lookup.html")
+        return render(request, "shop/order_lookup.html", {"page": get_page("shop/order-lookup") or {}})
     number = (request.POST.get("order_number") or "").strip().upper()
     order = None
     if number:
@@ -363,7 +365,7 @@ def order_lookup(request):
         {
             "found": True,
             "order_number": order.order_number,
-            "product": order.product.title,
+            "product": order.product.title if order.product_id else "Manual Payment",
             "quantity": order.quantity_display,
             "amount": f"{order.total_price:,}",
             "payment_status": order.payment_status,
@@ -379,7 +381,9 @@ def order_lookup(request):
             if expired
             else "",
             "detail_url": reverse("shop:order_success", kwargs={"pk": order.pk}),
-            "reorder_url": reverse("shop:checkout", kwargs={"pk": order.product_id}),
+            "reorder_url": reverse("shop:checkout", kwargs={"pk": order.product_id})
+            if order.product_id
+            else "",
         }
     )
 
@@ -596,8 +600,9 @@ def sponsorship_action(request):
 def order_success(request, pk):
     order = get_object_or_404(Order, pk=pk)
     payment = PaymentSettings.load()
+    item = order.product.title if order.product_id else "Manual Payment"
     receipt = (
-        f"Hello, I bought {order.product.title} ({order.quantity_display}) for "
+        f"Hello, I paid for {item} ({order.quantity_display}) for "
         f"{order.total_price:,} TZS. My order number is {order.order_number or order.pk}."
     )
     whatsapp_url = (

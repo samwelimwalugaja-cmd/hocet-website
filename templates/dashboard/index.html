@@ -128,7 +128,7 @@
             {% for order in recent_orders %}
             <tr>
               <td><div class="table-user"><div><div class="table-user-name">{{ order.full_name }}</div><div class="table-user-email">{{ order.phone }}</div></div></div></td>
-              <td>{{ order.product.title }}</td>
+              <td>{% if order.is_manual_payment %}<span class="badge badge-soft-info">{% translate 'Manual Payment' %}</span>{% else %}{{ order.product.title|default:"—" }}{% endif %}</td>
               <td>{{ order.total_price }} TZS</td>
               <td>{% if order.is_fulfilled %}<span class="badge badge-soft-success">{% translate 'Fulfilled' %}</span>{% else %}<span class="badge badge-soft-warning">{% translate 'Pending' %}</span>{% endif %}</td>
             </tr>

@@ -173,14 +173,27 @@
             <a href="{% url 'core:home' %}" x-on:click="closeAll" class="block rounded-xl px-3 py-2.5 text-sm font-semibold text-ink hover:bg-hocet-soft hover:text-hocet">{% st "nav.home" "Home" %}</a>
 
             <button type="button" x-on:click="toggleSection('about')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink hover:bg-hocet-soft">{{ home_text.nav_about|default:'About Us' }} <span x-bind:class="section === 'about' ? 'rotate-180' : ''" class="transition-transform">▾</span></button>
-            <div x-show="section === 'about'" x-cloak class="space-y-0.5 pb-2 pl-4">
-                <a href="{% url 'core:about_history' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70">{{ home_text.nav_our_history|default:'Our History' }}</a>
-                <a href="{% url 'core:about_who' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70">{{ home_text.nav_who_we_are|default:'Who We Are' }}</a>
-                <a href="{% url 'core:about_mission' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70">{{ home_text.nav_mission_vision|default:'Mission & Vision' }}</a>
-                <a href="{% url 'core:about_leadership' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70">{{ home_text.nav_leadership|default:'Our Leadership' }}</a>
-                <a href="{% url 'core:about_board' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70">{{ home_text.nav_board|default:'Board of Trustees' }}</a>
-                <a href="{% url 'core:about_legal' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70">{{ home_text.nav_legal|default:'Legal & Registration' }}</a>
-                {% for item in dynamic_nav.about %}<a href="{{ item.link }}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70">{% if item.icon %}<i class="{{ item.icon }} shrink-0"></i>{% endif %}{{ item.name }}</a>{% endfor %}
+            <div x-show="section === 'about'" x-cloak class="space-y-1 pb-2 pl-4">
+                <details class="group mb-4">
+                    <summary class="cursor-pointer list-none px-3 py-2 text-sm font-semibold text-ink hover:bg-hocet-soft hover:text-hocet">{% translate "About HOCET" %}</summary>
+                    <div class="pl-4">
+                        <a href="{% url 'core:about_history' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70 hover:bg-hocet-soft hover:text-hocet">{{ home_text.nav_our_history|default:'Our History' }}</a>
+                        <a href="{% url 'core:about_who' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70 hover:bg-hocet-soft hover:text-hocet">{{ home_text.nav_who_we_are|default:'Who We Are' }}</a>
+                        <a href="{% url 'core:about_mission' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70 hover:bg-hocet-soft hover:text-hocet">{{ home_text.nav_mission_vision|default:'Mission & Vision' }}</a>
+                        <a href="{% url 'core:about_leadership' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70 hover:bg-hocet-soft hover:text-hocet">{{ home_text.nav_leadership|default:'Our Leadership' }}</a>
+                    </div>
+                </details>
+                <details class="group mb-4">
+                    <summary class="cursor-pointer list-none px-3 py-2 text-sm font-semibold text-ink hover:bg-hocet-soft hover:text-hocet">{% translate "Governance & Impact" %}</summary>
+                    <div class="pl-4">
+                        <a href="{% url 'core:about_board' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70 hover:bg-hocet-soft hover:text-hocet">{{ home_text.nav_board|default:'Board of Trustees' }}</a>
+                        <a href="{% url 'core:about_legal' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70 hover:bg-hocet-soft hover:text-hocet">{{ home_text.nav_legal|default:'Legal & Registration' }}</a>
+                        <a href="{% url 'core:transparency' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70 hover:bg-hocet-soft hover:text-hocet">{{ home_text.nav_transparency|default:'Transparency' }}</a>
+                        <a href="{% url 'core:safeguarding' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70 hover:bg-hocet-soft hover:text-hocet">{{ home_text.nav_child_protection|default:'Child Protection' }}</a>
+                        <a href="{% url 'core:impact' %}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70 hover:bg-hocet-soft hover:text-hocet">{{ home_text.nav_impact|default:'Our Impact' }}</a>
+                    </div>
+                </details>
+                {% for item in dynamic_nav.about %}<a href="{{ item.link }}" x-on:click="closeAll" class="block rounded-lg px-3 py-2 text-sm text-ink/70">{% if item.icon %}<i class="{{ item.icon }}" shrink-0></i>{% endif %}{{ item.name }}</a>{% endfor %}
             </div>
 
             <button type="button" x-on:click="toggleSection('programs')" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink hover:bg-hocet-soft">{{ home_text.nav_programs|default:'Programs & Projects' }} <span x-bind:class="section === 'programs' ? 'rotate-180' : ''" class="transition-transform">▾</span></button>

@@ -191,98 +191,37 @@ def content_page(request, page_key):
 
 
 def school_history(request):
-    page = {
-        "title": "School History",
-        "eyebrow": "HOCET Secondary School",
-        "subtitle": (
-            "The story of HOCET Secondary School, from its founding in 2007 "
-            "to the learning community it is today."
-        ),
-        "image": "img/news/sample-history.jpg",
-        "image_alt": "HOCET Secondary School history",
-        "parent": "About Us",
-        "parent_url": "core:about",
-    }
-    timeline = [
-        {
-            "year": "2007",
-            "title": "HOCET Secondary School is founded",
-            "body": (
-                "Historical institutional records identify 2007 as the year "
-                "HOCET Secondary School was co-founded by HOCET and Kujali "
-                "International, opening its doors to orphaned and vulnerable "
-                "children in Shungubweni."
-            ),
-        },
-        {
-            "year": "2008",
-            "title": "First classrooms and boarding",
-            "body": (
-                "The school grew from its first classrooms into a home away "
-                "from home, providing accommodation, meals and care alongside "
-                "secondary education."
-            ),
-        },
-        {
-            "year": "2012",
-            "title": "Expanding the learning environment",
-            "body": (
-                "New facilities, teaching resources and school projects were "
-                "introduced to give students practical skills and a safer place "
-                "to learn."
-            ),
-        },
-        {
-            "year": "2016",
-            "title": "NECTA examination centre",
-            "body": (
-                "The school was registered as a NECTA examination centre "
-                "(centre number S5661), allowing its students to sit national "
-                "examinations on campus."
-            ),
-        },
-        {
-            "year": "2020",
-            "title": "Resilience through challenging seasons",
-            "body": (
-                "Staff and students adapted to difficult years with a focus on "
-                "continuity of learning, student welfare and community support."
-            ),
-        },
-        {
-            "year": "2024",
-            "title": "A growing school community",
-            "body": (
-                "Leadership, teachers and support staff now work together "
-                "across academic programs, projects and student life."
-            ),
-        },
-        {
-            "year": "Today",
-            "title": "Learning, care and opportunity",
-            "body": (
-                "HOCET Secondary School continues to combine education with "
-                "care, guidance and opportunity for every child."
-            ),
-        },
-    ]
-    from apps.school.models import SchoolMilestone
-
-    facts = [
+    page = dict(_get_page("about/school-history") or {})
+    page.setdefault("title", "School History")
+    page.setdefault("eyebrow", "HOCET Secondary School")
+    page.setdefault("subtitle", "The story of HOCET Secondary School, from its founding in 2007 to the learning community it is today.")
+    page.setdefault("image", "img/news/sample-history.jpg")
+    page.setdefault("image_alt", "HOCET Secondary School history")
+    page.setdefault("parent", "About Us")
+    page.setdefault("parent_url", "core:about")
+    facts = page.get("facts") or [
         {"label": "Founded", "value": "2007"},
-        {"label": "Registration", "value": SiteSettings.load().school_reg_number},
-        {"label": "NECTA Centre", "value": SiteSettings.load().necta_centre_number},
+        {"label": "Registration", "value": "S5068"},
+        {"label": "NECTA Centre", "value": "S5661"},
         {"label": "Location", "value": "Shungubweni, Dar es Salaam"},
     ]
+
+    from apps.school.models import SchoolMilestone
+
     milestones = list(SchoolMilestone.objects.filter(is_active=True))
+    timeline = [
+        {"year": m.year, "title": m.title, "body": m.description, "image_url": m.image_url}
+        for m in milestones
+    ]
     return render(
         request,
         "pages/school_history.html",
         {
             "page": page,
             "timeline": timeline,
-            "milestones": milestones,
             "facts": facts,
+            "milestones": milestones,
+            "site_settings": SiteSettings.load(),
         },
     )
 
@@ -952,6 +891,33 @@ def success_story_detail(request, pk):
     story = get_object_or_404(
         SuccessStory, pk=pk, status=SuccessStory.Status.PUBLISHED
     )
+    achievement_image = (
+        story.after_image.url
+        if story.after_image
+        else (story.cover_image.url if story.cover_image else "")
+    )
+    achievements = []
+    for index, line in enumerate(story.achievement_list, start=1):
+        title, description = line, ""
+        for separator in ("|", ":"):
+            if separator in line:
+                title, description = (part.strip() for part in line.split(separator, 1))
+                break
+        else:
+            for separator in (". ", ", "):
+                if separator in line:
+                    head, tail = line.split(separator, 1)
+                    title = head.strip() + ("." if separator == ". " else "")
+                    description = tail.strip()
+                    break
+        achievements.append(
+            {
+                "number": f"{index:02d}",
+                "title": title,
+                "description": description,
+                "image_url": achievement_image,
+            }
+        )
     return render(
         request,
         "pages/success_story_detail.html",
@@ -966,6 +932,7 @@ def success_story_detail(request, pk):
                 "parent_url": "core:success_stories",
             },
             "story": story,
+            "achievements": achievements,
         },
     )
 

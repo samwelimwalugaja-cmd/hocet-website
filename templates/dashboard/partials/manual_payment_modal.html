@@ -1,0 +1,49 @@
+{% load i18n %}
+<div class="modal fade" id="manualPaymentModal" tabindex="-1" aria-labelledby="manualPaymentModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content overflow-hidden rounded-2xl border-0 shadow-lg">
+      <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3">
+        <div>
+          <h5 class="font-display text-base font-extrabold text-ink" id="manualPaymentModalLabel">{% translate 'Record Manual Payment' %}</h5>
+          <p class="mt-0.5 text-xs text-ink/50">{% translate 'Confirm a payment received by M-Pesa, bank, cash or in person.' %}</p>
+        </div>
+        <button type="button" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"><i class="ph ph-x text-lg"></i></button>
+      </div>
+      <form method="post" action="{% url 'dashboard:manual_payment_create' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ modal_next|default:'manual_payments' }}">
+        <div class="grid grid-cols-1 gap-3 px-5 py-4 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label class="mb-1 block text-xs font-bold text-ink" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+            {{ form.name }}
+            {% for error in form.name.errors %}<p class="mt-1 text-[11px] font-semibold text-red-600">{{ error }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-bold text-ink" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+            {{ form.phone }}
+            {% for error in form.phone.errors %}<p class="mt-1 text-[11px] font-semibold text-red-600">{{ error }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-bold text-ink" for="{{ form.amount.id_for_label }}">{{ form.amount.label }}</label>
+            {{ form.amount }}
+            {% for error in form.amount.errors %}<p class="mt-1 text-[11px] font-semibold text-red-600">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="sm:col-span-2">
+            <label class="mb-1 block text-xs font-bold text-ink" for="{{ form.payment_method.id_for_label }}">{{ form.payment_method.label }}</label>
+            {{ form.payment_method }}
+            {% for error in form.payment_method.errors %}<p class="mt-1 text-[11px] font-semibold text-red-600">{{ error }}</p>{% endfor %}
+          </div>
+          <div class="sm:col-span-2">
+            <label class="mb-1 block text-xs font-bold text-ink" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+            {{ form.description }}
+            {% for error in form.description.errors %}<p class="mt-1 text-[11px] font-semibold text-red-600">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 border-t border-slate-100 px-5 py-3">
+          <button type="button" class="inline-flex h-9 items-center rounded-full border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-600 hover:border-slate-400 hover:text-slate-800" data-bs-dismiss="modal">{% translate 'Cancel' %}</button>
+          <button type="submit" class="inline-flex h-9 items-center gap-1.5 rounded-full bg-hocet px-4 text-xs font-semibold text-white shadow-md shadow-hocet/20 hover:bg-hocet-dark"><i class="ph ph-check-circle"></i> {% translate 'Confirm Manual Payment' %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
